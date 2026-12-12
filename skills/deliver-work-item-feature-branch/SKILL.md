@@ -7,15 +7,9 @@ metadata:
 
 # Deliver Work Item Feature Branch
 
-Carry one accepted candidate from branch publication through host review and observed merge without confusing publication with implementation or completion.
-
-## Deliver Work Item
-
-Deliver the accepted work item through candidate publication, the review and check loop, and the observed merge and completion gate defined below.
-
 ## Interface Conformance
 
-This Provider Skill realizes the deliver-work-item interface. It consumes the accepted commit without modifying it, preserves one delivery identity through publication, correction, review, and merge, and returns READY, AWAITING_REVIEW, or BLOCKED with state-keyed evidence and the prepared Persistence handoff. It does not select the Commit provider and does not mutate Persistence or dispatch a provider manager.
+This deliver-work-item interface provider preserves one delivery identity through review, corrections and merge. It does not select the Commit provider and does not mutate Persistence. It must not dispatch a provider manager, Dev Backlog Steward, or any Persistence mutation.
 
 ## Dependencies
 
@@ -25,65 +19,43 @@ This Provider Skill realizes the deliver-work-item interface. It consumes the ac
   loaded procedure requires. When applicable project instructions select none and load no
   resource-coordination procedure, perform no claim procedure and no claim-specific evidence
   handling. In that none-selected case, do not discover, acquire, heartbeat, or release claims.
-- Apply [create-pull-request](../create-pull-request/SKILL.md) only for GitHub or another configured host whose contract accurately uses pull-request terminology.
-- Use the configured GitLab merge-request capability and GitLab tools for GitLab publication, review, pipeline, and merge evidence. If no accurate capability exists, return BLOCKED instead of substituting create-pull-request or GitHub-shaped evidence.
-- Prepare the final lifecycle update for the caller. This skill must not dispatch a provider manager, Dev Backlog Steward, or any Persistence mutation.
 
-## Inputs
+## Deliver Work Item
 
-Resolve these inputs before repository mutation:
-
-- Opaque Work Item ID, provider selector, title, requirements, acceptance criteria, dependencies, and verification expectations.
-- Target repository, code host, remote, configured base branch, intended feature branch, and merge policy.
-- Accepted candidate commit plus fresh independent review, verification, changed-path, and clean-worktree evidence.
-- Required review approvals, checks or pipelines, dependency merge order, and any user-requested draft state.
-- Existing pull-request or merge-request identity when resuming publication after a source correction.
-- Authority to create the branch, push it, publish or update the delivery record, and perform any requested merge action.
-
-The work-item provider and code host are independent. A file or GitLab work item may be delivered through GitHub, and a file or GitHub work item may be delivered through GitLab, when applicable project configuration or explicit task-level user direction selects that host. Do not infer either selection from remotes, templates, available tools, or existing records.
+Before mutation resolve the opaque Work Item ID, provider selector, title, requirements, acceptance criteria, dependencies and verification expectations. Independently resolve repository, host, remote, base, feature branch and merge policy from project configuration or explicit user direction. Never infer the host or provider from available tools, templates, records or remotes. Confirm branch, push, publication/update and requested merge authority, approval/check requirements, dependency order, draft request and any existing publication identity.
 
 Consume an already accepted, independently reviewed and verified candidate commit. This skill must not modify source files or implement review corrections.
 
-## Branch And Ownership
+## UI Screenshot Acceptance
 
-1. Inspect the configured base, work-item scope, dependency branches, existing publication, commits, worktree state, and remote state.
-2. Create or reuse the intended feature branch for the accepted candidate.
-3. Preserve the same work item, feature branch, publication record, and delivery identity across correction cycles.
-4. Return a correction that changes the work-item boundary to the coordinator before expanding scope.
+For a UI fix or visual acceptance case, require the project's shared screenshot validator to PASS for the exact source and evidence commits, plus the independent verifier's visual acceptance. Missing contracts, manifests or images do not waive this gate. Preserve the result, requirement binding and evidence commit. Revalidate at merge. If a source or conflict resolution changes the tested workflow, require fresh Playwright and visual acceptance before integration. This verifier gate neither requires human approval nor replaces post-delivery acceptance.
 
 ## Candidate Publication
 
-1. Verify that the supplied candidate commit matches the accepted independent review and verification evidence and that its source worktree is clean.
-2. Point the intended feature branch at that accepted candidate without editing its source content.
-3. Push only the intended feature branch and verify that the remote head resolves to the accepted candidate.
-4. Publish or update one provider-accurate delivery record:
-   - For GitHub, use create-pull-request and GitHub evidence. Call it a pull request.
-   - For GitLab, use the configured merge-request capability and GitLab evidence. Call it a merge request.
-   - For another host, use only a configured capability whose terminology, readiness, review, checks, and merge evidence are explicit.
-5. Publish accepted work ready for host review. Use draft only when the user requests it or a concrete publication, host-check, or dependency gate remains incomplete.
-6. Record and verify the opaque Work Item ID and provider selector without parsing the ID, plus publication URL, code host, base, head, commit, dependencies, review order, required checks, and observed ready or draft state.
+Inspect scope, base, dependencies, publication, Git and remote state. Match the clean worktree, commit and paths to fresh review and checks. Create or reuse the intended feature branch at that commit, push only that branch and verify the remote head. Create or update one host record:
 
-Successful publication returns AWAITING_REVIEW while any required approval, check, dependency merge, or configured merge remains outstanding. A ready publication is not READY delivery evidence. AWAITING_REVIEW performs no Persistence mutation.
+- For GitHub, use create-pull-request and GitHub evidence. Call it a pull request.
+- For GitLab, use the configured merge-request capability and GitLab evidence. Call it a merge request. Observe GitLab reviews, pipelines and merge status with GitLab tools.
+- For another host require a configured capability with accurate terminology, readiness, reviews, checks and merge evidence. Apply [create-pull-request](../create-pull-request/SKILL.md) only where pull-request terminology is accurate.
+
+Block any host without an accurate configured capability.
+
+Publish ready unless an explicit draft request or concrete publication, host-check or dependency gate requires draft. Verify the opaque ID without parsing, selector, host, URL, base, head, commit, dependencies, review order, checks and ready/draft state.
+
+Successful publication returns AWAITING_REVIEW while required gates remain pending. A ready publication is not READY delivery evidence. AWAITING_REVIEW performs no Persistence mutation.
 
 ## Review And Check Loop
 
-1. Retrieve the existing pull request or merge request by its durable publication identity.
-2. Classify host findings and identify every accepted request that requires a source correction.
-3. Return every source correction request to the caller for Dev Orchestrator to route to the original Dev Coder.
-4. Preserve the existing branch and publication identity while Dev Coder produces a replacement candidate and Dev Orchestrator repeats fresh independent review and verification.
-5. Resume the same branch, publication, and delivery identity only after the replacement candidate passes fresh independent review and verification.
-6. Push the accepted replacement candidate and verify the existing publication now points to it without authoring or amending its source changes.
-7. Observe required approvals, checks or pipelines, and dependency order from the configured code host. Do not translate GitLab pipelines into GitHub checks or GitHub review evidence into GitLab approval evidence.
-8. Preserve AWAITING_REVIEW while valid review or merge work is merely pending. Return BLOCKED only when a concrete failure, missing authority, unavailable capability, rejected check, ownership conflict, or unsatisfied dependency prevents safe progress.
+Retrieve the existing publication by durable identity and classify findings. Refer scope changes to the coordinator. Return every source correction request to the caller for Dev Orchestrator to route to the original Dev Coder. Resume the same branch, publication, and delivery identity only after the replacement candidate passes fresh independent review and verification. Push the accepted replacement, verify the publication head and observe rerun checks. Use host-native approvals, checks or pipelines and dependency order.
 
 ## Host State Decision Table
 
-Apply these outcomes to provider-accurate host evidence. Do not convert a pending gate into success or a concrete failure into an indefinite review wait.
+Use observed host state. Any failed required gate, ownership conflict or unsafe dependency is BLOCKED. Ordinary pending gates remain AWAITING_REVIEW.
 
 | Scenario | Required observed evidence | Disposition |
 | --- | --- | --- |
 | Ready publication | Ready pull request or merge request; review or merge remains pending | AWAITING_REVIEW |
-| Explicit draft | User-requested draft, or named incomplete implementation, check, or dependency work | AWAITING_REVIEW |
+| Explicit draft | Existing draft requested by the user or tracking named incomplete implementation, publication, check or dependency work | AWAITING_REVIEW |
 | Review correction | Existing publication points to the independently re-reviewed and re-verified replacement candidate on the same branch; affected host checks reran | AWAITING_REVIEW |
 | Checks pending | Required checks or pipelines have not completed for the current head | AWAITING_REVIEW |
 | Check failure | A required check or pipeline failed for the current head | BLOCKED |
@@ -99,14 +71,7 @@ Apply these outcomes to provider-accurate host evidence. Do not convert a pendin
 
 ## Merge And Completion Gate
 
-Return READY only after all of the following are observed:
-
-- Every required approval is accepted and current for the published head.
-- Every required check or pipeline passes for the commit being merged.
-- Dependencies merged in the configured order.
-- The pull request or merge request reports a merged state rather than merely closed, approved, ready, or superseded.
-- The recorded merge commit and resulting verified commit are reachable from the configured base branch in Git.
-- Provider lifecycle completion evidence is prepared for the caller.
+Require approvals current for the published head, passing checks on the exact candidate being merged and dependencies merged in configured order. The pull request or merge request reports a merged state and its merge and resulting verified commits are reachable from the configured base branch in Git before READY.
 
 For a merge strategy that preserves the published head, verify both the published commit and final merge commit with the project-supported equivalent of these read-only ancestry checks:
 
@@ -119,9 +84,9 @@ When the configured strategy rebases or squashes, record the provider-observed m
 
 A closed-unmerged, abandoned, replaced, or superseded publication cannot return READY. Follow an explicit replacement only after its relationship to the same work item and branch history is verified; otherwise return BLOCKED with both references.
 
-After the merge gate passes, prepare the work-item reference, completion disposition READY, branch and publication reference, final merged base commit, approvals, checks, dependencies, merge evidence, coordination evidence required by the loaded procedure, and requested terminal lifecycle update. Return the prepared terminal handoff to the caller; the owning orchestrator decides whether and when to dispatch the selected provider manager. This skill neither performs that dispatch nor waits for its result. The provider-backed item remains nonterminal until the separate Persistence phase records lifecycle COMPLETED. When the selected provider is none, record lifecycle COMPLETED in the task-local result before returning READY, together with the complete terminal evidence.
+When the selected provider exposes delivery acceptance, request active Awaiting acceptance with Delivery Acceptance schema version 1, pending state, delivery ID, source commit, main commit and delivered-at. When the selected provider does not expose delivery acceptance, request its existing terminal Completed update with provider-native terminal evidence. Do not request a Delivery Acceptance binding or an unavailable human-disposition action. For provider none, record task-local terminal COMPLETED delivery before returning READY with complete evidence and no binding.
 
-A provider-backed Persistence recording failure happens after this skill returns. It does not change Commit READY into BLOCKED or erase the delivery evidence; the owning orchestrator reports and reconciles the Persistence failure separately.
+Return the prepared handoff to the caller in the provider-required location. The orchestrator separately decides when to dispatch Persistence and reconciles any failure. Until the provider records the update, its item remains undelivered. Persistence failure does not change Commit READY into BLOCKED or erase delivery evidence. The handoff must not report human acceptance or archive movement.
 
 ## Results
 
@@ -130,8 +95,6 @@ Return exactly one disposition with deciding evidence:
 Include coordination evidence only when the loaded procedure requires it. In the none-selected
 case, omit claim-specific fields, placeholders, and not-applicable results.
 
-- AWAITING_REVIEW: Work Item ID and provider selector, branch, pushed commit, pull-request or merge-request URL, base and head, ready or draft state, review and dependency order, completed checks, and every outstanding review, check, dependency, or merge gate.
-- READY: all publication evidence plus required approvals and checks, merged state, final merge commit, configured base-branch reachability, coordination evidence required by the loaded procedure, and the provider lifecycle update this evidence authorizes.
-- BLOCKED: preserved branch, commits, publication URL when one exists, provider-accurate state, coordination evidence required by the loaded procedure, exact missing evidence or authority, and the next safe action.
-
-Never report READY from branch publication alone. The owning orchestrator may later select a provider manager for Persistence; only that manager or the provider-none task result records lifecycle COMPLETED. This skill does not dispatch the manager.
+- AWAITING_REVIEW: Work Item ID and provider selector, branch, pushed commit, pull-request or merge-request URL, base and head, ready or draft state, review and dependency order, completed checks, and every outstanding review, check, dependency, or merge gate. Prepare the nonterminal Persistence handoff, or record task-local AWAITING_REVIEW for provider none.
+- READY: all publication evidence plus required approvals and checks, merged state, final merge commit, configured base-branch reachability, and the provider lifecycle update this evidence authorizes.
+- BLOCKED: preserved branch, commits, publication URL when one exists, provider-accurate state, exact missing evidence or authority, and the next safe action.

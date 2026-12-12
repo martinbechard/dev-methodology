@@ -47,5 +47,30 @@ class OpenQuestionsTest(unittest.TestCase):
         self.assertEqual("Which security model should be reviewed first?", questions[2].question)
 
 
+    def test_references_and_empty_states_do_not_duplicate_owned_questions(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            page = Path(directory) / "digest.md"
+            page.write_text(
+                "# Digest\n\n## Open Questions\n\n"
+                "- See [Platform](platform.md#open-questions).\n"
+                "- No open questions.\n"
+                "- No unresolved questions.\n"
+                "- None\n"
+                "- Which runtime? See [Platform](platform.md#open-questions).\n"
+                "- See [Platform](platform.md#open-questions). Is its evidence current?\n"
+            )
+            questions = extract_open_questions_from_page(page)
+        self.assertEqual(2, len(questions))
+        self.assertTrue(questions[0].question.startswith("Which runtime?"))
+        self.assertTrue(questions[1].question.endswith("Is its evidence current?"))
+
+    def test_non_question_links_remain_visible_as_records(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            page = Path(directory) / "topic.md"
+            page.write_text("# Topic\n\n## Open Questions\n\n- See [Evidence](source.md).\n")
+            questions = extract_open_questions_from_page(page)
+        self.assertEqual(1, len(questions))
+
+
 if __name__ == "__main__":
     unittest.main()

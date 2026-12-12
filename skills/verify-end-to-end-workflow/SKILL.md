@@ -15,9 +15,10 @@ Prove the complete workflow with explicit environment ownership and observable a
 2. Route specialized automation guidance when the project provides it.
 3. Make service, process, session, identity, data, and cleanup ownership explicit.
 4. Exercise success and material failure paths through real public boundaries.
-5. Prefer stable user-visible or contract-level observations over timing assumptions.
-6. Capture reproducible steps, assertions, runtime errors, and diagnostic artifacts.
-7. Distinguish product failures from environment, identity, data, or runtime setup blockers.
+5. For asynchronous user actions, hold the downstream response open and inspect the interface immediately after submission. Compare the detail, list membership, counts and available controls with the actual workflow state. Reload during processing and exercise the applicable confirmation, rejection, and uncertain-result paths. Use controlled responses to reproduce timing and a real boundary to verify persistence. Preserve the user’s input when recovery requires it.
+6. Turn each reproducible material mismatch into a regression at the public entry point that exposed it. Assert the observable outcome and the affected views.
+7. Capture reproducible steps, assertions, runtime errors, and diagnostic artifacts.
+8. Distinguish product failures from environment, identity, data, or runtime setup blockers.
 
 ## Resource Coordination
 

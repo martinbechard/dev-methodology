@@ -59,10 +59,9 @@ Separate user-visible Codex work-item tasks remain governed by coordinate-codex-
 
 ## Safeguard Routing
 
-- Do not generate, delegate, retry, or split a prompt that asks a Sol-, Terra-, or Luna-backed Codex agent to perform cybersecurity work.
-- If the current task or a planned delegation crosses that boundary, preserve completed work and return the routing requirement to the parent agent or user so a supported route can be selected.
-- Treat an additional automated-safeguard check as a stop signal for that dispatch. Do not try to bypass it by rephrasing, fragmenting, or moving the same request to another affected agent.
-- Do not infer or state that the safeguard notice itself means the user violated a policy. Report only the observed stop and the required routing change.
+- Do not promise a model downgrade or prescribe a substitute model.
+- When an automated safeguard explicitly stops a request, treat the response as a stop signal for that request. Do not try to bypass it by rephrasing, fragmenting, or moving the same request to another affected agent.
+- Do not infer or state that the safeguard notice itself means the user violated a policy. Report only the observed stop and its stated restriction.
 
 ## Scope
 

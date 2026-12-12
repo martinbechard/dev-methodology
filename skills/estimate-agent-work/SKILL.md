@@ -24,28 +24,11 @@ Task-ID-Evidence: runtime-supplied
 
 # Estimate Agent Work
 
-Estimate the AI effort and elapsed time for an accepted engineering scope. Keep the estimate
-explicit enough to revise when evidence changes. This skill estimates delivery; it does not own
-backlog priority, architecture, scope acceptance, dispatch, resource allocation, or acceptance.
-
-## Required Inputs
-
-- The accepted outcome, boundaries, dependencies, and verification expectations.
-- Known repository, integration, environment, and coordination constraints.
-- An assumed or observed generated-output throughput with its model, reasoning profile,
-  harness, and execution environment. Use `default_generated_tokens_per_second: 50` only when
-  no better scoped observation is available, and label it as an assumption.
-- Known non-model waits and whether each one blocks the dependency critical path.
-
-Do not treat an assumed throughput as a universal model rate or delivery promise. Input and
-cached tokens affect context pressure and can affect monetary cost, but do not convert them
-through the generated-output throughput rate.
+Estimate accepted work from its boundaries, dependencies, verification gates and repository, environment, integration and coordination constraints. Priority, architecture, acceptance, dispatch and allocation stay with their owners.
 
 ## Score Complexity
 
-Score the whole accepted scope at one fixed level. Explain the strongest range drivers across
-reasoning uncertainty, integration breadth, verification burden, correction risk, and
-coordination depth.
+Score the whole scope once. Explain dominant range drivers.
 
 | Level | Reasoning uncertainty | Integration breadth | Verification burden | Correction risk | Coordination depth |
 | --- | --- | --- | --- | --- | --- |
@@ -54,125 +37,31 @@ coordination depth.
 | 3 — High | Material unknowns or design tradeoffs | Several components, generators, or runtimes | Multiple test layers or environments | Review can require meaningful redesign | Multiple ordered owners or shared resources |
 | 4 — Very high | Novel, ambiguous, or adversarial reasoning | Cross-system or migration-scale effects | Broad, live, security, or platform verification | Expensive rollback or repeated correction risk | Several dependent agents, approvals, or external parties |
 
-Do not average away one dominant risk. Use a range wide enough for unresolved factors and name
-what evidence would narrow it.
+## Calculate the ranges
 
-## Estimate Generated-Token Effort
-
-Estimate implementation generation, including hidden reasoning when the runtime reports or
-budgets it as generated output. Report a low and high range. Keep live-evaluation consumption
-separate even when the same model executes both activities.
-
-Use these formulas for both range bounds:
+Estimate low/high implementation generation by dependency-ordered workstream, counting hidden reasoning reported or budgeted as generated. Record observed throughput for its model, reasoning profile, harness and execution environment. Otherwise mark throughput assumed (default 50 × 3,600 = 180,000 generated tokens per agent-hour). Input and cached tokens affect context and cost only. Separate live-evaluation consumption into input, cached, generated and runtime.
 
 ```text
 generated_tokens_per_agent_hour = generated_tokens_per_second × 3,600
 agent_hours = implementation_generated_tokens ÷ generated_tokens_per_agent_hour
-```
-
-With the default planning assumption, `50 × 3,600 = 180,000` generated tokens per agent-hour.
-Record whether the throughput is `assumed` or `observed`; an observed override applies only to
-the recorded model, reasoning profile, harness, and execution environment.
-
-Input and cached tokens are not generated-token effort. Record them only as context or optional
-cost inputs. Do not combine implementation generation with live-evaluation input, cached, or
-generated tokens.
-
-## Estimate Autonomous Turns
-
-A turn is one checkable work cycle: obtain or change evidence, perform a bounded action, and
-inspect the result before selecting the next action. Estimate a low and high turn count from the
-dependency graph, likely correction loops, and required handoffs. A turn is not a user-message
-count and turns are not equal-duration time units.
-
-## Separate Runtime And Parallelism
-
-Report each non-model runtime range separately:
-
-- `tool_runtime`
-- `build_runtime`
-- `test_runtime`
-- `browser_runtime`
-- `live_evaluation_runtime`
-- `external_service_runtime`
-- `approval_runtime`
-- `other_runtime`
-
-For each range, record one disposition: `blocking` when it extends its dependency path,
-`parallelizable` when it overlaps another interval on that path, or `off_critical_path` when it
-belongs only to a path that does not set delivery duration. Also record its dependency `path`
-and an `overlap_group` for intervals that run concurrently. Within one path, add serial intervals
-and take the maximum duration of intervals in the same overlap group. Do not double-count a wait
-merely because more than one workstream observes it.
-
-Record live-evaluation consumption separately with its own input, cached, generated-token, and
-runtime ranges. Do not relabel live-evaluation consumption as implementation generation.
-
-Calculate:
-
-```text
 total_agent_hours = sum(all implementation-generation agent-hours)
 path_delivery_hours = path_generated_effort_agent_hours + path_non_model_runtime_hours
 wall_clock_duration_hours = max(path_delivery_hours for every dependency path)
 ```
 
-The generated-effort critical path is the path with the greatest implementation-generation
-agent-hours. At each range bound, the delivery critical path is the path with the greatest
-combined generated effort and path runtime at that bound. Attribute `delivery_critical_path.low`
-and `delivery_critical_path.high` separately because ranges can cross and select different paths.
-For each bound, `critical_path_agent_hours` names that bound's selected delivery path and contains
-only the selected path's generated effort at the same bound. Never select a generation-only path,
-reuse one path attribution for both bounds without checking, or add runtime from another path.
+A turn is one checkable work cycle: obtain evidence, act, inspect. Bound turns by dependencies, corrections and handoffs, independently of message counts and elapsed time.
 
-Report `expected_parallelism.low` as the minimum positive number of implementation agents active
-during modeled generation work. Do not count unattended zero-agent runtime waits. Require `low: 1`
-unless `modeled_generation_intervals` supplies the complete generation schedule and proves a
-higher minimum across every interval.
+For each runtime category give bounds, path, overlap group and disposition: blocking extends that path, parallelizable overlaps another interval there, off_critical_path belongs to a non-determining path. Sum serial waits plus each group's maximum once per path.
 
-Report `expected_parallelism.high` as the maximum simultaneous implementation-agent count. Each
-entry in `concurrency_groups` names at least two unique declared dependency-path IDs that execute
-concurrently during one schedule interval. Groups can occur at different times, can be disjoint,
-and do not form one flattened union. Omit serial paths from groups; use an empty group list for
-fully serial delivery. Derive `high` from the largest group, or use 1 when there are no groups.
-Singleton or empty entries are invalid. When supplied, `modeled_generation_intervals` lists every
-generation interval and all active path IDs, including singleton serial intervals; its multi-path
-sets must exactly match `concurrency_groups`.
+At each bound the longest combined path is the delivery critical path; its own generation alone sets critical_path_agent_hours. Greatest implementation agent-hours identify the generated-effort critical path.
 
-Parallelism does not reduce total agent-hours. It can reduce wall-clock time only when the
-dependency graph permits overlap.
+Parallelism does not reduce total agent-hours. Low is the minimum positive active implementation-agent count; use 1 unless a complete generation schedule proves more. Exclude unattended waits. Each concurrency group lists at least two unique declared paths in one simultaneous interval. Keep groups separate and omit serial paths. High is the largest group size, or 1 for no groups. Optional modeled_generation_intervals covers all intervals including singletons; its multi-path sets must match concurrency_groups exactly.
 
-## State Uncertainty And Confidence
-
-State the assumptions, low- and high-range drivers, evidence gaps, and a confidence of `low`,
-`medium`, or `high`. Prefer ranges to point values. Widen the range for unresolved integration,
-environment, review, or correction risk.
-
-Do not use person-days as the primary AI effort measure. If a stakeholder needs a human-calendar comparison, label it as a separate derived
-communication aid rather than model effort.
-
-Only include monetary cost when current prices are supplied or verified. Identify the price
-source and effective date, preserve provider-specific input, cached, output, and live-evaluation
-categories, and keep cost distinct from generated-token effort and elapsed time.
-
-## Estimation Procedure
-
-1. Confirm the accepted scope, dependencies, delivery gates, and missing evidence.
-2. Select one complexity level and explain every factor that sets or widens the range.
-3. Estimate implementation generated tokens and autonomous turns by dependency-ordered workstream.
-4. Record the throughput value, evidence kind, model, reasoning profile, harness, and environment.
-5. Convert each implementation range to agent-hours and sum total effort.
-6. Calculate every path's generated effort and runtime, including serial and overlapping intervals.
-7. Select the longest combined delivery path independently at each bound, attribute each bound's generated-only `critical_path_agent_hours`, and separately identify a different generated-effort critical path when applicable.
-8. Record separate live-evaluation consumption, uncertainty, confidence, and optional price-backed cost.
-9. Return the reusable shape with compact arithmetic and the evidence that would change it.
+Return the shape below with arithmetic, assumptions, range drivers, gaps, narrowing evidence and low, medium or high confidence. Widen ranges for unresolved risks. Do not use person-days as the primary AI effort measure; label requested human comparisons as derived. Only include monetary cost when current prices are supplied or verified. Separate provider-specific input, cached, output and live-evaluation costs from effort and time; cite price source and effective date.
 
 ## Serial Example
 
-One workstream is estimated at 180,000–360,000 implementation generated tokens, or 1.0–2.0
-generated-effort agent-hours at the assumed 50 generated tokens per second. It needs 3–5
-autonomous turns and 0.5–0.5 hours of serial blocking test runtime on the same path. With
-this explanatory mapping, total and critical-path agent-hours are both 1.0–2.0, and the combined
-path produces 1.5–2.5 wall-clock hours:
+At the default throughput, 180,000–360,000 implementation generated tokens take 1.0–2.0 generated-effort agent-hours across 3–5 turns. Add 0.5–0.5 hours of serial blocking test runtime for 1.5–2.5 wall-clock hours.
 
 ```yaml
 expected_parallelism:
@@ -182,17 +71,11 @@ expected_parallelism:
   modeled_generation_intervals: null
 ```
 
-A live evaluation
-may separately consume 100,000 input tokens, 20,000 cached tokens, 40,000 generated tokens, and
-0.25 runtime hours; none of those tokens are implementation generated-token effort.
+Example live-evaluation consumption: 100,000 input, 20,000 cached, 40,000 generated tokens and 0.25 runtime hours, separate from implementation.
 
 ## Parallel Example
 
-Two independent workstreams total 360,000–540,000 implementation generated tokens, or 2.0–3.0
-total agent-hours. Each path has 1.0–1.5 generated-effort agent-hours. On each path, 0.25–0.5
-hours of overlapping build runtime and 0.25–0.5 hours of overlapping test runtime share one
-overlap group, so they contribute 0.25–0.5 hours rather than 0.5–1.0 hours. With
-this explanatory mapping, the longest combined path is 1.25–2.0 wall-clock hours:
+Two independent paths totaling 360,000–540,000 implementation generated tokens require 2.0–3.0 total agent-hours. Each has 1.0–1.5 generated-effort agent-hours plus 0.25–0.5 hours of overlapping build runtime and 0.25–0.5 hours of overlapping test runtime in one group. The longest path takes 1.25–2.0 wall-clock hours.
 
 ```yaml
 expected_parallelism:
@@ -203,22 +86,11 @@ expected_parallelism:
   modeled_generation_intervals: null
 ```
 
-Parallelism does not reduce total agent-hours: the estimate remains 2.0–3.0.
-
 ## Asymmetric Path Example
 
-The generation-heavy path A has 1.5 generated-effort agent-hours and 0.25 hours of path runtime,
-for 1.75 delivery hours. The runtime-heavy path B has 0.75 generated-effort agent-hours and 1.5
-hours of path runtime, for 2.25 delivery hours. Path B is therefore the 2.25-hour delivery
-critical path and reports `critical_path_agent_hours: 0.75`, while path A remains the separate
-generated-effort critical path. A 0.5-hour external-service wait overlaps a 0.5-hour test wait in
-the same path overlap group and is not double-counted; together they contribute 0.5 hours.
+The generation-heavy path A takes 1.5 generated-effort agent-hours plus 0.25 hours of path runtime (1.75 hours). The runtime-heavy path B takes 0.75 generated-effort agent-hours plus 1.5 hours of path runtime (2.25 hours). B is the 2.25-hour delivery critical path with critical_path_agent_hours: 0.75. A is the generated-effort critical path. A 0.5-hour external-service wait overlaps an equal test wait in the same group and is not double-counted.
 
-Estimate range paths can cross. If path A is longest at the low bound and path B is longest at
-the high bound, report A under `delivery_critical_path.low` and B under
-`delivery_critical_path.high`. Report A's low-bound generated effort under
-`critical_path_agent_hours.low` and B's high-bound generated effort under
-`critical_path_agent_hours.high`.
+If A wins low and B wins high, attribute the delivery path and its generated effort to A at low and B at high.
 
 ## Reusable Estimate Shape
 
@@ -300,9 +172,63 @@ estimate:
   monetary_cost: null # include a priced breakdown only with supplied or verified current prices
 ```
 
-## Result
+## Item Budgets and Economic Reassessment
 
-Return the complexity decision, implementation generated-token and autonomous-turn ranges,
-throughput metadata, total and critical-path agent-hours, expected parallelism, separate runtime
-and live-evaluation ranges, wall-clock range, uncertainty, confidence, and any price-backed cost.
-Name material unknowns and the evidence that would narrow or revise the estimate.
+This section owns the estimation and economic-review policy. The Coordinator and selected
+Work-item manager retain lifecycle authority; runtime accounting retains measurement authority.
+
+Before starting or resuming paid work on a nonterminal item, record the requestor-approved USD
+cap, scope, approval identity, date and evidence. Without approval, prepare a bounded estimate
+under authorized intake work and route the budget decision to User Action Required. Do not
+infer item approval from an investigation envelope. Do not rewrite older Completed or
+Abandoned items. Read-only daily cost/reference reporting is exempt from item-budget approval:
+it supplies evidence for setting budgets. Prefer deterministic scripts and keep reporting costs
+visible as shared operational costs; this exemption does not authorize implementation or recovery.
+
+Record an estimated range, assumptions and confidence before work. Retain all attributable
+planning, implementation, review, correction, integration, verification, descendant, retry and
+compaction costs across attempts and branches. Use a declared, versioned Standard API-equivalent
+rate basis including cached-input discounts; distinguish estimates from actual invoices.
+Preserve historical usage and decision evidence unchanged; append new evidence and corrections
+rather than rewriting history. Keep mutable current summaries separate from historical records.
+Unknown usage is not zero. Show approved budget, spent, remaining allowance, cost-to-finish
+forecast, measurement coverage and observation time separately.
+
+Update the usage ledger after completed requests. Refresh active displayed summaries each
+minute only when values change. Reforecast at phase changes, resumption, and each additional
+minimum of ten percent of the approved budget or five USD. Persist summaries at reassessment,
+hold, handoff and completion. These rules apply to paid-step admission, not a promised per-token
+billing ceiling. Check approval and remaining allowance even without legacy spending-monitor
+configuration; missing authority or telemetry cannot silently permit spending. Disclose measured
+in-flight overshoot. Use the durable item budget record directly before paid launches; do not
+add a separate budget lease or renewal process. A budget or accounting hold blocks new launches
+and notifies the owner; an existing bounded request may finish. Resume held work only after
+explicit owner review. Never prevent deterministic saving of human input because paid work is held.
+
+Missing approval or a requested budget/scope change belongs to the requestor. A technical
+telemetry gap belongs to the diagnostic owner: restore and verify it before admission. Recovery
+under unchanged valid approval does not require a fresh user decision. Never reset spending or
+invent consent to clear a hold.
+
+Reassess when completion is forecast to exceed the remaining allowance, two correction cycles
+produce no accepted progress, integration or verification differs materially from the estimate,
+or an old branch has diverged in touched components. Compare future cost, uncertainty and risk
+for continuing, porting useful work to a fresh branch from current main, and reimplementing.
+Keep requirements and acceptance criteria identical. Preserve prior branches, commits, evidence
+and cumulative cost; money already spent is not a reason to continue. The Orchestrator may select
+a different approach within approved scope and budget; the requestor owns increases, scope
+reductions and abandonment of the requested outcome. Obtain an Architect's challenge for a
+material technical choice. Never weaken review or verification to meet a budget.
+
+Generate daily reference reports from the seven completed local calendar dates before the
+report date, using the configured reporting time zone. Separate spending in that interval,
+including unfinished and abandoned attempts, from full-lifecycle costs of items whose completion
+is authoritatively recorded in that interval. Missing completion dates and incomplete cost
+coverage are unknown, not successful zero-cost examples. Group reference samples by recorded
+prework type, complexity, component count, integration burden and verification burden, never by
+actual-cost-derived size. Publish mean, sample standard deviation, median, upper quartile,
+sample count and confidence. Sample standard deviation is unknown with fewer than two samples;
+tiny samples are provisional. Retain estimate-versus-actual, phase/model/cache breakdown, correction,
+retry, compaction and integration-rework metrics, first accepted-result evidence, outcomes and
+coverage. Report unavailable metrics explicitly rather than fabricating them. A report identifies
+an outlier; it does not automatically authorize remediation.

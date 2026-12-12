@@ -100,10 +100,9 @@ MCP_REFERENCE_SKILL_NAMES = frozenset(
         "terminology-standard-update",
     )
 )
-MCP_REFERENCE_NAMES = ("terminology.md",)
 MCP_USER_REFERENCE_RELATIVE_PATHS = (
-    Path(".agents/references"),
-    Path(".codex/references"),
+    Path(".agents/reference"),
+    Path(".codex/reference"),
 )
 GENERATION_AGENT_REFERENCED_FIXED_SKILLS_KEY = "referencedFixedSkills"
 
@@ -540,7 +539,6 @@ def _mcp_environment(
     detection_registry: Path,
     workspace_roots: Sequence[Path],
     reference_roots: Sequence[Path] = (),
-    reference_names: Sequence[str] = (),
 ) -> dict[str, str]:
     environment = {
         "MCP_AGENT_OPS_SKILL_ROOTS": str(skills_destination.resolve()),
@@ -549,11 +547,10 @@ def _mcp_environment(
             str(path) for path in workspace_roots
         ),
     }
-    if reference_names:
+    if reference_roots:
         environment["MCP_AGENT_OPS_REFERENCE_ROOTS"] = os.pathsep.join(
             str(path) for path in reference_roots
         )
-        environment["MCP_AGENT_OPS_REFERENCE_NAMES"] = os.pathsep.join(reference_names)
     return environment
 
 
@@ -561,8 +558,7 @@ def _mcp_reference_configuration(
     skill_plan: _SkillInstallPlan,
     skills_destination: Path,
     cleanup: bool,
-    project_root: Path | None,
-) -> tuple[tuple[Path, ...], tuple[str, ...]]:
+) -> tuple[Path, ...]:
     reference_enabled = bool(
         MCP_REFERENCE_SKILL_NAMES.intersection(skill_plan.current_skill_names)
     )
@@ -575,17 +571,12 @@ def _mcp_reference_configuration(
             for skill_name in MCP_REFERENCE_SKILL_NAMES
         )
     if not reference_enabled:
-        return (), ()
+        return ()
     user_reference_roots = tuple(
         (Path.home() / relative_path).resolve()
         for relative_path in MCP_USER_REFERENCE_RELATIVE_PATHS
     )
-    reference_roots = (
-        (project_root, *user_reference_roots)
-        if project_root is not None
-        else user_reference_roots
-    )
-    return reference_roots, MCP_REFERENCE_NAMES
+    return user_reference_roots
 
 
 def _codex_mcp_server_block(
@@ -594,14 +585,12 @@ def _codex_mcp_server_block(
     detection_registry: Path,
     workspace_roots: Sequence[Path],
     reference_roots: Sequence[Path] = (),
-    reference_names: Sequence[str] = (),
 ) -> str:
     environment = _mcp_environment(
         skills_destination,
         detection_registry,
         workspace_roots,
         reference_roots,
-        reference_names,
     )
     lines = [
         f"[mcp_servers.{MCP_AGENT_OPS_SERVER_NAME}]",
@@ -740,13 +729,6 @@ def _codex_mcp_agent_ops_matches(
                 )
                 if path
             ),
-            tuple(
-                name
-                for name in environment.get("MCP_AGENT_OPS_REFERENCE_NAMES", "").split(
-                    os.pathsep
-                )
-                if name
-            ),
         ).strip()
         return rendered_target == expected_target
     configuration = tomllib.loads(content)
@@ -783,7 +765,6 @@ def _render_codex_mcp_config(
     detection_registry: Path,
     workspace_roots: Sequence[Path],
     reference_roots: Sequence[Path] = (),
-    reference_names: Sequence[str] = (),
 ) -> tuple[str, set[str]]:
     server_names = _codex_server_names(active_content)
     remaining_content = _remove_codex_mcp_agent_ops_tables(active_content)
@@ -797,7 +778,6 @@ def _render_codex_mcp_config(
             detection_registry,
             workspace_roots,
             reference_roots,
-            reference_names,
         ),
         server_names,
     )
@@ -810,7 +790,6 @@ def _render_junie_mcp_config(
     detection_registry: Path,
     workspace_roots: Sequence[Path],
     reference_roots: Sequence[Path] = (),
-    reference_names: Sequence[str] = (),
 ) -> tuple[str, set[str]]:
     if active_content:
         try:
@@ -833,7 +812,6 @@ def _render_junie_mcp_config(
             detection_registry,
             workspace_roots,
             reference_roots,
-            reference_names,
         ),
     }
     return json.dumps(configuration, indent=2, ensure_ascii=False) + "\n", server_names
@@ -940,23 +918,36 @@ def _prepare_mcp_config(
         skill_plan,
         replace,
     )
-    reference_roots, reference_names = _mcp_reference_configuration(
+    reference_roots = _mcp_reference_configuration(
         skill_plan,
         skills_destination,
         cleanup,
-        project_root,
     )
+    if adapter.name == CODEX_ADAPTER_NAME:
+        current_command, current_environment = _codex_mcp_agent_ops_settings(active_content)
+    else:
+        current_command, current_environment = _junie_mcp_agent_ops_settings(active_content)
+    # Keep explicit user scopes even when the last terminology skill is removed.
+    # Only conventional installer defaults and the old project-root workaround are owned.
+    owned_reference_roots = {
+        (Path.home() / relative_path).resolve()
+        for relative_path in (*MCP_USER_REFERENCE_RELATIVE_PATHS, Path(".agents/references"), Path(".codex/references"))
+    }
+    configured_roots = (
+        Path(value).expanduser().resolve()
+        for value in current_environment.get("MCP_AGENT_OPS_REFERENCE_ROOTS", "").split(os.pathsep)
+        if value
+    )
+    reference_roots = tuple(dict.fromkeys((
+        *reference_roots,
+        *(root for root in configured_roots if root != project_root and root not in owned_reference_roots),
+    )))
     expected_environment = _mcp_environment(
         skills_destination,
         detection_registry,
         workspace_roots,
         reference_roots,
-        reference_names,
     )
-    if adapter.name == CODEX_ADAPTER_NAME:
-        current_command, _ = _codex_mcp_agent_ops_settings(active_content)
-    else:
-        current_command, _ = _junie_mcp_agent_ops_settings(active_content)
     executable = (
         _mcp_executable_path(executable_path)
         if executable_path is not None or current_command is None
@@ -993,7 +984,6 @@ def _prepare_mcp_config(
             detection_registry,
             workspace_roots,
             reference_roots,
-            reference_names,
         )
     else:
         rendered, server_names = _render_junie_mcp_config(
@@ -1003,7 +993,6 @@ def _prepare_mcp_config(
             detection_registry,
             workspace_roots,
             reference_roots,
-            reference_names,
         )
     return _McpConfigPlan(
         active_path=active_path,

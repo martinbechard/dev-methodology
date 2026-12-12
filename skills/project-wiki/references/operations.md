@@ -1,3 +1,21 @@
+<!--
+Copyright (c) 2026 Martin.Bechard@DevConsult.ca
+Artifact-ID: a68bea82-a302-4dc6-b8fc-a1f3e06e41d8
+Created-UTC: historical-unknown
+Creating-Agent: historical-unknown
+Runtime: historical-unknown
+Dispatched-Model: historical-unknown
+Reasoning-Effort: historical-unknown
+Task-ID: historical-unknown
+Artifact-ID-Evidence: migration-assigned
+Created-UTC-Evidence: historical-unknown
+Creating-Agent-Evidence: historical-unknown
+Runtime-Evidence: historical-unknown
+Dispatched-Model-Evidence: historical-unknown
+Reasoning-Effort-Evidence: historical-unknown
+Task-ID-Evidence: historical-unknown
+-->
+
 # Project Wiki Operations
 
 Run commands from the repository root.
@@ -100,8 +118,8 @@ For raw source ingest:
 
 1. Read each unprocessed raw source file.
 2. Extract named entities, including products, companies, models, model families, frameworks, techniques, protocols, standards, workflows, notable features, and security issues.
-3. Update or create the durable leaf page for each entity under the most relevant topic folder.
-4. Use focused research when the raw source names an entity without enough baseline explanation for a useful leaf, and cite the research sources.
+3. Before synthesis, apply the context decision in [Raw Source Ingest](../SKILL.md#raw-source-ingest): count adequate target and linked overview context, research only a material gap, preserve adequate basics, and record unverifiable context without blocking a separately verified update.
+4. Update or create the durable leaf page for each entity under the most relevant topic folder.
 5. Run the leaf-link pass for the created or updated leaves.
 6. Update docs/wiki/digests/index.md and the relevant docs/wiki/digests/YYYY-MM.md monthly digest.
 7. A digest entry may keep the date when the information was added or modified, but the text must summarize the content change rather than list page or file changes. Use one digest entry per independently changing item or closely coupled product family; do not bundle unrelated items into one dated paragraph. For example, do not discuss multiple companies in one digest entry unless they are part of the same joint story, such as a partnership, acquisition, coordinated release, or directly comparative event; appearing in the same source article or collection batch is not enough. Keep monthly digest Current Understanding entries in reverse chronological order by entry date, newest first. Keep each entry to at most three lines and link it to the entity leaf that holds the details.

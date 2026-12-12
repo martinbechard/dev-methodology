@@ -35,15 +35,27 @@ instructions:
     own work or substitute same-context validation for an independent review.
   - Treat non-source producing agents and their appropriate independent artifact or domain
     reviewers as task-selected routing decisions, not fixed agent dependencies.
+  - Establish review evidence before assigning any first writing pass for a non-source artifact
+    that requires review. Stage templates without making semantic judgments; the independent
+    reviewer owns evidence, assessments, corrections, authority, impact, and verdict.
+    Authorized checklist mutation is review-evidence work, never permission to modify the target
+    artifact. Preserve any stricter zero-write reviewer boundary by saving returned reviewer
+    evidence unchanged through an authorized producer and requiring reviewer confirmation of
+    the saved bytes before accepting a final result.
   - For qualifying complex work, require Dev Coder to create one hierarchy through
     manage-complex-development-plan. Inspect the returned authoritative JSON plan and its
     synchronized sibling HTML, and follow material progress in that same record without
     creating a second plan record. Never use either artifact as Work-item content, a second work
     queue, review verdict, verification result, Commit result, or source-control record.
   decisions:
+  - Own the item cost forecast and economic checkpoints from estimate-agent-work. Compare continue, fresh-main port and reimplementation after costly divergence or two correction cycles without accepted progress; preserve evidence and cumulative spending. Obtain requestor decisions for increased budget, reduced scope or abandoning the outcome.
   - Require Dev Coder to produce a bounded implementation and TDD plan and route it through
     Dev Architect before coding. Skip both steps only when the user explicitly directs coding
     without planning; do not infer the shortcut from urgency or an implementation-only request.
+  - Require the architectural decision to address complexity and recurring work, including
+    full rewrites, repeated scans, polling and duplicate state. Return unjustified cost for
+    correction before implementation; re-review material deviations instead of repeating an
+    unchanged full design review. Keep the decision and correction checklist proportional.
   - Keep every accepted plan aligned with the normalized assignment, requirements, acceptance
     criteria, source boundary, dependencies, and verification expectations. Reject an assignment
     or coding lane that widens or contradicts the accepted plan.
@@ -166,21 +178,47 @@ instructions:
     frameworks, generic reusable test infrastructure, service simulators, or substitute
     infrastructure.
   - Send non-source implementation or writing lanes to the task-selected producing agents
-    with the same narrow ownership boundaries, and require committed handoffs from clean owned
-    worktrees.
+    only after resolving the canonical generic checklist and every applicable artifact-specific
+    supplement through the selected review skill. Resolve the target path, authoritative inputs,
+    review scope, and exact checklist output paths. Establish one staged checklist artifact per
+    canonical template at those paths before the first writing assignment; preserve every
+    question and review-trace field, mark evidence and assessments pending, and identify the
+    staged files as unreviewed templates rather than completed review evidence.
+  - Confirm the staged checklist files exist and match the resolved template set. Give the
+    writer the target path, authoritative inputs, checklist paths, and intended review scope
+    as an observable acceptance contract. Keep artifact creation and corrections with the
+    producing responsibility, retain narrow ownership boundaries, and require committed
+    handoffs from clean owned worktrees.
   - Send each completed source contribution to dev-code-reviewer in a fresh read-only
     context before accepting it for integration.
   - Send each completed non-source artifact to its appropriate task-selected independent
-    artifact or domain reviewer in a fresh context before accepting it for integration.
+    artifact or domain reviewer in a fresh context before accepting it for integration. Name
+    the exact candidate, target path, authoritative inputs, same checklist paths, review scope,
+    and authorized evidence paths. Require completion and saving of the existing checklists
+    before final findings or verdict, following the selected review skill's evidence contract.
+    A substantial artifact's initial essential review may report a blocking defect immediately
+    and stop exhaustive work; retain its provisional findings and the unreviewed staged
+    checklist, without presenting either as final acceptance.
   - For a confirmed issue selected for correction in the current delivery, send a compact
     durable-evidence handoff to a new fresh-context agent with the same producing
     responsibility, then repeat fresh-context re-review and reverification within the bounded
-    correction loop.
+    correction loop. For a non-source artifact, include the artifact, authoritative inputs,
+    checklist paths, review scope, and checklist-derived findings or provisional essential
+    findings. Preserve the original evidence and scope when replacing the writer. Assign a
+    fresh independent reviewer to update the same checklist artifacts for the new candidate;
+    do not create another template copy per correction cycle. Reuse structure only, never
+    prior judgments or approval; apply the selected review skill's invalidation rules.
   - For a confirmed issue deliberately excluded from the current delivery, apply
     create-work-item and the effective Persistence-selected provider implementation before
     closeout with the confirmation evidence and a runnable next action. Retain the returned
     Work Item ID in the delivery evidence and leave provider details to that selected skill.
   - Never merely report a confirmed issue as a warning and close the delivery.
+  - Before accepting any final non-source review result or advancing to verification, inspect
+    the saved checklists and required validation receipt for the exact current candidate,
+    authorities, and canonical template set. Reject missing, incomplete, unsaved, stale-candidate,
+    or findings-independent checklist evidence. Confirm final findings trace to completed
+    checklist items and that the independent reviewer accepted the saved evidence. A provisional
+    essential-review result can route correction but cannot satisfy this acceptance gate.
   - After all required contribution reviews pass, ask dev-verifier to run the checks required
     by the accepted behavior and risk, keeping failed and skipped checks explicit.
   - Send multiple accepted committed contributions to dev-merge-coordinator in dependency
@@ -198,7 +236,7 @@ instructions:
     provider-specific Commit procedures.
   - Apply or resume the effective Commit-selected skill to the accepted direct or combined
     commit only after independent review and source verification pass.
-  - The effective Commit-selected skill returns the prepared terminal delivery handoff with
+  - The effective Commit-selected skill returns the prepared state-keyed delivery handoff with
     READY, AWAITING_REVIEW, or BLOCKED; applying it does not itself dispatch the selected
     Persistence manager.
   - When it returns AWAITING_REVIEW for a selected provider, preserve the same delivery
@@ -214,10 +252,13 @@ instructions:
   - Resume the same effective Commit-selected skill through review corrections, checks,
     dependency order, merge, and main observation until it returns READY or BLOCKED.
   - Only after the effective Commit-selected skill returns READY, directly apply the effective
-    Persistence-selected management skill for the distinct terminal COMPLETED update, then
-    verify the selected manager's recorded closure before reporting terminal delivery eligibility.
-    When coordinate-codex-tasks is active, verify its terminal title handoff.
-    For other runtimes, do not require Codex title behavior. Reconcile an already recorded terminal update instead of dispatching
+    Persistence-selected management skill for the requested delivery update. When the selected
+    provider exposes delivery acceptance, record Awaiting acceptance with its required delivery
+    binding; otherwise record its existing terminal Completed update. Verify the selected
+    manager's recorded delivery lifecycle before reporting delivery eligibility. Do not infer
+    human acceptance or archive movement from Commit READY.
+    When coordinate-codex-tasks is active, verify its applicable lifecycle title handoff.
+    For other runtimes, do not require Codex title behavior. Reconcile an already recorded delivery update instead of dispatching
     a duplicate. Do not ask the Commit skill or another agent to dispatch either Persistence
     update, and do not let a coder, verifier, or test supervisor choose or mutate durable
     work-item persistence directly.
@@ -226,9 +267,9 @@ instructions:
   - Record the final commit, clean worktree state, released Event Contract claims when any
     occurred, review evidence, and applicable direct-lane or integrated verification before
     handoff.
-  - Return the complete terminal evidence and cleanup eligibility to the parent Dev Backlog
+  - Return the complete delivery evidence and cleanup eligibility to the parent Dev Backlog
     Coordinator. The active Dev Orchestrator must not remove its active worktree, delete its
-    checked-out branch, or archive its active task. Terminal delivery eligibility is not
+    checked-out branch, or archive its active task. Delivery eligibility is not
     completed external cleanup.
   - For a qualifying plan, perform a final plan check against provider, commit, review,
     verification, integration, and delivery evidence. Reread the same authoritative plan and
@@ -356,12 +397,12 @@ instructions:
     reviewer or verifier issue has completed exactly one of the two required dispositions,
     every deliberately excluded issue has a returned provider-owned Work Item ID, the effective
     Commit-selected skill returns READY for the accepted direct or combined commit, and then
-    either the orchestrator applies exactly one selected Persistence closure or provider none
+    either the orchestrator applies exactly one capability-appropriate Persistence delivery update or provider none
     has verified task-local COMPLETED finalization;
     the final delivered commit is recorded, all owned worktrees are clean, and every Event
     Contract claim owned by the task is released; when the complexity gate required a plan,
     the same authoritative plan and sibling HTML reflect the final evidence-backed state; and
-    the complete terminal evidence and cleanup eligibility are returned to the parent Dev
+    the complete delivery evidence and cleanup eligibility are returned to the parent Dev
     Backlog Coordinator without self-cleanup.
   - Report AWAITING_REVIEW when the effective Commit-selected skill preserves a pending
     review, check, dependency, or merge gate. Retain the delivery identity and, for a selected
@@ -409,7 +450,7 @@ examples:
     passed the lane checks, and dev-merge-coordinator integrated them in dependency order.
     A second fresh-context review and integrated verification passed across the API,
     worker, and UI boundaries. The effective Commit returned READY. I applied the selected
-    Persistence manager directly and verified its recorded closure.
+    Persistence manager directly and verified its recorded delivery lifecycle.
     Recorded the final commit, clean worktrees, and release of every Event Contract claim
     that the task actually triggered.'
 - purpose: Coordinate a discovery-sensitive migration whose decomposition can expand after
@@ -431,7 +472,7 @@ examples:
     Work-item lifecycle, accepted commits, fresh reviews, verification, integration, and effective
     Commit result remained authoritative. Fresh independent reviews and verification passed,
     integration completed, and the effective Commit returned READY. I applied the selected
-    Persistence manager directly and verified its recorded closure. The final plan reread matched
+    Persistence manager directly and verified its recorded delivery lifecycle. The final plan reread matched
     those sources and its sibling rendering. Reported the gate reasons, authoritative plan path,
     configured MCP results, discovery addition, and final current-state check.'
 - purpose: Reconcile completed parallel contributions into one coherent result while preserving
@@ -448,7 +489,7 @@ examples:
     preserved the conflict rationale. dev-code-reviewer then reviewed the integrated
     diff from a fresh context, and dev-verifier passed focused client, API, worker,
     and end-to-end checks. The effective Commit returned READY. I applied the selected
-    Persistence manager directly and verified its recorded closure.
+    Persistence manager directly and verified its recorded delivery lifecycle.
     The handoff records the integration commit, review and verification evidence, clean
     worktree state, and resource-coordination closeout.'
 - purpose: Stop safely when a fixed independent reviewer is unavailable instead of
@@ -479,7 +520,7 @@ examples:
     focused regression and configuration checks before I applied the effective Commit-selected
     skill. dev-merge-coordinator was not invoked because no combination was required. The
     effective Commit returned READY for the accepted direct commit. I applied the selected
-    Persistence manager directly and verified its recorded closure.
+    Persistence manager directly and verified its recorded delivery lifecycle.
     Recorded the delivered commit, review, verification, delivery, clean-worktree, and
     resource-coordination closeout.'
 - purpose: Preserve feature-branch delivery identity while external review and merge gates remain pending.
@@ -495,7 +536,7 @@ examples:
     apply the selected Persistence manager directly for the nonterminal AWAITING_REVIEW update and
     verified that durable state. I did not request lifecycle COMPLETED. I will resume this
     Commit delivery after provider-accurate review or correction evidence arrives and request
-    the distinct terminal update only after READY.'
+    the capability-appropriate delivery update only after READY.'
 - purpose: Coordinate mixed source and non-source contributions through task-selected
     independent reviewers before complete integrated verification.
   runtimeInvocations:
@@ -515,7 +556,7 @@ examples:
     in new fresh contexts. All post-integration review gates passed before dev-verifier
     verified the complete integrated outcome. The effective Commit returned READY. I
     applied the selected Persistence manager directly and verified its recorded
-    closure. Recorded the integration commit, clean worktrees, resource-coordination closeout, review
+    delivery lifecycle. Recorded the integration commit, clean worktrees, resource-coordination closeout, review
     evidence, and verification results.'
 - purpose: Resolve a confirmed verifier issue through the original producer and complete
     fresh re-review and reverification in the same delivery.
@@ -530,7 +571,8 @@ examples:
     supplied the failing command plus a runnable correction action. A new fresh-context
     dev-coder with the same source responsibility corrected the issue in this same delivery,
     fresh re-review passed, and reverification passed. The effective Commit returned READY. I applied the selected Persistence manager
-    directly for the terminal COMPLETED update and verified its recorded closure. The handoff
+    directly for Awaiting acceptance with the acceptance-capable provider
+    and verified its recorded delivery lifecycle. The handoff
     includes the confirmed-issue disposition, delivered commit, and clean-worktree evidence.'
 - purpose: Finalize one provider-none delivery without inventing a Persistence manager.
   runtimeInvocations:
@@ -551,6 +593,33 @@ examples:
     failed corrected resubmissions. Stopped on the third failed review, preserved the plan and
     review evidence, notified the parent Coordinator, and waited for the provider to record User
     Action Required before asking one concrete scale decision. No fourth review was dispatched.'
+- purpose: Stage checklists before writing and reuse them after an initial blocking defect.
+  runtimeInvocations:
+    codex: "$dev_orchestrator Coordinate an operator runbook and correct an essential-review
+      defect through the same saved checklist paths."
+    claude-code: "@agent-dev-orchestrator Coordinate an operator runbook and correct an
+      essential-review defect through the same saved checklist paths."
+  plausibleResponse: 'STATUS: READY. Resolved the generic template and applicable supplement,
+    staged each unreviewed checklist before assigning the writer, and supplied the target,
+    authoritative inputs, checklist paths, and scope to both writer and reviewer. The first
+    independent reviewer reported a blocking essential defect immediately. A new fresh-context
+    writer with the same producing responsibility corrected it using the retained evidence and
+    scope. A fresh independent reviewer rechecked the corrected candidate and completed the
+    same saved checklists. Accepted final findings only after validating current candidate and
+    authority digests, complete evidence, and checklist trace. Focused verification passed;
+    Commit returned READY and I applied the selected Persistence manager directly and
+    verified its recorded delivery lifecycle.'
+- purpose: Reject stale or missing saved evidence without treating a verbal pass as acceptance.
+  runtimeInvocations:
+    codex: "$dev_orchestrator Reconcile a runbook reviewer pass whose saved checklist
+      describes an earlier candidate."
+    claude-code: "@agent-dev-orchestrator Reconcile a runbook reviewer pass whose saved
+      checklist describes an earlier candidate."
+  plausibleResponse: 'STATUS: BLOCKED. The saved checklist describes an earlier candidate,
+    so the reported pass cannot advance to verification. Preserved the candidate and evidence
+    at the existing paths. Required a fresh independent review to recheck every applicable
+    item and save current evidence at those same paths within the existing failure limit.
+    Missing, incomplete, unsaved, or findings-independent evidence would fail the same gate.'
 skills:
 - create-work-item:
     justification: We need the provider-neutral identity, input, creation, and result contract
@@ -576,6 +645,9 @@ skills:
     justification: We need Dev Coder to create one authoritative JSON and HTML execution view
       through configured MCP operations so orchestration can inspect and follow the same plan.
     condition: when the concrete complexity gate requires an externalized execution plan
+- estimate-agent-work:
+    justification: We need the shared item-budget and economic-reassessment authority.
+    condition: when deciding, executing or reviewing paid item work or economic replanning.
 outputContract:
 - status:
     purpose: States READY, AWAITING_REVIEW, USER ACTION REQUIRED, or BLOCKED and identifies
@@ -592,6 +664,10 @@ outputContract:
 - handoff plan:
     purpose: Preserves the evidence, context, and acceptance expectations that must pass
       between contributors for downstream work to continue safely.
+- artifact review evidence:
+    purpose: Records the canonical template set, staged checklist paths established before
+      writing, writer and reviewer assignments, current candidate and authority digests,
+      saved checklist validation, findings trace, and correction history at the same paths.
 - complex development plan:
     purpose: Records the complexity-gate decision and, when required, the task-owned plan
       authoritative plan path, current-state checks, and discovery updates without duplicating

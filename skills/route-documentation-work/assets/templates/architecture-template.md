@@ -76,6 +76,21 @@ TODO: Record what future maintainers should recheck when source roots, technolog
 
 TODO: Include the last meaningful source review when known.
 
+## Design Brief
+
+> Establish this compact system-level brief before specialized architecture detail. Refine its references as detailed sections are written. Keep one authoritative location for each normative contract; use this brief as a summary and index. Six short entries or this table are sufficient. Add richer ledgers only when they improve traceability.
+
+| Concern | Compact content |
+| --- | --- |
+| Requirements and non-goals | TODO: Summarize system-level required outcomes and explicit exclusions, with references to their authority. |
+| Scenarios | TODO: Summarize representative end-to-end success, boundary, and failure behavior, with references. |
+| Scenario-to-operation mapping | TODO: Map each scenario to system capabilities or lifecycle operations, or to an explicit non-goal. |
+| Responsibility and authority | TODO: Identify project-wide owners, consumers, external boundaries, and authority limits. |
+| Existing versus to build | TODO: Separate current platform and shared infrastructure from justified new work. |
+| Assumptions and unresolved decisions | TODO: Record material uncertainty, its owner, evidence need, blocking effect, and owning section. |
+
+TODO: Point this brief to Scope, System Context, Technology Stack, Data Flow, Lifecycle Flow, Cross-Cutting Concerns, Invariants, and each qualifying editable diagram. Do not duplicate their normative definitions.
+
 ## Architecture Identity And Child Designs
 
 > This section prevents architecture from inheriting an HLD identity and makes the design authority chain explicit before detailed content is interpreted.

@@ -7,49 +7,21 @@ metadata:
 
 # Deliver Work Item Main Branch
 
-Complete delivery only after the accepted behavior is verified on the configured main branch. Main branch describes the observed final state; implementation may occur in the primary worktree or a private worktree.
+## Interface Conformance
+
+This deliver-work-item interface provider consumes the accepted commit unchanged. It does not select the Commit provider and does not mutate Persistence. Preserve one delivery identity through retries and observation.
 
 ## Deliver Work Item
 
-Deliver the accepted work item through the evidence gate, current-main reconciliation, deliberate integration, focused integrated verification, and main observation defined below.
+This skill owns Git delivery and main observation. It must not dispatch a provider manager, Dev Backlog Steward, or any Persistence mutation.
 
-## Interface Conformance
+Before shared mutation, record the opaque Work Item ID without parsing, Persistence selector (or none), lifecycle evidence, main-branch selector, configured main and authorized local/remote delivery. Block missing evidence or authority, selector mismatch and ambiguous main. Checkout, remote default and provider cannot supply main.
 
-This Provider Skill realizes the deliver-work-item interface. It consumes the accepted commit without modifying it, preserves one delivery identity through reconciliation and observation, and returns READY or BLOCKED with state-keyed evidence and the prepared Persistence handoff. It does not select the Commit provider and does not mutate Persistence or dispatch a provider manager.
+Before refreshing main, pin the accepted commit, branch, clean source worktree and exact paths. Work may originate in a primary or private worktree. Confirm all required independent review findings are resolved, record accepted source commands or provider checks and outcomes, and choose the smallest credible integrated checks.
 
-## Inputs
+## UI Screenshot Acceptance
 
-Resolve these inputs before integration:
-
-- Opaque Work Item ID and provider selector.
-- Effective completion selector and explicit configured main branch.
-- Accepted source commit, source branch, worktree, changed paths, and clean-state evidence.
-- Independent review result and the checks accepted for the source commit.
-- Smallest credible post-integration verification for the changed surface.
-- Required local main and, when configured, remote publication state.
-- Terminal lifecycle evidence required by the selected provider, or explicit provider none.
-
-Return BLOCKED when the completion selector is not main-branch, required evidence is missing, main is ambiguous, or the requested integration or publication lacks authority. Do not infer main from the current branch name, a remote default, a temporary branch, or provider metadata.
-
-## Provider Independence
-
-This skill owns Git delivery and main observation. It also owns terminal handoff preparation. It does not create, inventory, assign, close, move, or otherwise mutate Work-item content through file, GitHub, GitLab, Azure DevOps, or Jira providers. It must not dispatch a provider manager, Dev Backlog Steward, or any Persistence mutation.
-
-- Preserve the opaque Work Item ID independently of provider location, delivery branch, and commit identifiers. Do not parse provider-specific ID syntax.
-- After successful delivery, return the exact terminal evidence to the caller for the owning orchestrator to route through its Persistence phase.
-- For provider none, record lifecycle COMPLETED in the task-local result before returning READY, together with the complete terminal evidence, because no provider manager exists.
-- A provider-backed Persistence recording failure happens after this skill returns. It does not change Commit READY into BLOCKED or erase the delivery evidence; the provider-backed item remains nonterminal until the owning orchestrator reconciles Persistence.
-
-## Evidence Gate
-
-Before shared mutation:
-
-1. Confirm the source commit exists and represents the reviewed, verified contribution.
-2. Confirm the source worktree is clean.
-3. Confirm every required review finding is resolved and every accepted source check names its command or provider check and outcome.
-4. Record the source commit and changed paths before refreshing main so later evidence cannot silently substitute another contribution.
-
-A branch name, pushed branch, patch file, detached checkout, pull request, merge request, or clean source worktree is not completion evidence.
+For a UI fix or visual acceptance case, require the project's shared screenshot validator to PASS for the exact source and evidence commits, plus the independent verifier's visual acceptance. Missing contracts, manifests or images do not waive this gate. Preserve the result, requirement binding and evidence commit. Revalidate at merge. If a source or conflict resolution changes the tested workflow, require fresh Playwright and visual acceptance before integration. This verifier gate neither requires human approval nor replaces post-delivery acceptance.
 
 ## Resource Coordination
 
@@ -63,98 +35,44 @@ Provider closure remains a separate Persistence transaction.
 
 ## Main Reconciliation
 
-From the intended integration checkout:
-
-1. Confirm the checkout is the configured main branch. The globally clean route remains the normal route and continues to require a clean checkout.
-2. Refresh configured remote references when remote observation or publication is required and authorized.
-3. Compare local main, remote main, and the accepted source commit before changing history.
-4. Preserve unrelated main advances. Never reset, force-update, overwrite, or discard them to make the candidate appear current.
-5. Return BLOCKED with the observed commits when local and required remote state cannot be reconciled safely.
-
-If the accepted change is already present on current main, do not manufacture a topology-only merge. Continue to integrated verification and observation using the existing main commit.
+Confirm the primary checkout is on configured main. The globally clean route remains the normal route. Refresh authorized remote references when required and compare local main, remote main and source. Preserve unrelated main advances. Return BLOCKED with observed commits rather than reset, force-update or discard history. If current main already contains the change, do not manufacture a topology-only merge. Verify and observe the existing tip.
 
 ## Unrelated Dirty Main Route
 
-Use this route only when the configured-main checkout has pre-existing dirty state that is demonstrably unrelated to the accepted contribution. It is not a recovery route for uncertain state.
+Allow only demonstrably unrelated unstaged tracked or untracked paths with unambiguous ownership and identity.
 
-Before integration mutation:
-
-1. Record the current main tip and the exact accepted-path set. Derive the complete source path set from the accepted commit or commits. Return BLOCKED when the source scope is unbounded, the accepted-path set is empty, or the two sets differ.
-2. Record exact worktree and index path inventories, including staged, unstaged, untracked, unmerged, renamed, copied, and type-changed entries. Treat path names as exact repository-relative identities.
-3. Reject any overlap between the accepted-path set and either inventory. An unmerged, renamed, copied, type-changed, or untracked collision is ambiguous and returns BLOCKED.
-4. Return BLOCKED for any pre-existing staged entry. This route accepts only unrelated unstaged tracked or untracked state whose ownership and path identity are unambiguous.
-5. Capture the byte content of every dirty path, binary-safe worktree diffs, and the exact index entries and blob identities for those paths. For an untracked path, capture a binary-safe comparison against its recorded absence from current main. Return BLOCKED when any path cannot be captured without interpretation.
-
-Apply only the exact accepted files or exact accepted commits to the recorded current main tip. Record an exact source-to-integration mapping that names each source commit, its accepted paths, the integration strategy, and the resulting integration commit. The integration owner must not stash, reset, discard, overwrite, or otherwise normalize the pre-existing dirty state.
-
-After integration mutation, recapture the same evidence. Prove the unrelated state is byte-for-byte and index-for-index identical, and compare the complete before and after path inventories. Classify the original paths as preserved unrelated dirt. Classify every additional staged, unstaged, untracked, unmerged, renamed, copied, or type-changed path as integration residue and return BLOCKED. This distinction replaces a global-cleanliness assertion only for the preserved paths; it does not excuse integration residue.
+1. Record current main tip and exact accepted-path set. Return BLOCKED when the source scope is unbounded, the set is empty, or the complete paths derived from the accepted commits differ.
+2. Capture exact worktree and index path inventories by repository-relative identity, including staged, unstaged, untracked, unmerged, renamed, copied and type-changed paths. Reject any overlap with accepted paths. An unmerged, renamed, copied, type-changed, or untracked collision is ambiguous. Return BLOCKED for any pre-existing staged entry or ambiguity.
+3. Capture each dirty path's bytes, binary-safe worktree diff, index entries and blob identities. Compare untracked bytes against recorded absence on main. Block if capture requires interpretation.
+4. Apply only exact accepted paths or commits to the recorded tip. Map each source commit and path set through the strategy to the resulting integration commit. The owner must not stash, reset, discard, overwrite or normalize existing dirt.
+5. Recapture the evidence and both complete inventories. Require byte-for-byte and index-for-index preservation. Classify the original paths as preserved unrelated dirt. Classify every additional staged, unstaged, untracked, unmerged, renamed, copied or type-changed path as integration residue and return BLOCKED.
 
 ## Deliberate Integration
 
-When the accepted change is not yet present on main, load and apply integrate-agent-work or hand the commit to the repository's accepted integration owner while retaining the same evidence requirements.
-
-- Use the repository-approved merge, cherry-pick, rebase-and-fast-forward, squash, or equivalent integration strategy.
-- Record the source-to-integration commit mapping when the strategy changes commit identity.
-- Resolve conflicts from source evidence and current-main intent, not by automatically choosing one side.
-- Recheck every affected path after conflict resolution.
-- If a conflict cannot be resolved safely, abort or preserve the repository's documented recoverable state, keep the accepted source commit, and return BLOCKED.
-- Do not create a feature-branch pull request or merge request as a substitute for main-branch integration.
-
-A successful Git command is intermediate evidence. It does not establish completion by itself.
+For outstanding changes apply integrate-agent-work or hand off the same evidence to the accepted integration owner. Merge directly into main. On conflict, abort on main, merge current main into the existing feature, resolve and verify there, then retry against latest main. Repeat as needed without creating an integration branch or worktree.
 
 ## Integrated Verification And Main Observation
 
-Run the smallest project-native post-integration checks that cover the changed behavior and credible regression risk. Expand only after a focused failure or evidence-backed shared impact. A failed required check returns BLOCKED and must not trigger Work-item lifecycle closure.
+Cover changed behavior and credible regression risk with focused project-native checks. Expand only for observed failure or evidenced shared impact. Route contribution failures back to the existing feature branch for correction, verify, merge and rerun. An unresolved failure blocks delivery.
 
-For the normal route, run checks and collect observations from the clean integration checkout. For the unrelated-dirty route, create or reuse a clean verification checkout at the resulting configured-main tip so pre-existing dirt cannot contaminate checks. Observe the configured-main branch and resulting tip from the authoritative integration checkout, and prove that the clean verification checkout is at that same full commit before running checks.
+Run checks in the primary checkout on the resulting main tip. With preserved unrelated dirt, confirm the changed files cannot influence the focused checks and recheck their preservation after testing. If they prevent reliable verification, identify the specific interference and resume on main once it is resolved.
 
-Then collect all of these observations:
-
-- The authoritative integration checkout's branch exactly matches the configured main branch.
-- The observed main tip is recorded with its full commit identity.
-- The verification checkout is clean and resolves to the observed main tip.
-- The integration commit is an ancestor of the observed main tip.
-- The accepted source commit is an ancestor of main, or a recorded non-ancestral integration mapping proves that the observed integration commit contains the accepted change.
-- The observed changed paths and focused check results match the integrated state.
-- Required remote main contains the observed delivery when publication is configured and authorized.
-- The normal-route worktree has no staged, unstaged, or untracked integration residue. The unrelated-dirty route reports its exact preserved paths separately and has no integration residue.
-
-Use graph reachability for ancestral delivery, such as Git's merge-base ancestor check against the configured main reference. For a non-ancestral replay or squash, record the source commit, integration commit, chosen strategy, content-equivalence evidence, and the integration commit's reachability from main. Never accept branch labels or working-tree similarity in place of commit evidence.
+Observe the configured branch, full tip, changed paths and check results at that tip. The integration commit is an ancestor of the observed main tip. Prove source ancestry (e.g. git merge-base --is-ancestor) or map a squash/replay by source, strategy, integration commit, content-equivalence evidence and integration ancestry. Confirm required authorized remote main contains delivery. Require zero integration residue and identify any preserved unrelated dirt.
 
 ## Lifecycle Handoff
 
-When a provider is selected, prepare one terminal update containing:
+Return the prepared handoff to the caller with Work Item ID, provider and main-branch selectors, source and integration commits, observed branch and tip, mapping or ancestry, reviewed paths, source and integrated checks, scoped omissions, required remote observation, preservation or clean-state proof and READY disposition in the provider-required location.
 
-- Work Item ID and provider selector;
-- completion selector main-branch;
-- accepted source commit and integration commit;
-- observed main branch and tip;
-- graph or non-ancestral integration evidence;
-- review and source-check evidence;
-- post-integration checks and any scoped omissions;
-- required remote observation;
-- clean verification evidence, preserved unrelated-dirt evidence when applicable, absence of integration residue, and coordination evidence required by the loaded procedure; and
-- completion disposition READY with requested lifecycle COMPLETED.
+When the selected provider exposes delivery acceptance, request active Awaiting acceptance with Delivery Acceptance schema version 1, pending state, delivery ID, source commit, main commit and delivered-at. When the selected provider does not expose delivery acceptance, request its existing terminal Completed update with provider-native evidence. Do not request a Delivery Acceptance binding or an unavailable human-disposition action. For provider none, record task-local terminal COMPLETED delivery before returning READY with complete evidence and no acceptance binding.
 
-Return the prepared terminal handoff to the caller after integration is complete. The owning orchestrator decides whether and when to dispatch the selected provider manager. This skill neither performs that dispatch nor waits for its result. The provider-backed item remains nonterminal until the separate Persistence update succeeds. Do not report a provider-backed item as completed before that succeeds.
+The owning orchestrator routes provider-backed Persistence separately and reconciles failures. The item remains undelivered until its provider records the update. Do not report a provider-backed item as completed before that succeeds. The handoff must not report human acceptance or archive movement. A later provider failure does not change Commit READY into BLOCKED or erase evidence.
 
-After the applicable Persistence reconciliation, the owning Dev Orchestrator returns the complete terminal evidence and cleanup eligibility to the Dev Backlog Coordinator. Cleanup eligibility includes applicable released-claim evidence, worktree cleanliness, and branch-to-delivery equivalence. The Dev Orchestrator must not archive its active Codex task, remove its current worktree, or delete its checked-out branch. Terminal cleanup remains external to the active work-item execution.
+After the applicable Persistence reconciliation, the owning Dev Orchestrator returns the complete delivery evidence and cleanup eligibility to the Dev Backlog Coordinator. Cleanup eligibility includes applicable released resource-coordination evidence, worktree cleanliness, and branch-to-delivery equivalence. The Dev Orchestrator must not archive its active Codex task, remove its current worktree, or delete its checked-out branch. Runtime cleanup remains external to the active work-item execution and does not imply Work-item acceptance.
 
 ## Result
 
-Return READY only when the complete main-branch delivery proof exists. Include coordination
-evidence only when the loaded procedure requires it. In the none-selected case, omit
-claim-specific fields, placeholders, and not-applicable results. Return:
+Return READY with the verified handoff only after complete main observation. Include coordination evidence only when the loaded procedure requires it. In the none-selected case, omit claim-specific fields, placeholders, and not-applicable results.
 
-- Work Item ID and provider selector;
-- source and integration commits;
-- configured main branch and observed main tip;
-- exact reachability or integration-mapping evidence;
-- review, source-check, and post-integration verification evidence;
-- required local and remote observations;
-- clean-state or unrelated-dirty preservation evidence, exact source-to-integration mapping, and coordination evidence required by the loaded procedure; and
-- the Work-item lifecycle update or provider-none terminal result.
-
-Return BLOCKED with the preserved source commit, failed check, recovery evidence, and one next action when integration, conflict resolution, verification, publication, or main observation cannot finish safely. If the loaded resource-coordination procedure cannot finish safely, also return BLOCKED with the coordination evidence that procedure requires. A later provider recording failure is a Persistence failure and does not change Commit READY into BLOCKED.
+For any unsafe or failed gate return BLOCKED with source commit, gate, recovery evidence and one next action.
 
 An unmerged temporary branch can never return READY or cause lifecycle COMPLETED.

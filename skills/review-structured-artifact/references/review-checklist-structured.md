@@ -15,8 +15,39 @@ For every question record:
 - Correction: state the expected change for failed or questionable items.
 - Authority: cite the directive, source, contract, or project rule that supports the correction.
 - Impact: state the practical consequence if the issue remains unresolved.
+- Exact target location: cite a repository-local path and location, or state why no target location applies.
 
 Do not mark pass without evidence. The label Quoted evidence: is not an additional checklist field; use Evidence with Evidence type: exact quotation. Every exact quotation must occur in the named source after CRLF and LF normalization. The literal [omitted] marker may replace intervening text only when the retained segments occur exactly and in order. Label paraphrases as summaries and derived judgments as assessments. For n/a, record not applicable with a reason instead of inventing quoted evidence.
+
+Assign one deterministic ID to every completed question. Use STRUCT- followed
+by the first 12 lowercase hexadecimal characters of the SHA-256 digest of the
+exact UTF-8 question text without the Question: label or surrounding
+whitespace. The same unchanged question receives the same ID across independent
+reviews and checklist order changes. Keep dynamic page and sentence evidence in
+the separate review-unit manifest rather than adding records to this canonical
+question sequence.
+
+## Evidence Envelope
+
+Before final synthesis, declare the exact unique canonical checklist set. It
+must include this generic checklist and every supplement selected by the
+semantic judge. Record SHA-256 digests for the exact candidate, every
+authoritative source, every canonical checklist, every completed evidence
+artifact, and the review-unit manifest. Record expected and completed item
+coverage for each checklist.
+
+A changed candidate, authority, or canonical checklist invalidates prior
+approval and item judgments. A digest match proves byte identity only. A fresh
+review may use earlier structure, quotations, and citations as untrusted
+drafting inputs, but it must recheck every current item and emit new complete
+digest-bound evidence.
+
+Run the mechanical validator from review-structured-artifact. Its valid
+receipt confirms that submitted pairs exactly match the declared checklist set.
+It also confirms checklist IDs, questions, fields, statuses, repository-local
+references, review-unit manifest structure, digests, and declared coverage.
+The receipt does not prove that the semantic judge selected every applicable
+supplement or review unit. The receipt never approves semantics.
 
 ## Skill Workflow Questions
 
@@ -55,7 +86,7 @@ Do not mark pass without evidence. The label Quoted evidence: is not an addition
 
 ## Writing And Section Model Questions
 
-- For every prose sentence, record all three checks below. Apply the same checks to a table row or list item when it makes a complete claim or gives a complete instruction.
+- In the review-unit manifest, record all three checks below for every prose sentence selected by the semantic judge. Apply the same checks to a table row or list item when it makes a complete claim or gives a complete instruction.
   - Needed: Does the sentence add information or an action that the document requires?
   - Clear: Does the sentence use familiar words and explain every necessary technical term?
   - Definite reference: When the sentence uses “the” before a common noun, has an earlier sentence introduced that specific instance?

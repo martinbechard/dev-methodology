@@ -656,7 +656,6 @@ class InstallSkillsTests(unittest.TestCase):
                 config = (project / ".codex/config.toml").read_text(encoding="utf-8")
                 expected_roots = os.pathsep.join(
                     (
-                        str(project.resolve()),
                         *(
                             str((user_home / relative_path).resolve())
                             for relative_path in installer.MCP_USER_REFERENCE_RELATIVE_PATHS
@@ -667,7 +666,7 @@ class InstallSkillsTests(unittest.TestCase):
                     f'MCP_AGENT_OPS_REFERENCE_ROOTS = "{expected_roots}"',
                     config,
                 )
-                self.assertIn(
+                self.assertNotIn(
                     'MCP_AGENT_OPS_REFERENCE_NAMES = "terminology.md"',
                     config,
                 )
@@ -727,7 +726,7 @@ class InstallSkillsTests(unittest.TestCase):
                 )
                 config = (project / ".codex/config.toml").read_text(encoding="utf-8")
                 self.assertIn("MCP_AGENT_OPS_REFERENCE_ROOTS", config)
-                self.assertIn(
+                self.assertNotIn(
                     'MCP_AGENT_OPS_REFERENCE_NAMES = "terminology.md"',
                     config,
                 )
@@ -825,7 +824,7 @@ class InstallSkillsTests(unittest.TestCase):
             self.assertEqual(installer.SUCCESS_EXIT_CODE, exit_code)
             config = (project / ".codex/config.toml").read_text(encoding="utf-8")
             self.assertIn("MCP_AGENT_OPS_REFERENCE_ROOTS", config)
-            self.assertIn(
+            self.assertNotIn(
                 'MCP_AGENT_OPS_REFERENCE_NAMES = "terminology.md"',
                 config,
             )
@@ -839,11 +838,16 @@ class InstallSkillsTests(unittest.TestCase):
             with self.subTest(adapter=adapter_name), tempfile.TemporaryDirectory() as temp_dir:
                 root = Path(temp_dir)
                 source = root / "source"
+                later_source = root / "later-source"
                 user_home = root / "user-home"
                 invocation = root / "invocation"
                 self.create_skill(source, "terminology-standard")
+                self.create_skill(later_source, "alpha")
                 user_home.mkdir()
                 invocation.mkdir()
+                custom_reference = user_home / "custom-reference"
+                old_roots = os.pathsep.join(map(str, (user_home / ".agents/references",
+                                                    user_home / ".codex/references", custom_reference)))
                 if adapter_name == "codex":
                     config_path = user_home / ".codex/config.toml"
                     original = (
@@ -855,6 +859,8 @@ class InstallSkillsTests(unittest.TestCase):
                         f'tool_timeout_sec = {installer.MCP_TOOL_TIMEOUT_SECONDS}\n\n'
                         '[mcp_servers.mcp-agent-ops.env]\n'
                         'MCP_AGENT_OPS_SKILL_ROOTS = "/stale/skills"\n'
+                        f'MCP_AGENT_OPS_REFERENCE_ROOTS = "{old_roots}"\n'
+                        'MCP_AGENT_OPS_REFERENCE_NAMES = "terminology.md"\n'
                         'MCP_AGENT_OPS_DETECTION_REGISTRY = "/stale/registry.yaml"\n'
                         'MCP_AGENT_OPS_WORKSPACE_ROOTS = "/stale/workspace"\n'
                     )
@@ -868,6 +874,8 @@ class InstallSkillsTests(unittest.TestCase):
                                     "args": [],
                                     "env": {
                                         "MCP_AGENT_OPS_SKILL_ROOTS": "/stale/skills",
+                                        "MCP_AGENT_OPS_REFERENCE_ROOTS": old_roots,
+                                        "MCP_AGENT_OPS_REFERENCE_NAMES": "terminology.md",
                                         "MCP_AGENT_OPS_DETECTION_REGISTRY": "/stale/registry.yaml",
                                         "MCP_AGENT_OPS_WORKSPACE_ROOTS": "/stale/workspace",
                                     },
@@ -905,12 +913,13 @@ class InstallSkillsTests(unittest.TestCase):
                 )
                 active = config_path.read_text(encoding="utf-8")
                 self.assertIn("MCP_AGENT_OPS_REFERENCE_ROOTS", active)
-                self.assertIn("MCP_AGENT_OPS_REFERENCE_NAMES", active)
-                self.assertIn("terminology.md", active)
+                self.assertNotIn("MCP_AGENT_OPS_REFERENCE_NAMES", active)
+                self.assertNotIn("terminology.md", active)
                 expected_roots = os.pathsep.join(
                     str((user_home / relative_path).resolve())
                     for relative_path in installer.MCP_USER_REFERENCE_RELATIVE_PATHS
                 )
+                expected_roots += os.pathsep + str(custom_reference.resolve())
                 if adapter_name == "codex":
                     self.assertIn(
                         f'MCP_AGENT_OPS_REFERENCE_ROOTS = "{expected_roots}"',
@@ -924,6 +933,23 @@ class InstallSkillsTests(unittest.TestCase):
                         expected_roots,
                         environment["MCP_AGENT_OPS_REFERENCE_ROOTS"],
                     )
+
+                with (
+                    patch.object(installer.Path, "home", return_value=user_home),
+                    patch.object(installer.Path, "cwd", return_value=invocation),
+                    patch.object(installer.shutil, "which", return_value=None),
+                    redirect_stdout(io.StringIO()),
+                ):
+                    cleanup_result = installer.main([
+                        "--adapter", adapter_name, "--source", str(later_source), "--scope", "user",
+                    ])
+                self.assertEqual(installer.SUCCESS_EXIT_CODE, cleanup_result)
+                cleaned = config_path.read_text(encoding="utf-8")
+                if adapter_name == "codex":
+                    _, environment = installer._codex_mcp_agent_ops_settings(cleaned)
+                else:
+                    _, environment = installer._junie_mcp_agent_ops_settings(cleaned)
+                self.assertEqual(str(custom_reference.resolve()), environment["MCP_AGENT_OPS_REFERENCE_ROOTS"])
 
     def test_codex_deployment_updates_config_without_mcp_servers_and_saves_backup(self) -> None:
         installer = load_installer()
@@ -2261,7 +2287,6 @@ class InstallSkillsTests(unittest.TestCase):
             )
             expected_reference_roots = os.pathsep.join(
                 (
-                    str(project.resolve()),
                     *(
                         str((user_home / relative_path).resolve())
                         for relative_path in installer.MCP_USER_REFERENCE_RELATIVE_PATHS

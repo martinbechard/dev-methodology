@@ -26,49 +26,26 @@ Before merging a worktree:
 - Confirm the source worktree has no uncommitted task changes unless the handoff explicitly says how to handle them.
 - Confirm the source branch has a meaningful commit for the completed unit.
 - Read the source agent status, final notes, verification results, and known risks.
-- Confirm the integration worktree is the intended target.
+- Identify the existing feature branch and its checkout. Confirm the primary checkout is attached to the configured main branch.
+
+## Economic Replanning
+
+Before resuming stale work or repeating costly conflict resolution, apply the economic
+reassessment in estimate-agent-work. Preserve the old candidate and evidence. When the
+Orchestrator selects a lower future-cost approach within the approved scope and budget,
+create a new delivery branch from current main and port selected changes or reimplement.
+Record the decision and original item identity; carry all prior spending forward. This is an
+explicit exception to retaining the existing feature branch, not permission to create generic
+integration worktrees or discard acceptance requirements. Requestor approval is required for
+additional budget, reduced scope or abandoning the requested outcome.
 
 ## Merge Workflow
 
-1. Inspect all source worktrees and branches.
-2. Order merges by dependency. Merge shared foundation changes before leaf UI or tests.
-3. For each source, inspect status, recent commits, and changed files.
-4. Reconcile one source at a time on a fresh branch based on current main, applying only the accepted file content or explicitly selected commits required by the work item.
-5. Resolve conflicts by preserving the intended steady-state behavior, not by blindly choosing either side.
-6. Run focused verification when a merge can affect behavior.
-7. Commit each coherent merged unit before starting the next source.
-8. Regenerate shared outputs only after the branches containing their source changes are integrated.
-9. Run the smallest post-integration tests that prove the merged behavior.
-10. Record the source commits, resulting integration commits, and cleanup eligibility.
-
-## Fresh Current-Main Reconciliation
-
-When a candidate branch contains unrelated commits, create a new integration branch from current main. Apply only the accepted files or commits. Do not merge unrelated branch history merely to preserve it.
-
-Record the source commit IDs and accepted files in the integration commit and work item. If integration changes a commit ID, record the source-to-integration mapping.
-
-If current main and the accepted contribution both contain required changes, combine those changes on the new branch. Regenerate only affected outputs. Review and verify the complete result before integration.
-
-## Commands
-
-Inspect source worktrees:
-
-```bash
-git worktree list
-git status --short
-git log --oneline --decorate -n 5
-git diff --stat main...HEAD
-```
-
-Use a full-history merge only when that complete ancestry is intentional, reviewed, and in scope:
-
-```bash
-git merge --no-ff source-branch
-```
-
-If the project prefers rebased or squash integration, follow the repository instructions instead.
-
-By default, create a new branch from current main and apply only the accepted content. Identify the source commits and accepted files in the resulting commit.
+1. Process accepted features in dependency order. Record the source commit IDs and accepted files. Inspect the commits and paths the merge would introduce. If they include unrelated work, return the feature to its owner for a scoped handoff on the existing feature branch.
+2. Merge the accepted feature directly into main in the primary checkout. Do not create integration branches or worktrees for merging or verification.
+3. If Git reports a content conflict, abort the attempted merge on main and confirm its previous tip, index and working files are preserved. In the existing feature checkout, merge current main into the feature branch. Resolve the conflicts there, commit the resolution, and verify the affected behavior. Preserve the original accepted commit and review any substantive change to its behavior.
+4. Return to the primary checkout and merge the resolved feature into current main. If main advanced and conflicts again, reassess the economics before repeating the procedure using its latest tip. Treat an overlapping local edit or another Git error according to its actual cause.
+5. Run focused post-merge tests on main. If a check fails because of the contribution, diagnose it, commit the correction on the existing feature branch, and merge and test again until the checks pass. Escalate an unresolved product decision or external blocker with the specific evidence. Record the tested main commit and the original feature branch's cleanup eligibility.
 
 ## Conflict Handling
 

@@ -21,7 +21,7 @@ Use this skill to review a project wiki artifact created from the methodology te
 1. Read the artifact and identify the wiki page type, source scope, and intended maintenance role.
 2. Read references/review-checklist-project-wiki.md.
 3. Complete every applicable checklist question with status, Evidence type, Evidence source, evidence, and assessment. Use exact quotation only for verbatim source text. Use summary for paraphrase, assessment for a derived judgment, and not applicable with a reason when exact evidence does not apply.
-4. Save the completed review checklist next to the artifact using this form: artifact-name.review-checklist-project-wiki.md.
+4. Return the completed review checklist for an authorized caller to save as artifact-name.review-checklist-project-wiki.md. Remain strictly read-only, including review artifacts and temporary outputs. Read back and validate the saved evidence before the final verdict; return BLOCKED while required capture is missing.
 5. Resolve each exact quotation against its named artifact, authority source, checklist, or retained response. Normalize CRLF and LF line endings only. Permit the literal [omitted] marker only when the retained source segments occur exactly and in order; do not rewrite words or punctuation.
 6. Use verify-documentation-page with the artifact, source evidence, and completed review checklist for shared page contract, source authority, link, diagram, and steady-state checks.
 7. Verify project-wiki-specific sections against the checklist, especially authority order, page subclassing, topic pages, code pages, local source links, update workflow, automation, and verification.

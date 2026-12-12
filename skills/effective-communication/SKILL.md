@@ -54,6 +54,28 @@ Omit a part that does not help the recipient understand, decide, verify, or act.
 - Recommend an option only when evidence supports it.
 - State what unattended work cannot continue while an answer is pending.
 
+### Name Referenced Items
+
+Each user-facing message must include the actual name of every item it references at least once. This includes questions, decisions, progress updates, final reports, and standalone follow-ups.
+
+- Resolve names from authoritative evidence available for the referenced items. Introduce each name at its first reference where practical.
+- Use row numbers, item numbers, or opaque identifiers only as supplementary locators. Make each number-to-name association unambiguous.
+- Once that association is clear within a message, later references in that message may use the number alone.
+- Repeat the name in a new message. Do not rely on an earlier message to supply it.
+- If a name cannot be verified, say so explicitly and identify the known subject as clearly as the evidence permits. Never invent a name.
+- Generic notification text, timestamps, counts, and a parent audit's title do not establish the affected item's name.
+- Preserve decisions, evidence limitations, and approval boundaries when correcting names. A naming correction grants no permission.
+
+Illustrative examples:
+
+> Should “Repair invoice export” (item 12) include archived invoices?
+
+> “Repair invoice export” (item 12) passed review. “Restore saved filters” (item 19) still needs verification. Item 12 is ready for integration.
+
+> “Repair invoice export” (item 12) still needs integration. This follow-up names the item again so it stands alone.
+
+> The affected work item's name is unverified. The known subject is the failed decision reported as “A work item decision could not be completed” (notification row 45). That text is a notification title, not the work item's name.
+
 Example:
 
 > Do you approve changing the communication skill and the shared agent default? Approval lets implementation continue. Deferral preserves the current files and stops this work. These options are illustrative; no choice is assumed.
@@ -83,7 +105,7 @@ Include:
 
 Example:
 
-> Task task-123 has a clean candidate at commit abc123 on branch feature/task-123. Five focused tests passed. Review has not started. The next owner is the code reviewer, who should review that exact commit.
+> “Repair invoice export” (task-123) has a clean candidate at commit abc123 on branch feature/task-123. Five focused tests passed. Review has not started. The next owner is the code reviewer, who should review that exact commit.
 
 ## Remove Noise
 

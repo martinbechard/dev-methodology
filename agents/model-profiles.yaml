@@ -17,7 +17,7 @@ profiles:
     purpose: Review synthesis, architecture, diagnosis, and difficult implementation work.
   architecture:
     purpose: High-capability technical design and proportionality review that requires the
-      strongest explicitly supported reasoning setting.
+      highest-capability model tier with the adapter's selected reasoning setting.
   advanced-long:
     purpose: Advanced reasoning over unusually large evidence sets or cross-project context.
   intermediate:

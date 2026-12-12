@@ -1,7 +1,7 @@
 {
   "adapters": {
     "claude": {
-      "agentCount": 33,
+      "agentCount": 34,
       "agents": [
         {
           "contextAllocation": {
@@ -33,7 +33,7 @@
             "careful-coding",
             "test-driven-development"
           ],
-          "sha256": "a9e74ca816c787e19bfbfc29a46bd122303465587126c1a342610799cbfefc3d",
+          "sha256": "092863b6ccf79ad9d75d3fcfe8b445975484a6f3b86b0cb8ddbb373a45deacc7",
           "source": "agents/roles/dev-activities/dev-architect.role.yaml"
         },
         {
@@ -41,7 +41,56 @@
             "additionalReserveTokens": 0,
             "contextBudgetPercent": 75,
             "headroomPercent": 25,
-            "modelStages": {},
+            "modelStages": {
+              "complete-semantic-judgment": {
+                "contextBudgetMechanism": "instruction",
+                "contextBudgetMechanismEvidence": "https://code.claude.com/docs/en/sub-agents",
+                "contextBudgetTokens": 750000,
+                "contextCapacityEvidence": [
+                  "https://platform.claude.com/docs/en/release-notes/overview"
+                ],
+                "contextCapacityTokens": 1000000,
+                "headroomTokens": 250000,
+                "model": "opus-4.8",
+                "modelProfile": "advanced"
+              },
+              "essential-semantic-judgment": {
+                "contextBudgetMechanism": "instruction",
+                "contextBudgetMechanismEvidence": "https://code.claude.com/docs/en/sub-agents",
+                "contextBudgetTokens": 750000,
+                "contextCapacityEvidence": [
+                  "https://platform.claude.com/docs/en/release-notes/overview"
+                ],
+                "contextCapacityTokens": 1000000,
+                "headroomTokens": 250000,
+                "model": "opus-4.8",
+                "modelProfile": "advanced"
+              },
+              "evidence-extraction": {
+                "contextBudgetMechanism": "instruction",
+                "contextBudgetMechanismEvidence": "https://code.claude.com/docs/en/sub-agents",
+                "contextBudgetTokens": 750000,
+                "contextCapacityEvidence": [
+                  "https://platform.claude.com/docs/en/about-claude/models/introducing-claude-fable-5-and-claude-mythos-5"
+                ],
+                "contextCapacityTokens": 1000000,
+                "headroomTokens": 250000,
+                "model": "fable-5",
+                "modelProfile": "simple"
+              },
+              "language-screening": {
+                "contextBudgetMechanism": "instruction",
+                "contextBudgetMechanismEvidence": "https://code.claude.com/docs/en/sub-agents",
+                "contextBudgetTokens": 750000,
+                "contextCapacityEvidence": [
+                  "https://platform.claude.com/docs/en/about-claude/models/introducing-claude-fable-5-and-claude-mythos-5"
+                ],
+                "contextCapacityTokens": 1000000,
+                "headroomTokens": 250000,
+                "model": "fable-5",
+                "modelProfile": "simple"
+              }
+            },
             "primary": {
               "contextBudgetMechanism": "instruction",
               "contextBudgetMechanismEvidence": "https://code.claude.com/docs/en/sub-agents",
@@ -52,7 +101,7 @@
               "contextCapacityTokens": 1000000,
               "headroomTokens": 250000,
               "model": "opus-4.8",
-              "modelProfile": "verification"
+              "modelProfile": "advanced"
             },
             "rounding": "floor"
           },
@@ -65,7 +114,7 @@
             "review-structured-artifact",
             "verify-documentation-page"
           ],
-          "sha256": "316f16d11a4008ff465ac511ca157bb6f09f8ef992d826ce8376771a9cfa0420",
+          "sha256": "6954464ef92c0e33edd51de4eed4394d753deebf1aac01776b5013447ec056e9",
           "source": "agents/roles/dev-activities/dev-artifact-reviewer.role.yaml"
         },
         {
@@ -96,7 +145,7 @@
             "terminology-standard",
             "manage-work-items"
           ],
-          "sha256": "6460e469f69e32f3dc9c375e5481c273607924929b4f00a33a8763e94ad49a63",
+          "sha256": "7f5fbca361edf8d832b96a4314aa64ad1968c8cb76860c35d4de236cea6794e0",
           "source": "agents/roles/dev-activities/dev-backlog-coordinator.role.yaml"
         },
         {
@@ -261,7 +310,7 @@
             "careful-coding",
             "code-comments"
           ],
-          "sha256": "f9372772c3c25e82f11918c88e4fb87466a6690d07f744582fddab27180dc8d1",
+          "sha256": "7b0e0ea9961f8c9c35f3496a6faf32a367406de7ac0e9d26036a2926a052372e",
           "source": "agents/roles/dev-activities/dev-code-reviewer.role.yaml"
         },
         {
@@ -295,7 +344,7 @@
             "code-discovery",
             "explain-code-fix"
           ],
-          "sha256": "f1670faf7b773a61afe7c6f895d4cd1a89ecbe54af720e44344d65b67a04b60c",
+          "sha256": "28d4b018d354fb681eb45ae924ca59d2a85495e87a1b1e884504dabc95d4f029",
           "source": "agents/roles/dev-activities/dev-coder.role.yaml"
         },
         {
@@ -391,7 +440,7 @@
             "review-structured-artifact",
             "explain-code-fix"
           ],
-          "sha256": "c2f5398b568fbb5eaf289df96d037874c4b2795c38e30849683e3f15807422ff",
+          "sha256": "f1c5d18773b1632e058c906fb0e2f5fe6c0668615e1bd8a455594c9b042344d7",
           "source": "agents/roles/dev-activities/dev-merge-coordinator.role.yaml"
         },
         {
@@ -424,7 +473,7 @@
             "deliver-work-item",
             "structured-design"
           ],
-          "sha256": "cc04584899fe5b82b57077b93be06178a6cb39c754bd2ed457bc3527e2d6450a",
+          "sha256": "dc05e1d05942d8395c7b7f39dabdda273ce1257d5be154e2fd7892cade5077e3",
           "source": "agents/roles/dev-activities/dev-orchestrator.role.yaml"
         },
         {
@@ -456,7 +505,7 @@
             "review-prompt-contracts",
             "review-structured-artifact"
           ],
-          "sha256": "6e7fa4e105c58ff72cffe2eed3c1571bed97604c67da07bf87671c4ea20f921c",
+          "sha256": "5917ba943f0ba9eb6494e710cfe21c693c08fa10e2abc8acd93f03e1c6f7e6a4",
           "source": "agents/roles/dev-activities/dev-prompt-reviewer.role.yaml"
         },
         {
@@ -522,7 +571,7 @@
             "application-security",
             "review-structured-artifact"
           ],
-          "sha256": "e009de2c84a57142f917c057038fc78446e9c180b0787f07c79f74465d429893",
+          "sha256": "1a48d9e66a10e7ad6f62aaba9f287feaee36d1d0b846e6288f3a54c4a58ef53e",
           "source": "agents/roles/dev-activities/dev-security-reviewer.role.yaml"
         },
         {
@@ -579,7 +628,7 @@
             "skill-authoring",
             "review-structured-artifact"
           ],
-          "sha256": "05809f5d7020658e556dbdd8e015e81731e330566cef169713e4421993d7910f",
+          "sha256": "e7b5b61c1955646f770e3f2cc1b8ac2bb0304035781ca2e164c1b7b8957fe736",
           "source": "agents/roles/dev-activities/dev-skill-lint-reviewer.role.yaml"
         },
         {
@@ -638,13 +687,9 @@
           "name": "dev-verifier",
           "output": "generated/adapters/claude/agents/dev-verifier.md",
           "referencedFixedSkills": [
-            "effective-communication",
-            "ste-technical-writing",
-            "terminology-standard",
-            "test-strategy",
-            "review-structured-artifact"
+            "test-strategy"
           ],
-          "sha256": "ba7e96ad2a4a8e9208293b21e17eef623913d4b3e2b3413331cd6d64dfb42e58",
+          "sha256": "321067afe7f67b564dcb380ff2ff04a899467a6671c3cadfa85f91c47885bc63",
           "source": "agents/roles/dev-activities/dev-verifier.role.yaml"
         },
         {
@@ -653,6 +698,30 @@
             "contextBudgetPercent": 75,
             "headroomPercent": 25,
             "modelStages": {
+              "complete-semantic-judgment": {
+                "contextBudgetMechanism": "instruction",
+                "contextBudgetMechanismEvidence": "https://code.claude.com/docs/en/sub-agents",
+                "contextBudgetTokens": 750000,
+                "contextCapacityEvidence": [
+                  "https://platform.claude.com/docs/en/release-notes/overview"
+                ],
+                "contextCapacityTokens": 1000000,
+                "headroomTokens": 250000,
+                "model": "opus-4.8",
+                "modelProfile": "advanced"
+              },
+              "essential-semantic-judgment": {
+                "contextBudgetMechanism": "instruction",
+                "contextBudgetMechanismEvidence": "https://code.claude.com/docs/en/sub-agents",
+                "contextBudgetTokens": 750000,
+                "contextCapacityEvidence": [
+                  "https://platform.claude.com/docs/en/release-notes/overview"
+                ],
+                "contextCapacityTokens": 1000000,
+                "headroomTokens": 250000,
+                "model": "opus-4.8",
+                "modelProfile": "advanced"
+              },
               "evidence-extraction": {
                 "contextBudgetMechanism": "instruction",
                 "contextBudgetMechanismEvidence": "https://code.claude.com/docs/en/sub-agents",
@@ -665,17 +734,17 @@
                 "model": "fable-5",
                 "modelProfile": "simple"
               },
-              "synthesis": {
+              "language-screening": {
                 "contextBudgetMechanism": "instruction",
                 "contextBudgetMechanismEvidence": "https://code.claude.com/docs/en/sub-agents",
                 "contextBudgetTokens": 750000,
                 "contextCapacityEvidence": [
-                  "https://platform.claude.com/docs/en/release-notes/overview"
+                  "https://platform.claude.com/docs/en/about-claude/models/introducing-claude-fable-5-and-claude-mythos-5"
                 ],
                 "contextCapacityTokens": 1000000,
                 "headroomTokens": 250000,
-                "model": "opus-4.8",
-                "modelProfile": "advanced"
+                "model": "fable-5",
+                "modelProfile": "simple"
               }
             },
             "primary": {
@@ -688,7 +757,7 @@
               "contextCapacityTokens": 1000000,
               "headroomTokens": 250000,
               "model": "opus-4.8",
-              "modelProfile": "verification"
+              "modelProfile": "advanced"
             },
             "rounding": "floor"
           },
@@ -705,7 +774,7 @@
             "verify-documentation-page",
             "route-documentation-work"
           ],
-          "sha256": "ce3d67bc0554abcb0ba979a2c555b587fef7a8fe96128949c01a481cccee714c",
+          "sha256": "c58dbd665d76c70ac429bc71b80a64e0a340924f0a8503c31bb880ee2e3e84b6",
           "source": "agents/roles/methodology-maintenance/methodology-artifact-reviewer.role.yaml"
         },
         {
@@ -785,7 +854,7 @@
               "contextCapacityTokens": 1000000,
               "headroomTokens": 250000,
               "model": "opus-4.8",
-              "modelProfile": "implementation"
+              "modelProfile": "advanced"
             },
             "rounding": "floor"
           },
@@ -796,13 +865,73 @@
             "ste-technical-writing",
             "terminology-standard",
             "maintain-methodology-documentation",
-            "skill-authoring",
             "agent-role-authoring",
             "name-methodology-artifacts",
             "route-documentation-work"
           ],
-          "sha256": "cf7e62b7af5157f387d7812c9a1bc3383c6d5533052c7ea233cc360a53fba632",
+          "sha256": "3d59ae460cfb0ec685cb959c623674a77586fa68162fd1a5ba7c6b55f99582ad",
           "source": "agents/roles/methodology-maintenance/methodology-maintainer.role.yaml"
+        },
+        {
+          "contextAllocation": {
+            "additionalReserveTokens": 0,
+            "contextBudgetPercent": 75,
+            "headroomPercent": 25,
+            "modelStages": {
+              "bounded-correction": {
+                "contextBudgetMechanism": "instruction",
+                "contextBudgetMechanismEvidence": "https://code.claude.com/docs/en/sub-agents",
+                "contextBudgetTokens": 750000,
+                "contextCapacityEvidence": [
+                  "https://platform.claude.com/docs/en/release-notes/overview"
+                ],
+                "contextCapacityTokens": 1000000,
+                "headroomTokens": 250000,
+                "model": "opus-4.8",
+                "modelProfile": "implementation"
+              },
+              "initial-interface-provider-design": {
+                "contextBudgetMechanism": "instruction",
+                "contextBudgetMechanismEvidence": "https://code.claude.com/docs/en/sub-agents",
+                "contextBudgetTokens": 750000,
+                "contextCapacityEvidence": [
+                  "https://platform.claude.com/docs/en/release-notes/overview"
+                ],
+                "contextCapacityTokens": 1000000,
+                "headroomTokens": 250000,
+                "model": "opus-4.8",
+                "modelProfile": "architecture"
+              }
+            },
+            "primary": {
+              "contextBudgetMechanism": "instruction",
+              "contextBudgetMechanismEvidence": "https://code.claude.com/docs/en/sub-agents",
+              "contextBudgetTokens": 750000,
+              "contextCapacityEvidence": [
+                "https://platform.claude.com/docs/en/release-notes/overview"
+              ],
+              "contextCapacityTokens": 1000000,
+              "headroomTokens": 250000,
+              "model": "opus-4.8",
+              "modelProfile": "implementation"
+            },
+            "rounding": "floor"
+          },
+          "name": "methodology-skill-writer",
+          "output": "generated/adapters/claude/agents/methodology-skill-writer.md",
+          "referencedFixedSkills": [
+            "effective-communication",
+            "ste-technical-writing",
+            "terminology-standard",
+            "design-a-skill",
+            "create-a-skill",
+            "skill-authoring",
+            "maintain-methodology-documentation",
+            "name-methodology-artifacts",
+            "structured-design"
+          ],
+          "sha256": "a239c3df6e74fb36e1e12407d57cfaa972108af8245e0e57bc29f487d666b2b9",
+          "source": "agents/roles/methodology-maintenance/methodology-skill-writer.role.yaml"
         },
         {
           "contextAllocation": {
@@ -833,7 +962,7 @@
             "bootstrap-project-documentation",
             "route-documentation-work"
           ],
-          "sha256": "41cacda5a376fe00327afa09ec45874b3199458fda1fea8a691ac4337ee66f0f",
+          "sha256": "964b9b9dbd009465657da9b453a9bd01531987e704fa618a8ee1d192b7c9b648",
           "source": "agents/roles/project-setup/project-bootstrapper.role.yaml"
         },
         {
@@ -867,7 +996,7 @@
             "route-documentation-work",
             "verify-documentation-page"
           ],
-          "sha256": "028cf3f46fb763ead7e3f6c8449d470d9a6ce0ad4c866a920119d66b52cae07f",
+          "sha256": "d40b824c30200823c630f82d8766d38d70f303f0744b436dba0777b3fddef9d7",
           "source": "agents/roles/project-setup/project-configurator.role.yaml"
         },
         {
@@ -986,7 +1115,7 @@
             "project-wiki-review",
             "verify-documentation-page"
           ],
-          "sha256": "a56e0f9596c3306c9774be91d5ee3b0e03f70f1cea82a4cfbea7b0bdb751c25c",
+          "sha256": "bec40216d12bd838e4342a0de62bd68b2e58eac68850af670d799ab20f48fbf0",
           "source": "agents/roles/wiki-activities/wiki-artifact-reviewer.role.yaml"
         },
         {
@@ -1210,7 +1339,7 @@
       "outputRoot": "generated/adapters/claude/agents"
     },
     "codex": {
-      "agentCount": 33,
+      "agentCount": 34,
       "agents": [
         {
           "contextAllocation": {
@@ -1221,13 +1350,13 @@
             "primary": {
               "contextBudgetMechanism": "instruction",
               "contextBudgetMechanismEvidence": "https://developers.openai.com/codex/subagents",
-              "contextBudgetTokens": 787500,
+              "contextBudgetTokens": 204000,
               "contextCapacityEvidence": [
                 "https://developers.openai.com/api/docs/models"
               ],
-              "contextCapacityTokens": 1050000,
-              "headroomTokens": 262500,
-              "model": "gpt-5.6-sol",
+              "contextCapacityTokens": 272000,
+              "headroomTokens": 68000,
+              "model": "gpt-6.3-astra",
               "modelProfile": "architecture"
             },
             "rounding": "floor"
@@ -1243,7 +1372,7 @@
             "test-driven-development",
             "codex-harness-directives"
           ],
-          "sha256": "0095110a65ba9b145f79d79f9be65e7afdb38d8b7d59ffd74257fd443e12ceee",
+          "sha256": "02b3dd3fed1941b79be26471d920637abec9691c833e61d0cc8c1a07a35ab099",
           "source": "agents/roles/dev-activities/dev-architect.role.yaml"
         },
         {
@@ -1251,18 +1380,67 @@
             "additionalReserveTokens": 0,
             "contextBudgetPercent": 75,
             "headroomPercent": 25,
-            "modelStages": {},
+            "modelStages": {
+              "complete-semantic-judgment": {
+                "contextBudgetMechanism": "instruction",
+                "contextBudgetMechanismEvidence": "https://developers.openai.com/codex/subagents",
+                "contextBudgetTokens": 204000,
+                "contextCapacityEvidence": [
+                  "https://developers.openai.com/api/docs/models"
+                ],
+                "contextCapacityTokens": 272000,
+                "headroomTokens": 68000,
+                "model": "gpt-6.3-astra",
+                "modelProfile": "advanced"
+              },
+              "essential-semantic-judgment": {
+                "contextBudgetMechanism": "instruction",
+                "contextBudgetMechanismEvidence": "https://developers.openai.com/codex/subagents",
+                "contextBudgetTokens": 204000,
+                "contextCapacityEvidence": [
+                  "https://developers.openai.com/api/docs/models"
+                ],
+                "contextCapacityTokens": 272000,
+                "headroomTokens": 68000,
+                "model": "gpt-6.3-astra",
+                "modelProfile": "advanced"
+              },
+              "evidence-extraction": {
+                "contextBudgetMechanism": "instruction",
+                "contextBudgetMechanismEvidence": "https://developers.openai.com/codex/subagents",
+                "contextBudgetTokens": 204000,
+                "contextCapacityEvidence": [
+                  "https://developers.openai.com/api/docs/models"
+                ],
+                "contextCapacityTokens": 272000,
+                "headroomTokens": 68000,
+                "model": "gpt-6-luna",
+                "modelProfile": "simple"
+              },
+              "language-screening": {
+                "contextBudgetMechanism": "instruction",
+                "contextBudgetMechanismEvidence": "https://developers.openai.com/codex/subagents",
+                "contextBudgetTokens": 204000,
+                "contextCapacityEvidence": [
+                  "https://developers.openai.com/api/docs/models"
+                ],
+                "contextCapacityTokens": 272000,
+                "headroomTokens": 68000,
+                "model": "gpt-6-luna",
+                "modelProfile": "simple"
+              }
+            },
             "primary": {
               "contextBudgetMechanism": "instruction",
               "contextBudgetMechanismEvidence": "https://developers.openai.com/codex/subagents",
-              "contextBudgetTokens": 787500,
+              "contextBudgetTokens": 375000,
               "contextCapacityEvidence": [
-                "https://developers.openai.com/api/docs/models"
+                "https://developers.openai.com/api/docs/models/gpt-6.2-sol"
               ],
-              "contextCapacityTokens": 1050000,
-              "headroomTokens": 262500,
-              "model": "gpt-5.6-sol",
-              "modelProfile": "verification"
+              "contextCapacityTokens": 500000,
+              "headroomTokens": 125000,
+              "model": "gpt-6.2-sol",
+              "modelProfile": "advanced"
             },
             "rounding": "floor"
           },
@@ -1273,10 +1451,9 @@
             "ste-technical-writing",
             "terminology-standard",
             "review-structured-artifact",
-            "verify-documentation-page",
-            "codex-harness-directives"
+            "verify-documentation-page"
           ],
-          "sha256": "c4655001fd70614c56ac080b1e561f2e08a1c5af666d7bc6dd94ee0f0f60764a",
+          "sha256": "a2f06e6dcc8c26fdf223da38c43a4962e8bb18fff77fc6fb9e5ab90f27e0776e",
           "source": "agents/roles/dev-activities/dev-artifact-reviewer.role.yaml"
         },
         {
@@ -1288,13 +1465,13 @@
             "primary": {
               "contextBudgetMechanism": "instruction",
               "contextBudgetMechanismEvidence": "https://developers.openai.com/codex/subagents",
-              "contextBudgetTokens": 367500,
+              "contextBudgetTokens": 175000,
               "contextCapacityEvidence": [
                 "https://developers.openai.com/api/docs/models"
               ],
-              "contextCapacityTokens": 1050000,
-              "headroomTokens": 682500,
-              "model": "gpt-5.6-sol",
+              "contextCapacityTokens": 500000,
+              "headroomTokens": 325000,
+              "model": "gpt-6.2-sol",
               "modelProfile": "verification"
             },
             "rounding": "floor"
@@ -1308,7 +1485,7 @@
             "manage-work-items",
             "codex-harness-directives"
           ],
-          "sha256": "6465d342f2a02bbe9f3d1dd45acfe0a2073af761f388b15358fb5be0bd324642",
+          "sha256": "a0c5d5d873af7a00a4b0ea839ea82e5ee0bcf125b7f64e3b6d14e2e6c1e638a5",
           "source": "agents/roles/dev-activities/dev-backlog-coordinator.role.yaml"
         },
         {
@@ -1320,13 +1497,13 @@
             "primary": {
               "contextBudgetMechanism": "instruction",
               "contextBudgetMechanismEvidence": "https://developers.openai.com/codex/subagents",
-              "contextBudgetTokens": 787500,
+              "contextBudgetTokens": 204000,
               "contextCapacityEvidence": [
                 "https://developers.openai.com/api/docs/models"
               ],
-              "contextCapacityTokens": 1050000,
-              "headroomTokens": 262500,
-              "model": "gpt-5.6-luna",
+              "contextCapacityTokens": 272000,
+              "headroomTokens": 68000,
+              "model": "gpt-6-luna",
               "modelProfile": "simple"
             },
             "rounding": "floor"
@@ -1340,7 +1517,7 @@
             "manage-work-items",
             "codex-harness-directives"
           ],
-          "sha256": "31685167cb9e1f51f4a4bd0de34b676179f4056680985d8b2dccf89b3c84d43b",
+          "sha256": "75dd83db5f44255f0b0e402e6518dbb646694ed012409bd91d043f9d5a435094",
           "source": "agents/roles/dev-activities/dev-backlog-steward.role.yaml"
         },
         {
@@ -1352,13 +1529,13 @@
             "primary": {
               "contextBudgetMechanism": "instruction",
               "contextBudgetMechanismEvidence": "https://developers.openai.com/codex/subagents",
-              "contextBudgetTokens": 525000,
+              "contextBudgetTokens": 136000,
               "contextCapacityEvidence": [
                 "https://developers.openai.com/api/docs/models"
               ],
-              "contextCapacityTokens": 1050000,
-              "headroomTokens": 525000,
-              "model": "gpt-5.6-luna",
+              "contextCapacityTokens": 272000,
+              "headroomTokens": 136000,
+              "model": "gpt-6-luna",
               "modelProfile": "simple"
             },
             "rounding": "floor"
@@ -1372,7 +1549,7 @@
             "manage-work-items",
             "coordinate-work-items"
           ],
-          "sha256": "c08eeba7a32706d01c874848a5dbc9df83504a341388984e30766bae6264341a",
+          "sha256": "dda5ef21cb9693953fbad052288d709d34a5134f22b62f081d913f32474dc321",
           "source": "agents/roles/dev-activities/dev-backlog-watchdog.role.yaml"
         },
         {
@@ -1384,13 +1561,13 @@
             "primary": {
               "contextBudgetMechanism": "instruction",
               "contextBudgetMechanismEvidence": "https://developers.openai.com/codex/subagents",
-              "contextBudgetTokens": 787500,
+              "contextBudgetTokens": 204000,
               "contextCapacityEvidence": [
                 "https://developers.openai.com/api/docs/models"
               ],
-              "contextCapacityTokens": 1050000,
-              "headroomTokens": 262500,
-              "model": "gpt-5.6-sol",
+              "contextCapacityTokens": 272000,
+              "headroomTokens": 68000,
+              "model": "gpt-6.3-astra",
               "modelProfile": "advanced"
             },
             "rounding": "floor"
@@ -1404,7 +1581,7 @@
             "verify-end-to-end-workflow",
             "codex-harness-directives"
           ],
-          "sha256": "0746c7e9a4921c25690c047e0ffdd1de865766739cbf0b0e05a0ac0207ded335",
+          "sha256": "8bf8120c2afbd6d2f528612f8c4b7d5f38db658899d0e6a84841ee9479652132",
           "source": "agents/roles/dev-activities/dev-browser-operator.role.yaml"
         },
         {
@@ -1416,50 +1593,50 @@
               "evidence-extraction": {
                 "contextBudgetMechanism": "instruction",
                 "contextBudgetMechanismEvidence": "https://developers.openai.com/codex/subagents",
-                "contextBudgetTokens": 787500,
+                "contextBudgetTokens": 204000,
                 "contextCapacityEvidence": [
                   "https://developers.openai.com/api/docs/models"
                 ],
-                "contextCapacityTokens": 1050000,
-                "headroomTokens": 262500,
-                "model": "gpt-5.6-luna",
+                "contextCapacityTokens": 272000,
+                "headroomTokens": 68000,
+                "model": "gpt-6-luna",
                 "modelProfile": "simple"
               },
               "large-context-synthesis": {
                 "contextBudgetMechanism": "instruction",
                 "contextBudgetMechanismEvidence": "https://developers.openai.com/codex/subagents",
-                "contextBudgetTokens": 787500,
+                "contextBudgetTokens": 204000,
                 "contextCapacityEvidence": [
                   "https://developers.openai.com/api/docs/models"
                 ],
-                "contextCapacityTokens": 1050000,
-                "headroomTokens": 262500,
-                "model": "gpt-5.6-sol",
+                "contextCapacityTokens": 272000,
+                "headroomTokens": 68000,
+                "model": "gpt-6.3-astra",
                 "modelProfile": "advanced-long"
               },
               "synthesis": {
                 "contextBudgetMechanism": "instruction",
                 "contextBudgetMechanismEvidence": "https://developers.openai.com/codex/subagents",
-                "contextBudgetTokens": 787500,
+                "contextBudgetTokens": 204000,
                 "contextCapacityEvidence": [
                   "https://developers.openai.com/api/docs/models"
                 ],
-                "contextCapacityTokens": 1050000,
-                "headroomTokens": 262500,
-                "model": "gpt-5.6-sol",
+                "contextCapacityTokens": 272000,
+                "headroomTokens": 68000,
+                "model": "gpt-6.3-astra",
                 "modelProfile": "advanced"
               }
             },
             "primary": {
               "contextBudgetMechanism": "instruction",
               "contextBudgetMechanismEvidence": "https://developers.openai.com/codex/subagents",
-              "contextBudgetTokens": 787500,
+              "contextBudgetTokens": 375000,
               "contextCapacityEvidence": [
-                "https://developers.openai.com/api/docs/models"
+                "https://developers.openai.com/api/docs/models/gpt-6.2-sol"
               ],
-              "contextCapacityTokens": 1050000,
-              "headroomTokens": 262500,
-              "model": "gpt-5.6-sol",
+              "contextCapacityTokens": 500000,
+              "headroomTokens": 125000,
+              "model": "gpt-6.2-sol",
               "modelProfile": "verification"
             },
             "rounding": "floor"
@@ -1473,10 +1650,9 @@
             "review-code-with-evidence",
             "review-structured-artifact",
             "careful-coding",
-            "code-comments",
-            "codex-harness-directives"
+            "code-comments"
           ],
-          "sha256": "78d0ab14c07967d4afa83dee9defd060b7fa0353a010665a26f6a6155c6c472d",
+          "sha256": "fff888103abf8b3c91985e7735407cdb2daa4eb605a589113efba6ba79942a4e",
           "source": "agents/roles/dev-activities/dev-code-reviewer.role.yaml"
         },
         {
@@ -1488,13 +1664,13 @@
             "primary": {
               "contextBudgetMechanism": "instruction",
               "contextBudgetMechanismEvidence": "https://developers.openai.com/codex/subagents",
-              "contextBudgetTokens": 787500,
+              "contextBudgetTokens": 375000,
               "contextCapacityEvidence": [
                 "https://developers.openai.com/api/docs/models"
               ],
-              "contextCapacityTokens": 1050000,
-              "headroomTokens": 262500,
-              "model": "gpt-5.6-sol",
+              "contextCapacityTokens": 500000,
+              "headroomTokens": 125000,
+              "model": "gpt-6.2-sol",
               "modelProfile": "implementation"
             },
             "rounding": "floor"
@@ -1511,7 +1687,7 @@
             "explain-code-fix",
             "codex-harness-directives"
           ],
-          "sha256": "91d1cd5d3c353cc37d33747ef5f153dd6c54c7cb483c94e2ab25890a556e5c00",
+          "sha256": "4378a1246beb149b9eb1aace3b2a18977c70e3cbc15afb097b625cf627e2a6d1",
           "source": "agents/roles/dev-activities/dev-coder.role.yaml"
         },
         {
@@ -1523,13 +1699,13 @@
             "primary": {
               "contextBudgetMechanism": "instruction",
               "contextBudgetMechanismEvidence": "https://developers.openai.com/codex/subagents",
-              "contextBudgetTokens": 787500,
+              "contextBudgetTokens": 375000,
               "contextCapacityEvidence": [
                 "https://developers.openai.com/api/docs/models"
               ],
-              "contextCapacityTokens": 1050000,
-              "headroomTokens": 262500,
-              "model": "gpt-5.6-sol",
+              "contextCapacityTokens": 500000,
+              "headroomTokens": 125000,
+              "model": "gpt-6.2-sol",
               "modelProfile": "verification"
             },
             "rounding": "floor"
@@ -1544,7 +1720,7 @@
             "revise-document-topics",
             "codex-harness-directives"
           ],
-          "sha256": "32cc9ee0ca649163a2c6c784dc8fa9991893e46470c1a6f685bedd3233ec2943",
+          "sha256": "c0e385ef5cc199d54cf0dfa4882f58f2147eaf2dc3b4e21a07f4f6da4909609e",
           "source": "agents/roles/dev-activities/dev-document-topic-editor.role.yaml"
         },
         {
@@ -1556,13 +1732,13 @@
             "primary": {
               "contextBudgetMechanism": "instruction",
               "contextBudgetMechanismEvidence": "https://developers.openai.com/codex/subagents",
-              "contextBudgetTokens": 525000,
+              "contextBudgetTokens": 250000,
               "contextCapacityEvidence": [
                 "https://developers.openai.com/api/docs/models"
               ],
-              "contextCapacityTokens": 1050000,
-              "headroomTokens": 525000,
-              "model": "gpt-5.6-sol",
+              "contextCapacityTokens": 500000,
+              "headroomTokens": 250000,
+              "model": "gpt-6.2-sol",
               "modelProfile": "implementation"
             },
             "rounding": "floor"
@@ -1576,7 +1752,7 @@
             "route-documentation-work",
             "codex-harness-directives"
           ],
-          "sha256": "9f0d644864264bfee2aa49ea2020631272516e5eb1b80127a3bcf9c81fb01881",
+          "sha256": "e71976589120ac34e7aa35331ba7a0d1da35049e2c17fcfcc9b14d7b4af8391f",
           "source": "agents/roles/dev-activities/dev-documentation-writer.role.yaml"
         },
         {
@@ -1588,13 +1764,13 @@
             "primary": {
               "contextBudgetMechanism": "instruction",
               "contextBudgetMechanismEvidence": "https://developers.openai.com/codex/subagents",
-              "contextBudgetTokens": 787500,
+              "contextBudgetTokens": 375000,
               "contextCapacityEvidence": [
                 "https://developers.openai.com/api/docs/models"
               ],
-              "contextCapacityTokens": 1050000,
-              "headroomTokens": 262500,
-              "model": "gpt-5.6-sol",
+              "contextCapacityTokens": 500000,
+              "headroomTokens": 125000,
+              "model": "gpt-6.2-sol",
               "modelProfile": "implementation"
             },
             "rounding": "floor"
@@ -1610,7 +1786,7 @@
             "explain-code-fix",
             "codex-harness-directives"
           ],
-          "sha256": "7d50308cbfa412f6fe9e0e4ed6e0c43bcac6d3eb29e44b44e046b589e96cf8ae",
+          "sha256": "f91631a0d690cc947be45e9b3da1c3a3b4787fc410d64fe5ece7d52c5701e0b6",
           "source": "agents/roles/dev-activities/dev-merge-coordinator.role.yaml"
         },
         {
@@ -1622,13 +1798,13 @@
             "primary": {
               "contextBudgetMechanism": "instruction",
               "contextBudgetMechanismEvidence": "https://developers.openai.com/codex/subagents",
-              "contextBudgetTokens": 787500,
+              "contextBudgetTokens": 375000,
               "contextCapacityEvidence": [
                 "https://developers.openai.com/api/docs/models"
               ],
-              "contextCapacityTokens": 1050000,
-              "headroomTokens": 262500,
-              "model": "gpt-5.6-sol",
+              "contextCapacityTokens": 500000,
+              "headroomTokens": 125000,
+              "model": "gpt-6.2-sol",
               "modelProfile": "verification"
             },
             "rounding": "floor"
@@ -1644,7 +1820,7 @@
             "structured-design",
             "codex-harness-directives"
           ],
-          "sha256": "ab46af545bd8a33fcd09bc7a5e83be210c3409c3e49e2f2abd3f8ab2a1d1d911",
+          "sha256": "79681e8a997cf04f33b3225d809e837cf9ae856c2afea41e83fe3cfd6331a087",
           "source": "agents/roles/dev-activities/dev-orchestrator.role.yaml"
         },
         {
@@ -1656,13 +1832,13 @@
             "primary": {
               "contextBudgetMechanism": "instruction",
               "contextBudgetMechanismEvidence": "https://developers.openai.com/codex/subagents",
-              "contextBudgetTokens": 787500,
+              "contextBudgetTokens": 375000,
               "contextCapacityEvidence": [
-                "https://developers.openai.com/api/docs/models"
+                "https://developers.openai.com/api/docs/models/gpt-6.2-sol"
               ],
-              "contextCapacityTokens": 1050000,
-              "headroomTokens": 262500,
-              "model": "gpt-5.6-sol",
+              "contextCapacityTokens": 500000,
+              "headroomTokens": 125000,
+              "model": "gpt-6.2-sol",
               "modelProfile": "verification"
             },
             "rounding": "floor"
@@ -1674,10 +1850,9 @@
             "ste-technical-writing",
             "terminology-standard",
             "review-prompt-contracts",
-            "review-structured-artifact",
-            "codex-harness-directives"
+            "review-structured-artifact"
           ],
-          "sha256": "577635b21472d1cce55caaaab2916b2cd8a2c88a2f0083890183ea94b4ce3c0f",
+          "sha256": "905ccefa639fefc48832a13965c5f204431a3769b38eb1c95efa81929bb0ce49",
           "source": "agents/roles/dev-activities/dev-prompt-reviewer.role.yaml"
         },
         {
@@ -1689,13 +1864,13 @@
             "primary": {
               "contextBudgetMechanism": "instruction",
               "contextBudgetMechanismEvidence": "https://developers.openai.com/codex/subagents",
-              "contextBudgetTokens": 787500,
+              "contextBudgetTokens": 204000,
               "contextCapacityEvidence": [
                 "https://developers.openai.com/api/docs/models"
               ],
-              "contextCapacityTokens": 1050000,
-              "headroomTokens": 262500,
-              "model": "gpt-5.6-sol",
+              "contextCapacityTokens": 272000,
+              "headroomTokens": 68000,
+              "model": "gpt-6.3-astra",
               "modelProfile": "advanced"
             },
             "rounding": "floor"
@@ -1712,7 +1887,7 @@
             "trace-code-execution",
             "codex-harness-directives"
           ],
-          "sha256": "6543f5e229b3e3e9e6ba47bdb33c49f72d87fe1b98dab09e200fcf4760125452",
+          "sha256": "3abacd79ca97a2f0a4c53beb3d4c98c490a58a69d51ecba132506b2f2944a046",
           "source": "agents/roles/dev-activities/dev-runtime-diagnostician.role.yaml"
         },
         {
@@ -1724,13 +1899,13 @@
             "primary": {
               "contextBudgetMechanism": "instruction",
               "contextBudgetMechanismEvidence": "https://developers.openai.com/codex/subagents",
-              "contextBudgetTokens": 787500,
+              "contextBudgetTokens": 375000,
               "contextCapacityEvidence": [
-                "https://developers.openai.com/api/docs/models"
+                "https://developers.openai.com/api/docs/models/gpt-6.2-sol"
               ],
-              "contextCapacityTokens": 1050000,
-              "headroomTokens": 262500,
-              "model": "gpt-5.6-sol",
+              "contextCapacityTokens": 500000,
+              "headroomTokens": 125000,
+              "model": "gpt-6.2-sol",
               "modelProfile": "verification"
             },
             "rounding": "floor"
@@ -1742,10 +1917,9 @@
             "ste-technical-writing",
             "terminology-standard",
             "application-security",
-            "review-structured-artifact",
-            "codex-harness-directives"
+            "review-structured-artifact"
           ],
-          "sha256": "91c99b1c52967d0c2512d3038f9ed1602139202a0d4fc2982530b5ad639cffc5",
+          "sha256": "f946aa6d58f69046356cb233c56681bff83cf910c6d1fea543eb1e7085e6dbd5",
           "source": "agents/roles/dev-activities/dev-security-reviewer.role.yaml"
         },
         {
@@ -1757,38 +1931,38 @@
               "evidence-extraction": {
                 "contextBudgetMechanism": "instruction",
                 "contextBudgetMechanismEvidence": "https://developers.openai.com/codex/subagents",
-                "contextBudgetTokens": 787500,
+                "contextBudgetTokens": 204000,
                 "contextCapacityEvidence": [
                   "https://developers.openai.com/api/docs/models"
                 ],
-                "contextCapacityTokens": 1050000,
-                "headroomTokens": 262500,
-                "model": "gpt-5.6-luna",
+                "contextCapacityTokens": 272000,
+                "headroomTokens": 68000,
+                "model": "gpt-6-luna",
                 "modelProfile": "simple"
               },
               "synthesis": {
                 "contextBudgetMechanism": "instruction",
                 "contextBudgetMechanismEvidence": "https://developers.openai.com/codex/subagents",
-                "contextBudgetTokens": 787500,
+                "contextBudgetTokens": 375000,
                 "contextCapacityEvidence": [
                   "https://developers.openai.com/api/docs/models"
                 ],
-                "contextCapacityTokens": 1050000,
-                "headroomTokens": 262500,
-                "model": "gpt-5.6-luna",
+                "contextCapacityTokens": 500000,
+                "headroomTokens": 125000,
+                "model": "gpt-6.2-sol",
                 "modelProfile": "intermediate"
               }
             },
             "primary": {
               "contextBudgetMechanism": "instruction",
               "contextBudgetMechanismEvidence": "https://developers.openai.com/codex/subagents",
-              "contextBudgetTokens": 787500,
+              "contextBudgetTokens": 375000,
               "contextCapacityEvidence": [
-                "https://developers.openai.com/api/docs/models"
+                "https://developers.openai.com/api/docs/models/gpt-6.2-sol"
               ],
-              "contextCapacityTokens": 1050000,
-              "headroomTokens": 262500,
-              "model": "gpt-5.6-sol",
+              "contextCapacityTokens": 500000,
+              "headroomTokens": 125000,
+              "model": "gpt-6.2-sol",
               "modelProfile": "verification"
             },
             "rounding": "floor"
@@ -1800,10 +1974,9 @@
             "ste-technical-writing",
             "terminology-standard",
             "skill-authoring",
-            "review-structured-artifact",
-            "codex-harness-directives"
+            "review-structured-artifact"
           ],
-          "sha256": "d8368d0615e392552962453960d0033bca94758ba507877266513678b01bcc9e",
+          "sha256": "6fd53ecc1504119e41dfd3b7f29d5b63b4f308798c9e669f4491552bf28cfe63",
           "source": "agents/roles/dev-activities/dev-skill-lint-reviewer.role.yaml"
         },
         {
@@ -1815,13 +1988,13 @@
             "primary": {
               "contextBudgetMechanism": "instruction",
               "contextBudgetMechanismEvidence": "https://developers.openai.com/codex/subagents",
-              "contextBudgetTokens": 787500,
+              "contextBudgetTokens": 375000,
               "contextCapacityEvidence": [
-                "https://developers.openai.com/api/docs/models"
+                "https://developers.openai.com/api/docs/models/gpt-6.2-sol"
               ],
-              "contextCapacityTokens": 1050000,
-              "headroomTokens": 262500,
-              "model": "gpt-5.6-terra",
+              "contextCapacityTokens": 500000,
+              "headroomTokens": 125000,
+              "model": "gpt-6.2-sol",
               "modelProfile": "default"
             },
             "rounding": "floor"
@@ -1837,7 +2010,7 @@
             "review-structured-artifact",
             "codex-harness-directives"
           ],
-          "sha256": "97c1b6d9f1dae9b04cad61c514430f74e77ed7d6bd54a6ccff94e757d47e1fdc",
+          "sha256": "2468335afc987c032e16a8eaeaae174fdef193de953e61f9d573dbc307292665",
           "source": "agents/roles/dev-activities/dev-ux-specialist.role.yaml"
         },
         {
@@ -1849,13 +2022,13 @@
             "primary": {
               "contextBudgetMechanism": "instruction",
               "contextBudgetMechanismEvidence": "https://developers.openai.com/codex/subagents",
-              "contextBudgetTokens": 787500,
+              "contextBudgetTokens": 375000,
               "contextCapacityEvidence": [
                 "https://developers.openai.com/api/docs/models"
               ],
-              "contextCapacityTokens": 1050000,
-              "headroomTokens": 262500,
-              "model": "gpt-5.6-sol",
+              "contextCapacityTokens": 500000,
+              "headroomTokens": 125000,
+              "model": "gpt-6.2-sol",
               "modelProfile": "verification"
             },
             "rounding": "floor"
@@ -1863,14 +2036,10 @@
           "name": "dev-verifier",
           "output": "generated/adapters/codex/agents/dev-verifier.toml",
           "referencedFixedSkills": [
-            "effective-communication",
-            "ste-technical-writing",
-            "terminology-standard",
             "test-strategy",
-            "review-structured-artifact",
             "codex-harness-directives"
           ],
-          "sha256": "0a534f3449d4308187cd4846b57636df4b08c0deab0956c607049c4e6bc2856f",
+          "sha256": "6b338430c4071584fb9457526738461d9c55ac58aa297496fc486c5fcbbd32e5",
           "source": "agents/roles/dev-activities/dev-verifier.role.yaml"
         },
         {
@@ -1879,42 +2048,66 @@
             "contextBudgetPercent": 75,
             "headroomPercent": 25,
             "modelStages": {
+              "complete-semantic-judgment": {
+                "contextBudgetMechanism": "instruction",
+                "contextBudgetMechanismEvidence": "https://developers.openai.com/codex/subagents",
+                "contextBudgetTokens": 204000,
+                "contextCapacityEvidence": [
+                  "https://developers.openai.com/api/docs/models"
+                ],
+                "contextCapacityTokens": 272000,
+                "headroomTokens": 68000,
+                "model": "gpt-6.3-astra",
+                "modelProfile": "advanced"
+              },
+              "essential-semantic-judgment": {
+                "contextBudgetMechanism": "instruction",
+                "contextBudgetMechanismEvidence": "https://developers.openai.com/codex/subagents",
+                "contextBudgetTokens": 204000,
+                "contextCapacityEvidence": [
+                  "https://developers.openai.com/api/docs/models"
+                ],
+                "contextCapacityTokens": 272000,
+                "headroomTokens": 68000,
+                "model": "gpt-6.3-astra",
+                "modelProfile": "advanced"
+              },
               "evidence-extraction": {
                 "contextBudgetMechanism": "instruction",
                 "contextBudgetMechanismEvidence": "https://developers.openai.com/codex/subagents",
-                "contextBudgetTokens": 787500,
+                "contextBudgetTokens": 204000,
                 "contextCapacityEvidence": [
                   "https://developers.openai.com/api/docs/models"
                 ],
-                "contextCapacityTokens": 1050000,
-                "headroomTokens": 262500,
-                "model": "gpt-5.6-luna",
+                "contextCapacityTokens": 272000,
+                "headroomTokens": 68000,
+                "model": "gpt-6-luna",
                 "modelProfile": "simple"
               },
-              "synthesis": {
+              "language-screening": {
                 "contextBudgetMechanism": "instruction",
                 "contextBudgetMechanismEvidence": "https://developers.openai.com/codex/subagents",
-                "contextBudgetTokens": 787500,
+                "contextBudgetTokens": 204000,
                 "contextCapacityEvidence": [
                   "https://developers.openai.com/api/docs/models"
                 ],
-                "contextCapacityTokens": 1050000,
-                "headroomTokens": 262500,
-                "model": "gpt-5.6-sol",
-                "modelProfile": "advanced"
+                "contextCapacityTokens": 272000,
+                "headroomTokens": 68000,
+                "model": "gpt-6-luna",
+                "modelProfile": "simple"
               }
             },
             "primary": {
               "contextBudgetMechanism": "instruction",
               "contextBudgetMechanismEvidence": "https://developers.openai.com/codex/subagents",
-              "contextBudgetTokens": 787500,
+              "contextBudgetTokens": 375000,
               "contextCapacityEvidence": [
-                "https://developers.openai.com/api/docs/models"
+                "https://developers.openai.com/api/docs/models/gpt-6.2-sol"
               ],
-              "contextCapacityTokens": 1050000,
-              "headroomTokens": 262500,
-              "model": "gpt-5.6-sol",
-              "modelProfile": "verification"
+              "contextCapacityTokens": 500000,
+              "headroomTokens": 125000,
+              "model": "gpt-6.2-sol",
+              "modelProfile": "advanced"
             },
             "rounding": "floor"
           },
@@ -1929,10 +2122,9 @@
             "agent-role-authoring",
             "name-methodology-artifacts",
             "verify-documentation-page",
-            "route-documentation-work",
-            "codex-harness-directives"
+            "route-documentation-work"
           ],
-          "sha256": "69f1a91f418f7b46ee5f8117abf938757a30244bc387e52a01838af03146695d",
+          "sha256": "c75c53368f2c9f57c49faed7feaf9280c259c89ebc2797dafb83eae7717d10b7",
           "source": "agents/roles/methodology-maintenance/methodology-artifact-reviewer.role.yaml"
         },
         {
@@ -1944,13 +2136,13 @@
             "primary": {
               "contextBudgetMechanism": "instruction",
               "contextBudgetMechanismEvidence": "https://developers.openai.com/codex/subagents",
-              "contextBudgetTokens": 787500,
+              "contextBudgetTokens": 204000,
               "contextCapacityEvidence": [
                 "https://developers.openai.com/api/docs/models"
               ],
-              "contextCapacityTokens": 1050000,
-              "headroomTokens": 262500,
-              "model": "gpt-5.6-luna",
+              "contextCapacityTokens": 272000,
+              "headroomTokens": 68000,
+              "model": "gpt-6-luna",
               "modelProfile": "simple"
             },
             "rounding": "floor"
@@ -1963,7 +2155,7 @@
             "terminology-standard",
             "review-documentation-design-system"
           ],
-          "sha256": "1e937f03dd8e1826a836fe5e925e027d9acab24e2ac08a7fce7749ab910f8c77",
+          "sha256": "e689a689e5e3a05e860d0a8f04b780d62cabcddd4cf21aeed4d7631cc8692ae9",
           "source": "agents/roles/methodology-maintenance/methodology-design-system-checklist-runner.role.yaml"
         },
         {
@@ -1975,13 +2167,13 @@
             "primary": {
               "contextBudgetMechanism": "instruction",
               "contextBudgetMechanismEvidence": "https://developers.openai.com/codex/subagents",
-              "contextBudgetTokens": 787500,
+              "contextBudgetTokens": 375000,
               "contextCapacityEvidence": [
-                "https://developers.openai.com/api/docs/models"
+                "https://developers.openai.com/api/docs/models/gpt-6.2-sol"
               ],
-              "contextCapacityTokens": 1050000,
-              "headroomTokens": 262500,
-              "model": "gpt-5.6-terra",
+              "contextCapacityTokens": 500000,
+              "headroomTokens": 125000,
+              "model": "gpt-6.2-sol",
               "modelProfile": "coordination"
             },
             "rounding": "floor"
@@ -1993,7 +2185,7 @@
             "ste-technical-writing",
             "terminology-standard"
           ],
-          "sha256": "8d8d865ed8813833176b59051632fabcb00ddf38dbc9993e087fb8fb8fa2eca8",
+          "sha256": "6dcff5549cfe9c7c51d8ae2717bd00203b59eaf1bd9e8f9a7dc94ff98c03719d",
           "source": "agents/roles/methodology-maintenance/methodology-design-system-review-coordinator.role.yaml"
         },
         {
@@ -2005,14 +2197,14 @@
             "primary": {
               "contextBudgetMechanism": "instruction",
               "contextBudgetMechanismEvidence": "https://developers.openai.com/codex/subagents",
-              "contextBudgetTokens": 787500,
+              "contextBudgetTokens": 204000,
               "contextCapacityEvidence": [
                 "https://developers.openai.com/api/docs/models"
               ],
-              "contextCapacityTokens": 1050000,
-              "headroomTokens": 262500,
-              "model": "gpt-5.6-sol",
-              "modelProfile": "implementation"
+              "contextCapacityTokens": 272000,
+              "headroomTokens": 68000,
+              "model": "gpt-6.3-astra",
+              "modelProfile": "advanced"
             },
             "rounding": "floor"
           },
@@ -2023,14 +2215,75 @@
             "ste-technical-writing",
             "terminology-standard",
             "maintain-methodology-documentation",
-            "skill-authoring",
             "agent-role-authoring",
             "name-methodology-artifacts",
             "route-documentation-work",
             "codex-harness-directives"
           ],
-          "sha256": "572fa03dd0c54378c19f0cf4861508ec2fc328d2825f0f3f951a47fe8d3185e0",
+          "sha256": "d22ed49a46b11fef04d1c076eee448b200ed10953ab8638f9a734fbb1ebfea6e",
           "source": "agents/roles/methodology-maintenance/methodology-maintainer.role.yaml"
+        },
+        {
+          "contextAllocation": {
+            "additionalReserveTokens": 0,
+            "contextBudgetPercent": 75,
+            "headroomPercent": 25,
+            "modelStages": {
+              "bounded-correction": {
+                "contextBudgetMechanism": "instruction",
+                "contextBudgetMechanismEvidence": "https://developers.openai.com/codex/subagents",
+                "contextBudgetTokens": 375000,
+                "contextCapacityEvidence": [
+                  "https://developers.openai.com/api/docs/models"
+                ],
+                "contextCapacityTokens": 500000,
+                "headroomTokens": 125000,
+                "model": "gpt-6.2-sol",
+                "modelProfile": "implementation"
+              },
+              "initial-interface-provider-design": {
+                "contextBudgetMechanism": "instruction",
+                "contextBudgetMechanismEvidence": "https://developers.openai.com/codex/subagents",
+                "contextBudgetTokens": 204000,
+                "contextCapacityEvidence": [
+                  "https://developers.openai.com/api/docs/models"
+                ],
+                "contextCapacityTokens": 272000,
+                "headroomTokens": 68000,
+                "model": "gpt-6.3-astra",
+                "modelProfile": "architecture"
+              }
+            },
+            "primary": {
+              "contextBudgetMechanism": "instruction",
+              "contextBudgetMechanismEvidence": "https://developers.openai.com/codex/subagents",
+              "contextBudgetTokens": 375000,
+              "contextCapacityEvidence": [
+                "https://developers.openai.com/api/docs/models"
+              ],
+              "contextCapacityTokens": 500000,
+              "headroomTokens": 125000,
+              "model": "gpt-6.2-sol",
+              "modelProfile": "implementation"
+            },
+            "rounding": "floor"
+          },
+          "name": "methodology-skill-writer",
+          "output": "generated/adapters/codex/agents/methodology-skill-writer.toml",
+          "referencedFixedSkills": [
+            "effective-communication",
+            "ste-technical-writing",
+            "terminology-standard",
+            "design-a-skill",
+            "create-a-skill",
+            "skill-authoring",
+            "maintain-methodology-documentation",
+            "name-methodology-artifacts",
+            "structured-design",
+            "codex-harness-directives"
+          ],
+          "sha256": "6414a65af01b811dd2c48b192fd7b8f0704fd1ea1774b28198271dc747dbf60c",
+          "source": "agents/roles/methodology-maintenance/methodology-skill-writer.role.yaml"
         },
         {
           "contextAllocation": {
@@ -2041,13 +2294,13 @@
             "primary": {
               "contextBudgetMechanism": "instruction",
               "contextBudgetMechanismEvidence": "https://developers.openai.com/codex/subagents",
-              "contextBudgetTokens": 787500,
+              "contextBudgetTokens": 204000,
               "contextCapacityEvidence": [
                 "https://developers.openai.com/api/docs/models"
               ],
-              "contextCapacityTokens": 1050000,
-              "headroomTokens": 262500,
-              "model": "gpt-5.6-sol",
+              "contextCapacityTokens": 272000,
+              "headroomTokens": 68000,
+              "model": "gpt-6.3-astra",
               "modelProfile": "advanced-long"
             },
             "rounding": "floor"
@@ -2062,7 +2315,7 @@
             "route-documentation-work",
             "codex-harness-directives"
           ],
-          "sha256": "7a72fd13df63121759f633047ebeca5b724726c5fcc5c464d3dbeedf88a8078e",
+          "sha256": "fb4f0979fc329cc244ede31cbebf6719df4c5cb11ad15f13c8e229204e0aeb19",
           "source": "agents/roles/project-setup/project-bootstrapper.role.yaml"
         },
         {
@@ -2074,13 +2327,13 @@
             "primary": {
               "contextBudgetMechanism": "instruction",
               "contextBudgetMechanismEvidence": "https://developers.openai.com/codex/subagents",
-              "contextBudgetTokens": 787500,
+              "contextBudgetTokens": 375000,
               "contextCapacityEvidence": [
                 "https://developers.openai.com/api/docs/models"
               ],
-              "contextCapacityTokens": 1050000,
-              "headroomTokens": 262500,
-              "model": "gpt-5.6-terra",
+              "contextCapacityTokens": 500000,
+              "headroomTokens": 125000,
+              "model": "gpt-6.2-sol",
               "modelProfile": "default"
             },
             "rounding": "floor"
@@ -2097,7 +2350,7 @@
             "verify-documentation-page",
             "codex-harness-directives"
           ],
-          "sha256": "070d731207444217db2ed904141d304ade25c46a1361d8ba7f763ccce18bb5f9",
+          "sha256": "91867f95944a3c4664143062f61ffef51b89c67f795a8a80142101d3f6a7d0a2",
           "source": "agents/roles/project-setup/project-configurator.role.yaml"
         },
         {
@@ -2109,13 +2362,13 @@
             "primary": {
               "contextBudgetMechanism": "instruction",
               "contextBudgetMechanismEvidence": "https://developers.openai.com/codex/subagents",
-              "contextBudgetTokens": 787500,
+              "contextBudgetTokens": 375000,
               "contextCapacityEvidence": [
                 "https://developers.openai.com/api/docs/models"
               ],
-              "contextCapacityTokens": 1050000,
-              "headroomTokens": 262500,
-              "model": "gpt-5.6-terra",
+              "contextCapacityTokens": 500000,
+              "headroomTokens": 125000,
+              "model": "gpt-6.2-sol",
               "modelProfile": "default"
             },
             "rounding": "floor"
@@ -2129,7 +2382,7 @@
             "structured-design",
             "codex-harness-directives"
           ],
-          "sha256": "7c4c7d2b67afadb76d197e14428ea25ecd0158a410f248b6fb58a66087cda8a3",
+          "sha256": "077426a223449b1a5560cb881eaecc60748ac1ccda423d92bcbf7a6773ea3dd7",
           "source": "agents/roles/project-setup/project-organiser.role.yaml"
         },
         {
@@ -2141,13 +2394,13 @@
             "primary": {
               "contextBudgetMechanism": "instruction",
               "contextBudgetMechanismEvidence": "https://developers.openai.com/codex/subagents",
-              "contextBudgetTokens": 787500,
+              "contextBudgetTokens": 375000,
               "contextCapacityEvidence": [
-                "https://developers.openai.com/api/docs/models/gpt-5.5"
+                "https://developers.openai.com/api/docs/models"
               ],
-              "contextCapacityTokens": 1050000,
-              "headroomTokens": 262500,
-              "model": "gpt-5.5",
+              "contextCapacityTokens": 500000,
+              "headroomTokens": 125000,
+              "model": "gpt-6.2-sol",
               "modelProfile": "documentation"
             },
             "rounding": "floor"
@@ -2161,7 +2414,7 @@
             "project-wiki",
             "codex-harness-directives"
           ],
-          "sha256": "89cdb99e2ced2516be8df1b6bc444f48dc35243a523697f4a389e786ef9dd7f1",
+          "sha256": "8a806cba1b01326cc620e4be8b18351a8061702ea7fa7361950e85d22774870b",
           "source": "agents/roles/wiki-activities/wiki-architect.role.yaml"
         },
         {
@@ -2173,38 +2426,38 @@
               "evidence-extraction": {
                 "contextBudgetMechanism": "instruction",
                 "contextBudgetMechanismEvidence": "https://developers.openai.com/codex/subagents",
-                "contextBudgetTokens": 787500,
+                "contextBudgetTokens": 204000,
                 "contextCapacityEvidence": [
                   "https://developers.openai.com/api/docs/models"
                 ],
-                "contextCapacityTokens": 1050000,
-                "headroomTokens": 262500,
-                "model": "gpt-5.6-luna",
+                "contextCapacityTokens": 272000,
+                "headroomTokens": 68000,
+                "model": "gpt-6-luna",
                 "modelProfile": "simple"
               },
               "synthesis": {
                 "contextBudgetMechanism": "instruction",
                 "contextBudgetMechanismEvidence": "https://developers.openai.com/codex/subagents",
-                "contextBudgetTokens": 787500,
+                "contextBudgetTokens": 204000,
                 "contextCapacityEvidence": [
                   "https://developers.openai.com/api/docs/models"
                 ],
-                "contextCapacityTokens": 1050000,
-                "headroomTokens": 262500,
-                "model": "gpt-5.6-sol",
+                "contextCapacityTokens": 272000,
+                "headroomTokens": 68000,
+                "model": "gpt-6.3-astra",
                 "modelProfile": "advanced"
               }
             },
             "primary": {
               "contextBudgetMechanism": "instruction",
               "contextBudgetMechanismEvidence": "https://developers.openai.com/codex/subagents",
-              "contextBudgetTokens": 787500,
+              "contextBudgetTokens": 375000,
               "contextCapacityEvidence": [
-                "https://developers.openai.com/api/docs/models"
+                "https://developers.openai.com/api/docs/models/gpt-6.2-sol"
               ],
-              "contextCapacityTokens": 1050000,
-              "headroomTokens": 262500,
-              "model": "gpt-5.6-sol",
+              "contextCapacityTokens": 500000,
+              "headroomTokens": 125000,
+              "model": "gpt-6.2-sol",
               "modelProfile": "verification"
             },
             "rounding": "floor"
@@ -2216,10 +2469,9 @@
             "ste-technical-writing",
             "terminology-standard",
             "project-wiki-review",
-            "verify-documentation-page",
-            "codex-harness-directives"
+            "verify-documentation-page"
           ],
-          "sha256": "b729e92346c68292a714b24824fdb313a00d4108e146d852ec2a6c9ef2fd02ce",
+          "sha256": "2af2ed5816166a7badba6a7642a5f52bd86a6a5b735378c02c3b61493fd8fb45",
           "source": "agents/roles/wiki-activities/wiki-artifact-reviewer.role.yaml"
         },
         {
@@ -2231,13 +2483,13 @@
             "primary": {
               "contextBudgetMechanism": "instruction",
               "contextBudgetMechanismEvidence": "https://developers.openai.com/codex/subagents",
-              "contextBudgetTokens": 787500,
+              "contextBudgetTokens": 375000,
               "contextCapacityEvidence": [
                 "https://developers.openai.com/api/docs/models"
               ],
-              "contextCapacityTokens": 1050000,
-              "headroomTokens": 262500,
-              "model": "gpt-5.6-sol",
+              "contextCapacityTokens": 500000,
+              "headroomTokens": 125000,
+              "model": "gpt-6.2-sol",
               "modelProfile": "implementation"
             },
             "rounding": "floor"
@@ -2252,7 +2504,7 @@
             "project-wiki-topic-write",
             "codex-harness-directives"
           ],
-          "sha256": "0bbb11041a55686f5634e7c2b91263bb4290a09b02a276ad55fefb5cad00dc62",
+          "sha256": "09b2612dd02778a9eaf01fb5ae02b576218268c84a7ed56bc710aef71520ec78",
           "source": "agents/roles/wiki-activities/wiki-ingester.role.yaml"
         },
         {
@@ -2264,13 +2516,13 @@
             "primary": {
               "contextBudgetMechanism": "instruction",
               "contextBudgetMechanismEvidence": "https://developers.openai.com/codex/subagents",
-              "contextBudgetTokens": 787500,
+              "contextBudgetTokens": 375000,
               "contextCapacityEvidence": [
                 "https://developers.openai.com/api/docs/models"
               ],
-              "contextCapacityTokens": 1050000,
-              "headroomTokens": 262500,
-              "model": "gpt-5.6-terra",
+              "contextCapacityTokens": 500000,
+              "headroomTokens": 125000,
+              "model": "gpt-6.2-sol",
               "modelProfile": "default"
             },
             "rounding": "floor"
@@ -2283,7 +2535,7 @@
             "terminology-standard",
             "project-wiki-query"
           ],
-          "sha256": "0566ea058c09514de750243587f13adeef2ec6d7b739e0125e9c1000c7f9ec7b",
+          "sha256": "21e8da828b703b3af27accfe3848b7ba39e1bc1542a3bdebdd2d30bc2b372ef2",
           "source": "agents/roles/wiki-activities/wiki-query-responder.role.yaml"
         },
         {
@@ -2295,13 +2547,13 @@
             "primary": {
               "contextBudgetMechanism": "instruction",
               "contextBudgetMechanismEvidence": "https://developers.openai.com/codex/subagents",
-              "contextBudgetTokens": 787500,
+              "contextBudgetTokens": 375000,
               "contextCapacityEvidence": [
-                "https://developers.openai.com/api/docs/models/gpt-5.5"
+                "https://developers.openai.com/api/docs/models"
               ],
-              "contextCapacityTokens": 1050000,
-              "headroomTokens": 262500,
-              "model": "gpt-5.5",
+              "contextCapacityTokens": 500000,
+              "headroomTokens": 125000,
+              "model": "gpt-6.2-sol",
               "modelProfile": "documentation"
             },
             "rounding": "floor"
@@ -2316,7 +2568,7 @@
             "project-wiki-research",
             "codex-harness-directives"
           ],
-          "sha256": "7f1b52035cd01d684a0a926d41db4bf5fda9f03bc9e1d4b1e48e739e026ce1d9",
+          "sha256": "3b96aee1dcee0b545da4d4626340e64f1cb23d0e824117c48f580547f601f8df",
           "source": "agents/roles/wiki-activities/wiki-researcher.role.yaml"
         },
         {
@@ -2328,13 +2580,13 @@
             "primary": {
               "contextBudgetMechanism": "instruction",
               "contextBudgetMechanismEvidence": "https://developers.openai.com/codex/subagents",
-              "contextBudgetTokens": 787500,
+              "contextBudgetTokens": 375000,
               "contextCapacityEvidence": [
                 "https://developers.openai.com/api/docs/models"
               ],
-              "contextCapacityTokens": 1050000,
-              "headroomTokens": 262500,
-              "model": "gpt-5.6-sol",
+              "contextCapacityTokens": 500000,
+              "headroomTokens": 125000,
+              "model": "gpt-6.2-sol",
               "modelProfile": "verification"
             },
             "rounding": "floor"
@@ -2349,7 +2601,7 @@
             "project-wiki",
             "codex-harness-directives"
           ],
-          "sha256": "464506b694c614121ed7342827de1f0b7c2a7970be282d263bcb88a9060b4050",
+          "sha256": "36e7f9519eae9a6126fe7ab50f761dd78123db7756db434b5b2a7997ebb4ba78",
           "source": "agents/roles/wiki-activities/wiki-source-collector.role.yaml"
         },
         {
@@ -2361,38 +2613,38 @@
               "evidence-extraction": {
                 "contextBudgetMechanism": "instruction",
                 "contextBudgetMechanismEvidence": "https://developers.openai.com/codex/subagents",
-                "contextBudgetTokens": 787500,
+                "contextBudgetTokens": 204000,
                 "contextCapacityEvidence": [
                   "https://developers.openai.com/api/docs/models"
                 ],
-                "contextCapacityTokens": 1050000,
-                "headroomTokens": 262500,
-                "model": "gpt-5.6-luna",
+                "contextCapacityTokens": 272000,
+                "headroomTokens": 68000,
+                "model": "gpt-6-luna",
                 "modelProfile": "simple"
               },
               "synthesis": {
                 "contextBudgetMechanism": "instruction",
                 "contextBudgetMechanismEvidence": "https://developers.openai.com/codex/subagents",
-                "contextBudgetTokens": 787500,
+                "contextBudgetTokens": 204000,
                 "contextCapacityEvidence": [
                   "https://developers.openai.com/api/docs/models"
                 ],
-                "contextCapacityTokens": 1050000,
-                "headroomTokens": 262500,
-                "model": "gpt-5.6-sol",
+                "contextCapacityTokens": 272000,
+                "headroomTokens": 68000,
+                "model": "gpt-6.3-astra",
                 "modelProfile": "advanced"
               }
             },
             "primary": {
               "contextBudgetMechanism": "instruction",
               "contextBudgetMechanismEvidence": "https://developers.openai.com/codex/subagents",
-              "contextBudgetTokens": 787500,
+              "contextBudgetTokens": 375000,
               "contextCapacityEvidence": [
-                "https://developers.openai.com/api/docs/models"
+                "https://developers.openai.com/api/docs/models/gpt-6.2-sol"
               ],
-              "contextCapacityTokens": 1050000,
-              "headroomTokens": 262500,
-              "model": "gpt-5.6-sol",
+              "contextCapacityTokens": 500000,
+              "headroomTokens": 125000,
+              "model": "gpt-6.2-sol",
               "modelProfile": "verification"
             },
             "rounding": "floor"
@@ -2405,7 +2657,7 @@
             "terminology-standard",
             "project-wiki-topic-verify"
           ],
-          "sha256": "22cee2b26f9377afc2c7e3acbd410fd5b58ddf7a0c5642d47d66657587ead822",
+          "sha256": "a070b32398e68fe54acdf5d12fa387bbe2c2df55edffbf0168efbea83edf366b",
           "source": "agents/roles/wiki-activities/wiki-topic-verifier.role.yaml"
         },
         {
@@ -2417,13 +2669,13 @@
             "primary": {
               "contextBudgetMechanism": "instruction",
               "contextBudgetMechanismEvidence": "https://developers.openai.com/codex/subagents",
-              "contextBudgetTokens": 787500,
+              "contextBudgetTokens": 375000,
               "contextCapacityEvidence": [
                 "https://developers.openai.com/api/docs/models"
               ],
-              "contextCapacityTokens": 1050000,
-              "headroomTokens": 262500,
-              "model": "gpt-5.6-sol",
+              "contextCapacityTokens": 500000,
+              "headroomTokens": 125000,
+              "model": "gpt-6.2-sol",
               "modelProfile": "implementation"
             },
             "rounding": "floor"
@@ -2438,7 +2690,7 @@
             "project-wiki-topic-write",
             "codex-harness-directives"
           ],
-          "sha256": "709e874cd7c83a075bf0c9b3ddb94981597021b320d17fa2d8bf68e70bab4c84",
+          "sha256": "005d0e101f5b17e99d4db36581b8c92962211c68fe27c0ae7afa8e67a837b053",
           "source": "agents/roles/wiki-activities/wiki-writer.role.yaml"
         }
       ],
@@ -2446,14 +2698,14 @@
       "harnessSkills": [
         {
           "name": "codex-harness-directives",
-          "sha256": "ea29f2012339a499b7b16cba75b3c7cba36a97236b3c3bfacf76639654144364",
+          "sha256": "bfb3d33c1e291fb2c5adecce1c6cbbddfb013943e0e3b834c433ab9ea14ca030",
           "source": "adapters/codex/skills/codex-harness-directives"
         }
       ],
       "outputRoot": "generated/adapters/codex/agents"
     },
     "gemini": {
-      "agentCount": 33,
+      "agentCount": 34,
       "agents": [
         {
           "contextAllocation": {
@@ -2486,7 +2738,7 @@
             "careful-coding",
             "test-driven-development"
           ],
-          "sha256": "58039e7266b72f4308a86b78b07fbdcec476ef8d96d855490c538030f1a85edf",
+          "sha256": "f44fb394528c684f1c6b1ddf6c331486c253747fe240e8eb56a60d25bab04e54",
           "source": "agents/roles/dev-activities/dev-architect.role.yaml"
         },
         {
@@ -2494,7 +2746,60 @@
             "additionalReserveTokens": 0,
             "contextBudgetPercent": 75,
             "headroomPercent": 25,
-            "modelStages": {},
+            "modelStages": {
+              "complete-semantic-judgment": {
+                "contextBudgetMechanism": "instruction",
+                "contextBudgetMechanismEvidence": "https://geminicli.com/docs/core/subagents/",
+                "contextBudgetTokens": 786432,
+                "contextCapacityEvidence": [
+                  "https://geminicli.com/docs/cli/model/",
+                  "https://ai.google.dev/gemini-api/docs/models"
+                ],
+                "contextCapacityTokens": 1048576,
+                "headroomTokens": 262144,
+                "model": "pro",
+                "modelProfile": "advanced"
+              },
+              "essential-semantic-judgment": {
+                "contextBudgetMechanism": "instruction",
+                "contextBudgetMechanismEvidence": "https://geminicli.com/docs/core/subagents/",
+                "contextBudgetTokens": 786432,
+                "contextCapacityEvidence": [
+                  "https://geminicli.com/docs/cli/model/",
+                  "https://ai.google.dev/gemini-api/docs/models"
+                ],
+                "contextCapacityTokens": 1048576,
+                "headroomTokens": 262144,
+                "model": "pro",
+                "modelProfile": "advanced"
+              },
+              "evidence-extraction": {
+                "contextBudgetMechanism": "instruction",
+                "contextBudgetMechanismEvidence": "https://geminicli.com/docs/core/subagents/",
+                "contextBudgetTokens": 786432,
+                "contextCapacityEvidence": [
+                  "https://geminicli.com/docs/cli/model/",
+                  "https://ai.google.dev/gemini-api/docs/models"
+                ],
+                "contextCapacityTokens": 1048576,
+                "headroomTokens": 262144,
+                "model": "flash",
+                "modelProfile": "simple"
+              },
+              "language-screening": {
+                "contextBudgetMechanism": "instruction",
+                "contextBudgetMechanismEvidence": "https://geminicli.com/docs/core/subagents/",
+                "contextBudgetTokens": 786432,
+                "contextCapacityEvidence": [
+                  "https://geminicli.com/docs/cli/model/",
+                  "https://ai.google.dev/gemini-api/docs/models"
+                ],
+                "contextCapacityTokens": 1048576,
+                "headroomTokens": 262144,
+                "model": "flash",
+                "modelProfile": "simple"
+              }
+            },
             "primary": {
               "contextBudgetMechanism": "instruction",
               "contextBudgetMechanismEvidence": "https://geminicli.com/docs/core/subagents/",
@@ -2506,7 +2811,7 @@
               "contextCapacityTokens": 1048576,
               "headroomTokens": 262144,
               "model": "pro",
-              "modelProfile": "verification"
+              "modelProfile": "advanced"
             },
             "rounding": "floor"
           },
@@ -2519,7 +2824,7 @@
             "review-structured-artifact",
             "verify-documentation-page"
           ],
-          "sha256": "89a2011a0f98629d8e4c4f44bc51261e62dd2938792474cc957938e58d00c1b2",
+          "sha256": "dcb4c7fdd1c6fe6944e02ba96389ac3cff1405277a37c9e46ceb9006e08adb41",
           "source": "agents/roles/dev-activities/dev-artifact-reviewer.role.yaml"
         },
         {
@@ -2551,7 +2856,7 @@
             "terminology-standard",
             "manage-work-items"
           ],
-          "sha256": "f5cb914e1d68ccd0901441a09a7e7640f0a7e27c3047fb5341c9e0056f368959",
+          "sha256": "618d61d41d08205e14985af8b114a9b97fdf6f86bfc3559311b8316c54fa387f",
           "source": "agents/roles/dev-activities/dev-backlog-coordinator.role.yaml"
         },
         {
@@ -2723,7 +3028,7 @@
             "careful-coding",
             "code-comments"
           ],
-          "sha256": "c1c623e9729e9de71a7889744aede0a7daeed761cdb4a973c9ef9ab90c1ac449",
+          "sha256": "66a6b6ebbb733ea3d39e82c1378083bc81828989a8e3f43ec3e3f5c716c7c9c3",
           "source": "agents/roles/dev-activities/dev-code-reviewer.role.yaml"
         },
         {
@@ -2758,7 +3063,7 @@
             "code-discovery",
             "explain-code-fix"
           ],
-          "sha256": "a33bbbde18aac6ee14843a912fa18ebb0acd0f7fc3c89ee059e24b6ec45d9b4c",
+          "sha256": "b268628b9762bdcc1c92c70affd7a39cbb03671ef597476e1a51e89db744344c",
           "source": "agents/roles/dev-activities/dev-coder.role.yaml"
         },
         {
@@ -2857,7 +3162,7 @@
             "review-structured-artifact",
             "explain-code-fix"
           ],
-          "sha256": "6c35db38410c140b8caeca7e91c81806329a480d65b9e35d097fa36a5eedba6d",
+          "sha256": "dfbc2c9125cc8e6dc11742c2b649a14cd8e5710c3b04ae407e14e90c38e6b6cf",
           "source": "agents/roles/dev-activities/dev-merge-coordinator.role.yaml"
         },
         {
@@ -2891,7 +3196,7 @@
             "deliver-work-item",
             "structured-design"
           ],
-          "sha256": "a547cd52bdb470bf8095efd3ff2ffefa46db1c2f169ceb55367a8a07299a0550",
+          "sha256": "014786e1d8e16de6fde761c1da067a641a95ceec1f86247ec031ac0d4442a7db",
           "source": "agents/roles/dev-activities/dev-orchestrator.role.yaml"
         },
         {
@@ -2924,7 +3229,7 @@
             "review-prompt-contracts",
             "review-structured-artifact"
           ],
-          "sha256": "4068e2cb0e05e23f13f848c2814a8d84b40e7dbce19a79a4c3a0177b9df41946",
+          "sha256": "b6e70cbfd04ce19c337bbef22ec7660a75591f1ff996c62bac1669038f4c3c97",
           "source": "agents/roles/dev-activities/dev-prompt-reviewer.role.yaml"
         },
         {
@@ -2992,7 +3297,7 @@
             "application-security",
             "review-structured-artifact"
           ],
-          "sha256": "8083a5e96614d46b3ebb1f886b6f712bb7490e3eeefdfaafc1b930a0548456ac",
+          "sha256": "c04e35cae73163e63abf6928582c5664564972a47735a827988da989d535e254",
           "source": "agents/roles/dev-activities/dev-security-reviewer.role.yaml"
         },
         {
@@ -3052,7 +3357,7 @@
             "skill-authoring",
             "review-structured-artifact"
           ],
-          "sha256": "b3b7911a76d536b5edf58c640dc8efc736499bc9b92c8e1741d79d70d906367f",
+          "sha256": "b47567d6fa723825fa6ad9932d28568b3e9d4923845dd41e01987d8230ac1565",
           "source": "agents/roles/dev-activities/dev-skill-lint-reviewer.role.yaml"
         },
         {
@@ -3113,13 +3418,9 @@
           "name": "dev-verifier",
           "output": "generated/adapters/gemini/agents/dev-verifier.md",
           "referencedFixedSkills": [
-            "effective-communication",
-            "ste-technical-writing",
-            "terminology-standard",
-            "test-strategy",
-            "review-structured-artifact"
+            "test-strategy"
           ],
-          "sha256": "620358efa2f9c6b5717e5f5db0ff4246bd1bc5780a24a6041780d84b8db2c52a",
+          "sha256": "3dd0d5b5458e85c1c80bb2bc26ca5ebbebc67db0930a45e00862a3b41656e86d",
           "source": "agents/roles/dev-activities/dev-verifier.role.yaml"
         },
         {
@@ -3128,6 +3429,32 @@
             "contextBudgetPercent": 75,
             "headroomPercent": 25,
             "modelStages": {
+              "complete-semantic-judgment": {
+                "contextBudgetMechanism": "instruction",
+                "contextBudgetMechanismEvidence": "https://geminicli.com/docs/core/subagents/",
+                "contextBudgetTokens": 786432,
+                "contextCapacityEvidence": [
+                  "https://geminicli.com/docs/cli/model/",
+                  "https://ai.google.dev/gemini-api/docs/models"
+                ],
+                "contextCapacityTokens": 1048576,
+                "headroomTokens": 262144,
+                "model": "pro",
+                "modelProfile": "advanced"
+              },
+              "essential-semantic-judgment": {
+                "contextBudgetMechanism": "instruction",
+                "contextBudgetMechanismEvidence": "https://geminicli.com/docs/core/subagents/",
+                "contextBudgetTokens": 786432,
+                "contextCapacityEvidence": [
+                  "https://geminicli.com/docs/cli/model/",
+                  "https://ai.google.dev/gemini-api/docs/models"
+                ],
+                "contextCapacityTokens": 1048576,
+                "headroomTokens": 262144,
+                "model": "pro",
+                "modelProfile": "advanced"
+              },
               "evidence-extraction": {
                 "contextBudgetMechanism": "instruction",
                 "contextBudgetMechanismEvidence": "https://geminicli.com/docs/core/subagents/",
@@ -3141,7 +3468,7 @@
                 "model": "flash",
                 "modelProfile": "simple"
               },
-              "synthesis": {
+              "language-screening": {
                 "contextBudgetMechanism": "instruction",
                 "contextBudgetMechanismEvidence": "https://geminicli.com/docs/core/subagents/",
                 "contextBudgetTokens": 786432,
@@ -3151,8 +3478,8 @@
                 ],
                 "contextCapacityTokens": 1048576,
                 "headroomTokens": 262144,
-                "model": "pro",
-                "modelProfile": "advanced"
+                "model": "flash",
+                "modelProfile": "simple"
               }
             },
             "primary": {
@@ -3166,7 +3493,7 @@
               "contextCapacityTokens": 1048576,
               "headroomTokens": 262144,
               "model": "pro",
-              "modelProfile": "verification"
+              "modelProfile": "advanced"
             },
             "rounding": "floor"
           },
@@ -3183,7 +3510,7 @@
             "verify-documentation-page",
             "route-documentation-work"
           ],
-          "sha256": "bc11db7788bf6f50a1db08532475e35c3ff76c4f22966aed1c7603d9486fe1ed",
+          "sha256": "976ca71650fefbb9713e2d44db4a864d6d91cca527db40b3f37a9c16a3fb3d9a",
           "source": "agents/roles/methodology-maintenance/methodology-artifact-reviewer.role.yaml"
         },
         {
@@ -3266,7 +3593,7 @@
               "contextCapacityTokens": 1048576,
               "headroomTokens": 262144,
               "model": "pro",
-              "modelProfile": "implementation"
+              "modelProfile": "advanced"
             },
             "rounding": "floor"
           },
@@ -3277,13 +3604,76 @@
             "ste-technical-writing",
             "terminology-standard",
             "maintain-methodology-documentation",
-            "skill-authoring",
             "agent-role-authoring",
             "name-methodology-artifacts",
             "route-documentation-work"
           ],
-          "sha256": "af6c4dd204de5318536dd33a909ba111323f4015892105c802a49e7c89d9748e",
+          "sha256": "be5c400d4bf0f174937c37550684e39118c9142103d547378bea1575f3c73092",
           "source": "agents/roles/methodology-maintenance/methodology-maintainer.role.yaml"
+        },
+        {
+          "contextAllocation": {
+            "additionalReserveTokens": 0,
+            "contextBudgetPercent": 75,
+            "headroomPercent": 25,
+            "modelStages": {
+              "bounded-correction": {
+                "contextBudgetMechanism": "instruction",
+                "contextBudgetMechanismEvidence": "https://geminicli.com/docs/core/subagents/",
+                "contextBudgetTokens": 786432,
+                "contextCapacityEvidence": [
+                  "https://geminicli.com/docs/cli/model/",
+                  "https://ai.google.dev/gemini-api/docs/models"
+                ],
+                "contextCapacityTokens": 1048576,
+                "headroomTokens": 262144,
+                "model": "pro",
+                "modelProfile": "implementation"
+              },
+              "initial-interface-provider-design": {
+                "contextBudgetMechanism": "instruction",
+                "contextBudgetMechanismEvidence": "https://geminicli.com/docs/core/subagents/",
+                "contextBudgetTokens": 786432,
+                "contextCapacityEvidence": [
+                  "https://geminicli.com/docs/cli/model/",
+                  "https://ai.google.dev/gemini-api/docs/models"
+                ],
+                "contextCapacityTokens": 1048576,
+                "headroomTokens": 262144,
+                "model": "pro",
+                "modelProfile": "architecture"
+              }
+            },
+            "primary": {
+              "contextBudgetMechanism": "instruction",
+              "contextBudgetMechanismEvidence": "https://geminicli.com/docs/core/subagents/",
+              "contextBudgetTokens": 786432,
+              "contextCapacityEvidence": [
+                "https://geminicli.com/docs/cli/model/",
+                "https://ai.google.dev/gemini-api/docs/models"
+              ],
+              "contextCapacityTokens": 1048576,
+              "headroomTokens": 262144,
+              "model": "pro",
+              "modelProfile": "implementation"
+            },
+            "rounding": "floor"
+          },
+          "name": "methodology-skill-writer",
+          "output": "generated/adapters/gemini/agents/methodology-skill-writer.md",
+          "referencedFixedSkills": [
+            "effective-communication",
+            "ste-technical-writing",
+            "terminology-standard",
+            "design-a-skill",
+            "create-a-skill",
+            "skill-authoring",
+            "maintain-methodology-documentation",
+            "name-methodology-artifacts",
+            "structured-design"
+          ],
+          "sha256": "cb0bafefbc7be8ec2fc331519247f560084ce90873e90e2a62cd483f550c69ac",
+          "source": "agents/roles/methodology-maintenance/methodology-skill-writer.role.yaml"
         },
         {
           "contextAllocation": {
@@ -3315,7 +3705,7 @@
             "bootstrap-project-documentation",
             "route-documentation-work"
           ],
-          "sha256": "6ac0687a0c0204528d754ebe6262dbf2385bc8f85985308f8d75a4f88d29e784",
+          "sha256": "9cfc58adfdd09de1f8371e8af1bfa4aa3dfa785fbe9728eed2ff548fe39fea3c",
           "source": "agents/roles/project-setup/project-bootstrapper.role.yaml"
         },
         {
@@ -3350,7 +3740,7 @@
             "route-documentation-work",
             "verify-documentation-page"
           ],
-          "sha256": "bd7bf20e81bf0d69de2dbced521c37c379569f4308b1f331aad3915a9f12af98",
+          "sha256": "5010d90b58f2017cb862bbab2d4713e483936ccead94e36db746cf20d9507ee3",
           "source": "agents/roles/project-setup/project-configurator.role.yaml"
         },
         {
@@ -3474,7 +3864,7 @@
             "project-wiki-review",
             "verify-documentation-page"
           ],
-          "sha256": "ae2e2be4246c6c5e8afc75c7de4693e618fc3ca1126c9330f55324cb28f36ed4",
+          "sha256": "8e56ef16b0b25b966c4e69c4fa96f18b37d9d2b0acae1f8d21fa92df6adadffd",
           "source": "agents/roles/wiki-activities/wiki-artifact-reviewer.role.yaml"
         },
         {
@@ -3706,7 +4096,7 @@
       "outputRoot": "generated/adapters/gemini/agents"
     },
     "junie": {
-      "agentCount": 33,
+      "agentCount": 34,
       "agents": [
         {
           "contextAllocation": {
@@ -3739,7 +4129,7 @@
             "careful-coding",
             "test-driven-development"
           ],
-          "sha256": "97cef7a7f71d9855dd5cd6030b1f09194dfd98b2975015bfbddeef4451df2838",
+          "sha256": "140073438f6a4fca3c99ca695e2b606f2e57d09579ddecc57dfe0daffc764f07",
           "source": "agents/roles/dev-activities/dev-architect.role.yaml"
         },
         {
@@ -3747,7 +4137,60 @@
             "additionalReserveTokens": 0,
             "contextBudgetPercent": 75,
             "headroomPercent": 25,
-            "modelStages": {},
+            "modelStages": {
+              "complete-semantic-judgment": {
+                "contextBudgetMechanism": "instruction",
+                "contextBudgetMechanismEvidence": "https://junie.jetbrains.com/docs/junie-cli-subagents.html",
+                "contextBudgetTokens": 750000,
+                "contextCapacityEvidence": [
+                  "https://junie.jetbrains.com/docs/junie-cli-model-selection.html",
+                  "https://platform.claude.com/docs/en/release-notes/overview"
+                ],
+                "contextCapacityTokens": 1000000,
+                "headroomTokens": 250000,
+                "model": "opus",
+                "modelProfile": "advanced"
+              },
+              "essential-semantic-judgment": {
+                "contextBudgetMechanism": "instruction",
+                "contextBudgetMechanismEvidence": "https://junie.jetbrains.com/docs/junie-cli-subagents.html",
+                "contextBudgetTokens": 750000,
+                "contextCapacityEvidence": [
+                  "https://junie.jetbrains.com/docs/junie-cli-model-selection.html",
+                  "https://platform.claude.com/docs/en/release-notes/overview"
+                ],
+                "contextCapacityTokens": 1000000,
+                "headroomTokens": 250000,
+                "model": "opus",
+                "modelProfile": "advanced"
+              },
+              "evidence-extraction": {
+                "contextBudgetMechanism": "instruction",
+                "contextBudgetMechanismEvidence": "https://junie.jetbrains.com/docs/junie-cli-subagents.html",
+                "contextBudgetTokens": 786432,
+                "contextCapacityEvidence": [
+                  "https://junie.jetbrains.com/docs/junie-cli-model-selection.html",
+                  "https://ai.google.dev/gemini-api/docs/models"
+                ],
+                "contextCapacityTokens": 1048576,
+                "headroomTokens": 262144,
+                "model": "gemini-flash",
+                "modelProfile": "simple"
+              },
+              "language-screening": {
+                "contextBudgetMechanism": "instruction",
+                "contextBudgetMechanismEvidence": "https://junie.jetbrains.com/docs/junie-cli-subagents.html",
+                "contextBudgetTokens": 786432,
+                "contextCapacityEvidence": [
+                  "https://junie.jetbrains.com/docs/junie-cli-model-selection.html",
+                  "https://ai.google.dev/gemini-api/docs/models"
+                ],
+                "contextCapacityTokens": 1048576,
+                "headroomTokens": 262144,
+                "model": "gemini-flash",
+                "modelProfile": "simple"
+              }
+            },
             "primary": {
               "contextBudgetMechanism": "instruction",
               "contextBudgetMechanismEvidence": "https://junie.jetbrains.com/docs/junie-cli-subagents.html",
@@ -3759,7 +4202,7 @@
               "contextCapacityTokens": 1000000,
               "headroomTokens": 250000,
               "model": "opus",
-              "modelProfile": "verification"
+              "modelProfile": "advanced"
             },
             "rounding": "floor"
           },
@@ -3772,7 +4215,7 @@
             "review-structured-artifact",
             "verify-documentation-page"
           ],
-          "sha256": "3888a17745fc0b43a5d96ec8d4937f3146badf1399d3984effde06d12eba1aa0",
+          "sha256": "100078acd2444897f263f061ed8bb2c640ae484ea4a419b037c38b51d71d7335",
           "source": "agents/roles/dev-activities/dev-artifact-reviewer.role.yaml"
         },
         {
@@ -3804,7 +4247,7 @@
             "terminology-standard",
             "manage-work-items"
           ],
-          "sha256": "4cbf640c355599ed6a235f3c5ed08134cb3a24a67a9595f6fa64588513891939",
+          "sha256": "39be582ec5b5846dd0f8c32acf0985001e7d610ad51e8d6a611e0b1031cf010f",
           "source": "agents/roles/dev-activities/dev-backlog-coordinator.role.yaml"
         },
         {
@@ -3976,7 +4419,7 @@
             "careful-coding",
             "code-comments"
           ],
-          "sha256": "17e037d67f8ca8b22671f983fa68207a4b4c27e95e23117c7ed9dbba24da363c",
+          "sha256": "458a6f0fecfaa27c1d1d49303f4b968dfa39ec937d4a56d7487721deff2e47bc",
           "source": "agents/roles/dev-activities/dev-code-reviewer.role.yaml"
         },
         {
@@ -4011,7 +4454,7 @@
             "code-discovery",
             "explain-code-fix"
           ],
-          "sha256": "1d18cf12e9b7bd780273ce5e721333bf98d7e826f82a893c68e58618a0eefed6",
+          "sha256": "9906218a0a4183f98563c1da0b71599204feaabd66a40f975799c03e9edbf71b",
           "source": "agents/roles/dev-activities/dev-coder.role.yaml"
         },
         {
@@ -4110,7 +4553,7 @@
             "review-structured-artifact",
             "explain-code-fix"
           ],
-          "sha256": "2d73effc85d31785ff67bdda15df3c97f1dd4483fac4bff52756dfe0db2b9d95",
+          "sha256": "9f628eb58679d741031afa107bc3d936174f6090795793dd555ab8ea0eb591a2",
           "source": "agents/roles/dev-activities/dev-merge-coordinator.role.yaml"
         },
         {
@@ -4144,7 +4587,7 @@
             "deliver-work-item",
             "structured-design"
           ],
-          "sha256": "d4233f34fa098262b54013d68b3ed2a023ccd3bc49115be8c5d48febb0ede145",
+          "sha256": "4ac4dfd2e4486b7a72e6eacfcd496dada1b97b35476b9a48779e36f1ab1fa6c5",
           "source": "agents/roles/dev-activities/dev-orchestrator.role.yaml"
         },
         {
@@ -4177,7 +4620,7 @@
             "review-prompt-contracts",
             "review-structured-artifact"
           ],
-          "sha256": "5543b58c27ac3edb7b5ca1eb049e94a67665252478d70e4008823c4b83061e15",
+          "sha256": "c5c9570807715b1bf52b9ffbe437b78b61412dd6a499dd89627afd267c45caf3",
           "source": "agents/roles/dev-activities/dev-prompt-reviewer.role.yaml"
         },
         {
@@ -4245,7 +4688,7 @@
             "application-security",
             "review-structured-artifact"
           ],
-          "sha256": "83c86402ea97c53c85389b169ab0978ebe55217e8c9536d53931afa0a761a746",
+          "sha256": "58ea84396d5131407461dbfb9ec1797a1781a255cbc57ea472ffc0ec86ad1ea4",
           "source": "agents/roles/dev-activities/dev-security-reviewer.role.yaml"
         },
         {
@@ -4305,7 +4748,7 @@
             "skill-authoring",
             "review-structured-artifact"
           ],
-          "sha256": "e4a0a58b82f00ced69943c375ae5a8e8376187fdc01516c02ee2e5b5447a2386",
+          "sha256": "977edaa5d60eb9c46b7c7f1d5428766e51bc20a273aaf0de32929f1e22866d1f",
           "source": "agents/roles/dev-activities/dev-skill-lint-reviewer.role.yaml"
         },
         {
@@ -4366,13 +4809,9 @@
           "name": "dev-verifier",
           "output": "generated/adapters/junie/agents/dev-verifier.md",
           "referencedFixedSkills": [
-            "effective-communication",
-            "ste-technical-writing",
-            "terminology-standard",
-            "test-strategy",
-            "review-structured-artifact"
+            "test-strategy"
           ],
-          "sha256": "0c7aff9214e6ebd0fed0d852e6e9c77bbba9fe2e6d5aced4871d12d8d12222f5",
+          "sha256": "a7d1b5b689917aa6625e706d9cbc81a83da164e1234bec6e82c9b76ba4f3bb6e",
           "source": "agents/roles/dev-activities/dev-verifier.role.yaml"
         },
         {
@@ -4381,6 +4820,32 @@
             "contextBudgetPercent": 75,
             "headroomPercent": 25,
             "modelStages": {
+              "complete-semantic-judgment": {
+                "contextBudgetMechanism": "instruction",
+                "contextBudgetMechanismEvidence": "https://junie.jetbrains.com/docs/junie-cli-subagents.html",
+                "contextBudgetTokens": 750000,
+                "contextCapacityEvidence": [
+                  "https://junie.jetbrains.com/docs/junie-cli-model-selection.html",
+                  "https://platform.claude.com/docs/en/release-notes/overview"
+                ],
+                "contextCapacityTokens": 1000000,
+                "headroomTokens": 250000,
+                "model": "opus",
+                "modelProfile": "advanced"
+              },
+              "essential-semantic-judgment": {
+                "contextBudgetMechanism": "instruction",
+                "contextBudgetMechanismEvidence": "https://junie.jetbrains.com/docs/junie-cli-subagents.html",
+                "contextBudgetTokens": 750000,
+                "contextCapacityEvidence": [
+                  "https://junie.jetbrains.com/docs/junie-cli-model-selection.html",
+                  "https://platform.claude.com/docs/en/release-notes/overview"
+                ],
+                "contextCapacityTokens": 1000000,
+                "headroomTokens": 250000,
+                "model": "opus",
+                "modelProfile": "advanced"
+              },
               "evidence-extraction": {
                 "contextBudgetMechanism": "instruction",
                 "contextBudgetMechanismEvidence": "https://junie.jetbrains.com/docs/junie-cli-subagents.html",
@@ -4394,18 +4859,18 @@
                 "model": "gemini-flash",
                 "modelProfile": "simple"
               },
-              "synthesis": {
+              "language-screening": {
                 "contextBudgetMechanism": "instruction",
                 "contextBudgetMechanismEvidence": "https://junie.jetbrains.com/docs/junie-cli-subagents.html",
-                "contextBudgetTokens": 750000,
+                "contextBudgetTokens": 786432,
                 "contextCapacityEvidence": [
                   "https://junie.jetbrains.com/docs/junie-cli-model-selection.html",
-                  "https://platform.claude.com/docs/en/release-notes/overview"
+                  "https://ai.google.dev/gemini-api/docs/models"
                 ],
-                "contextCapacityTokens": 1000000,
-                "headroomTokens": 250000,
-                "model": "opus",
-                "modelProfile": "advanced"
+                "contextCapacityTokens": 1048576,
+                "headroomTokens": 262144,
+                "model": "gemini-flash",
+                "modelProfile": "simple"
               }
             },
             "primary": {
@@ -4419,7 +4884,7 @@
               "contextCapacityTokens": 1000000,
               "headroomTokens": 250000,
               "model": "opus",
-              "modelProfile": "verification"
+              "modelProfile": "advanced"
             },
             "rounding": "floor"
           },
@@ -4436,7 +4901,7 @@
             "verify-documentation-page",
             "route-documentation-work"
           ],
-          "sha256": "e54dbf42f3476fd742dbe7cb24cff56c664e208fe662e90fd7a3aaee15735a0f",
+          "sha256": "173908006691f6576c1ce1b8eacd70375850a1d57ea1ee6c46696b82a829e5d1",
           "source": "agents/roles/methodology-maintenance/methodology-artifact-reviewer.role.yaml"
         },
         {
@@ -4519,7 +4984,7 @@
               "contextCapacityTokens": 1000000,
               "headroomTokens": 250000,
               "model": "opus",
-              "modelProfile": "implementation"
+              "modelProfile": "advanced"
             },
             "rounding": "floor"
           },
@@ -4530,13 +4995,76 @@
             "ste-technical-writing",
             "terminology-standard",
             "maintain-methodology-documentation",
-            "skill-authoring",
             "agent-role-authoring",
             "name-methodology-artifacts",
             "route-documentation-work"
           ],
-          "sha256": "6370314f94d8bff76c324418562382bf22f3cea5af10fb9d8cc10c0633497806",
+          "sha256": "07e2cc9f2249dc8ea3666e3058db45e4e66a2f9227a8fe2bd478875d24b7055f",
           "source": "agents/roles/methodology-maintenance/methodology-maintainer.role.yaml"
+        },
+        {
+          "contextAllocation": {
+            "additionalReserveTokens": 0,
+            "contextBudgetPercent": 75,
+            "headroomPercent": 25,
+            "modelStages": {
+              "bounded-correction": {
+                "contextBudgetMechanism": "instruction",
+                "contextBudgetMechanismEvidence": "https://junie.jetbrains.com/docs/junie-cli-subagents.html",
+                "contextBudgetTokens": 750000,
+                "contextCapacityEvidence": [
+                  "https://junie.jetbrains.com/docs/junie-cli-model-selection.html",
+                  "https://platform.claude.com/docs/en/release-notes/overview"
+                ],
+                "contextCapacityTokens": 1000000,
+                "headroomTokens": 250000,
+                "model": "opus",
+                "modelProfile": "implementation"
+              },
+              "initial-interface-provider-design": {
+                "contextBudgetMechanism": "instruction",
+                "contextBudgetMechanismEvidence": "https://junie.jetbrains.com/docs/junie-cli-subagents.html",
+                "contextBudgetTokens": 750000,
+                "contextCapacityEvidence": [
+                  "https://junie.jetbrains.com/docs/junie-cli-model-selection.html",
+                  "https://platform.claude.com/docs/en/release-notes/overview"
+                ],
+                "contextCapacityTokens": 1000000,
+                "headroomTokens": 250000,
+                "model": "opus",
+                "modelProfile": "architecture"
+              }
+            },
+            "primary": {
+              "contextBudgetMechanism": "instruction",
+              "contextBudgetMechanismEvidence": "https://junie.jetbrains.com/docs/junie-cli-subagents.html",
+              "contextBudgetTokens": 750000,
+              "contextCapacityEvidence": [
+                "https://junie.jetbrains.com/docs/junie-cli-model-selection.html",
+                "https://platform.claude.com/docs/en/release-notes/overview"
+              ],
+              "contextCapacityTokens": 1000000,
+              "headroomTokens": 250000,
+              "model": "opus",
+              "modelProfile": "implementation"
+            },
+            "rounding": "floor"
+          },
+          "name": "methodology-skill-writer",
+          "output": "generated/adapters/junie/agents/methodology-skill-writer.md",
+          "referencedFixedSkills": [
+            "effective-communication",
+            "ste-technical-writing",
+            "terminology-standard",
+            "design-a-skill",
+            "create-a-skill",
+            "skill-authoring",
+            "maintain-methodology-documentation",
+            "name-methodology-artifacts",
+            "structured-design"
+          ],
+          "sha256": "0290c2f8e64d467296a21623c8a9cad540d63b284d114f4472c770995e6871e7",
+          "source": "agents/roles/methodology-maintenance/methodology-skill-writer.role.yaml"
         },
         {
           "contextAllocation": {
@@ -4568,7 +5096,7 @@
             "bootstrap-project-documentation",
             "route-documentation-work"
           ],
-          "sha256": "5e08da9186aea2fcbed4bad45187cfbca6d35bda88e9b6adb3c00d60d7fc554b",
+          "sha256": "c9c88027e57194f349c877c7ca82759450e1a2c411332dbc0b8234fefef6754c",
           "source": "agents/roles/project-setup/project-bootstrapper.role.yaml"
         },
         {
@@ -4603,7 +5131,7 @@
             "route-documentation-work",
             "verify-documentation-page"
           ],
-          "sha256": "69518d48ee4a12c8dde6ed3735cdd662858c57e6e78e2b3d4819b691d04775ce",
+          "sha256": "e10b265a8088095a253f32c29bae095e49d2adeec94b28fdd7316a5ce7f7678f",
           "source": "agents/roles/project-setup/project-configurator.role.yaml"
         },
         {
@@ -4647,14 +5175,14 @@
             "primary": {
               "contextBudgetMechanism": "instruction",
               "contextBudgetMechanismEvidence": "https://junie.jetbrains.com/docs/junie-cli-subagents.html",
-              "contextBudgetTokens": 787500,
+              "contextBudgetTokens": 375000,
               "contextCapacityEvidence": [
                 "https://junie.jetbrains.com/docs/junie-cli-model-selection.html",
                 "https://developers.openai.com/api/docs/models"
               ],
-              "contextCapacityTokens": 1050000,
-              "headroomTokens": 262500,
-              "model": "gpt-5.6-sol",
+              "contextCapacityTokens": 500000,
+              "headroomTokens": 125000,
+              "model": "gpt-6.2-sol",
               "modelProfile": "documentation"
             },
             "rounding": "floor"
@@ -4667,7 +5195,7 @@
             "terminology-standard",
             "project-wiki"
           ],
-          "sha256": "bced7312aa94962e41d6a132e117826f3303acc1aa6cfa17de1eb57b6cb7c09e",
+          "sha256": "9b7d289241fd0946c6611bd91ef467c719e0788c80e66a47364f35f4ad483ff8",
           "source": "agents/roles/wiki-activities/wiki-architect.role.yaml"
         },
         {
@@ -4727,7 +5255,7 @@
             "project-wiki-review",
             "verify-documentation-page"
           ],
-          "sha256": "5cd7907f166261273b90564a9bf04e7e76019231da042edb4a3c2bd301581aa1",
+          "sha256": "b79e72122acfa45bfb88d3db6937ed2dda902f4e3665ed90279c545c1dac0f27",
           "source": "agents/roles/wiki-activities/wiki-artifact-reviewer.role.yaml"
         },
         {
@@ -4804,14 +5332,14 @@
             "primary": {
               "contextBudgetMechanism": "instruction",
               "contextBudgetMechanismEvidence": "https://junie.jetbrains.com/docs/junie-cli-subagents.html",
-              "contextBudgetTokens": 787500,
+              "contextBudgetTokens": 375000,
               "contextCapacityEvidence": [
                 "https://junie.jetbrains.com/docs/junie-cli-model-selection.html",
                 "https://developers.openai.com/api/docs/models"
               ],
-              "contextCapacityTokens": 1050000,
-              "headroomTokens": 262500,
-              "model": "gpt-5.6-sol",
+              "contextCapacityTokens": 500000,
+              "headroomTokens": 125000,
+              "model": "gpt-6.2-sol",
               "modelProfile": "documentation"
             },
             "rounding": "floor"
@@ -4825,7 +5353,7 @@
             "project-wiki-query",
             "project-wiki-research"
           ],
-          "sha256": "8e8b11e434f026081972e3309b855366a1532ccefbac5e2a82ff61f4fba6eae2",
+          "sha256": "203b400fc0cf9c9b3d4963cc55d0e1503620c5a2a568acc202514bdfd0e3825e",
           "source": "agents/roles/wiki-activities/wiki-researcher.role.yaml"
         },
         {
@@ -4959,7 +5487,7 @@
       "outputRoot": "generated/adapters/junie/agents"
     }
   },
-  "canonicalRoleCount": 33,
+  "canonicalRoleCount": 34,
   "generationOptions": {
     "coreSkillDelivery": "by-reference",
     "inlineCoreSkills": false

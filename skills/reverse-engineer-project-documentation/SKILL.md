@@ -7,206 +7,59 @@ metadata:
 
 # Reverse Engineer Project Documentation
 
-Use this skill to derive a complete documentation hierarchy from an existing codebase. Work from the smallest implementation responsibilities outward: project configuration, repository inventory, module designs, subsystem high-level designs, architecture, functional specifications, README, and wiki integration.
+## Coverage and mode
 
-## Coverage Contract
-
-Whole-repository reverse engineering is exhaustive. Do not replace full coverage with a representative, balanced, minimal, or sampled set unless the user explicitly narrows the repository boundary.
-
-Inventory every tracked path at the frozen baseline plus every meaningful untracked source or configuration path. Assign each path exactly one classification and one owning module or responsibility:
-
-- IN_SCOPE
-- GENERATED
-- VENDORED
-- FIXTURE_ONLY
-- SETUP_ARTIFACT
-- USER_EXCLUDED
-
-Every classification other than IN_SCOPE needs a concrete generator, owner, fixture purpose, setup contract, or explicit user boundary. Generated or vendored status does not permit an unexplained gap. The path ledger and coverage manifest must reconcile mechanically in both directions.
-
-Higher-level synthesis never substitutes for missing lower-level coverage. A complete run has reviewed artifacts at every level and navigation that exposes them.
-
-## Documentation Mode
-
-Read documentation_mode.selected from the accepted project-root PROJECT.yaml before starting the documentation passes. The supported full-project mode is hybrid-specifications-and-wiki: module designs, high-level designs, architecture, and functional specifications remain the structured authoritative artifacts, while README and wiki pages provide navigation and source-backed synthesis. Downstream agents consume this persisted value and must not reconstruct it from conversational context.
-
-When a legacy PROJECT.yaml has no documentation_mode field, return to create-project-configuration and migrate it before Pass 1. Infer hybrid-specifications-and-wiki only when the repository already has both structured specification roots and docs/wiki, or when bootstrap-project-documentation is establishing the full hybrid hierarchy; otherwise obtain the project-owned selection and persist it. An unsupported documentation mode or a missing mode that cannot be migrated from repository evidence blocks the configuration pass.
+Whole-repository reverse engineering is exhaustive unless the user narrows scope. Inventory every tracked path at the frozen baseline plus meaningful untracked source and configuration. Give each exactly one owner, manifest row and classification: IN_SCOPE, GENERATED, VENDORED, FIXTURE_ONLY, SETUP_ARTIFACT or USER_EXCLUDED. Justify each exception with its generator, owner, fixture purpose, setup contract or explicit exclusion. The path ledger and coverage manifest must reconcile mechanically in both directions. Higher-level synthesis never substitutes for missing lower-level coverage.
 
 ## Pass -1: Project Configuration
 
-Before documentation work:
+Inspect Git, manifests, guidance, existing docs and source/test roots. Use create-project-configuration for the single root PROJECT.yaml and detect-technology-skills once during setup. Generate root and necessary nested guidance with folder routes, availability, no-variant scopes, fallback and validation evidence. Writers and reviewers use accepted routes, including documented fallback. Require independent review, matching routes and available required skills.
 
-1. Inspect the repository, current Git state, build manifests, existing guidance, documentation, and source/test roots.
-2. Create or refresh the single project-root PROJECT.yaml with create-project-configuration.
-3. Detect pertinent technology and domain skills once during setup with detect-technology-skills.
-4. Record folder routing, unavailable required skills, explicit no-variant scopes, fallback behavior, root and nested AGENTS.md decisions, and validation evidence.
-5. Generate or update root and required nested guidance from the accepted project configuration.
-6. Independently review configuration and guidance before source-derived writing begins.
+Read documentation_mode.selected from accepted configuration. Persist hybrid-specifications-and-wiki for full documentation: structured designs/specifications own detail, README and wiki navigate and synthesize. Migrate a legacy missing mode through create-project-configuration before Pass 1. Infer hybrid only from existing structured roots plus docs/wiki, or bootstrap establishing both. Otherwise obtain the project selection. Block on unsupported or unresolved mode.
 
-Ordinary writers and reviewers consume the accepted routing. They do not rerun technology detection.
+## Evidence and review
 
-### Pass -1 Gate
+Resolve conflicts in order: executable source, migrations, schemas and build configuration; tests and retained runtime evidence; generated metadata and public interfaces; accepted lower-level designs; existing summaries, README and wiki. A test establishes intended or exercised behavior; retain uncertainty about current execution.
 
-- Exactly one operational PROJECT.yaml exists at the project root.
-- Root and required nested guidance agree with its routes.
-- Every detected required skill is available or the run is BLOCKED.
-- documentation_mode.selected is present, supported, and validated.
-- Explicit no-variant areas remain in scope and use the documented fallback.
-- Configuration and guidance pass independent review.
-
-## Source Authority
-
-Use this precedence when facts conflict:
-
-1. executable source, migrations, schemas, and build configuration;
-2. tests and retained runtime evidence;
-3. generated metadata and public interface definitions;
-4. accepted lower-level design artifacts;
-5. existing summaries, README prose, and wiki pages.
-
-Treat tests as evidence of intended or exercised behavior, not automatic proof that a current run passed. Preserve explicit uncertainty when the available evidence cannot establish runtime behavior.
-
-## Current-Pass Acceptance
-
-Review every artifact against source evidence, accepted prerequisite layers, and current-pass requirements. A layer intentionally created by a later reverse-engineering pass is not a current-pass prerequisite, defect, or missing mandatory input. For example, module designs do not require the later high-level designs, architecture, functional specifications, or wiki, and high-level designs do not require the later architecture, functional specifications, or wiki.
-
-Documentation acceptance and downstream implementation readiness are separate decisions. Accept an artifact when it accurately records the evidence available for its current pass, including known product defects, unimplemented behavior, open design decisions, and implementation-readiness limitations. Record those limitations for downstream reconciliation and planning. Their existence alone does not fail documentation acceptance.
-
-Report the current pass BLOCKED only for a missing accepted prerequisite, insufficient source evidence to document the assigned scope, an unresolved review finding within the current pass, or an unavailable mandatory dependency. Independently mark affected downstream implementation BLOCKED when a documented defect, decision, or incomplete contract prevents safe implementation, even when the documentation artifact itself is accepted.
+Review against source evidence, accepted prerequisite layers, and current-pass requirements. A layer intentionally created by a later reverse-engineering pass is never a prerequisite. Documentation acceptance and downstream implementation readiness are separate decisions. Accept accurate evidence of defects, unimplemented behavior, open decisions and readiness limitations. Mark affected implementation BLOCKED when unsafe. Block documentation only on missing accepted prerequisites, insufficient evidence, unresolved current-pass findings or unavailable mandatory dependencies. Use a fresh independent reviewer for each artifact, correct findings and repeat until accepted or blocked.
 
 ## Pass 0: Repository Orientation
 
-1. Freeze the source baseline commit and exact path inventory.
-2. Identify source, test, resource, migration, UI, build, CI, deployment, operational, and documentation roots.
-3. Record languages, frameworks, persistence, security, external interfaces, generators, wrappers, and supported commands from source evidence.
-4. Partition the repository into meaningful runtime or operational responsibilities.
-5. Create a coverage manifest row for every responsibility, naming source authority, entrypoints and contracts, related tests, planned module document, and owned-path count.
-6. Create the exact path ledger and assign every baseline path one classification, owner, and manifest row.
-7. Record explicit user exclusions and unresolved ownership as blockers rather than silently deferring them.
+Freeze commit and exact path inventory. Identify source, tests, resources, migrations, UI, build, CI, deployment, operations and docs. Record evidenced languages, frameworks, storage, security, interfaces, generators, wrappers and supported commands. Partition runtime and operational responsibilities. For each manifest row name authority, entrypoints/contracts, tests, planned module design and owned-path count. Record explicit exclusions and block unresolved ownership.
 
 ## Code Discovery Tools
 
 Use rg or rg --files for discovery. Use a routed structure-aware search tool when discovery depends on syntax, nesting, imports, exports, callers, route declarations, component shapes, async flow, error handling, or test structure. Confirm an optional search tool is available before using it. If it is unavailable, continue with text search, repository file walking, and direct source reading. Do not treat structural matches as documentation evidence until the matched code has been read.
 
-### Pass 0 Gate
-
-- The ledger path set exactly equals the frozen baseline inventory.
-- No path is missing, duplicated, blank, or owned by more than one responsibility.
-- Every IN_SCOPE path maps to a manifest row and planned module design.
-- Every non-IN_SCOPE path has an evidence-backed classification.
-- The manifest covers source, tests, data, security, configuration, build, CI, operations, deployment, assets, and documentation where present.
+Gate on exact baseline/ledger equality, unique nonblank owners, justified exclusions and an assigned design for every in-scope responsibility, including data, assets, security, configuration and tooling.
 
 ## Pass 1: Module Designs
 
-Create one module design for every manifest responsibility with create-module-design. A module can be a package, service, API, schema responsibility, UI feature, shared utility, test harness, build toolchain, deployment surface, or other cohesive unit; it need not correspond to one source directory.
-
-Each module design must explain:
-
-- responsibility, scope, and non-goals;
-- source authority and owned paths;
-- callers, dependencies, interfaces, and contracts;
-- data, state, invariants, and lifecycle;
-- security, authorization, validation, and failure behavior;
-- configuration and operational effects;
-- implementation-relevant control or data flow;
-- related tests and verification gaps; and
-- open questions that source evidence cannot resolve.
-
-Use the folder technology skills selected by PROJECT.yaml while reading each source area. Do not skip an area merely because no specialized technology skill exists.
-
-Have a fresh reviewer use review-module-design for every module artifact. Correct current-pass documentation findings and repeat review until documentation acceptance passes or is explicitly blocked. Preserve a separate implementation-readiness result.
-
-### Pass 1 Gate
-
-- Every manifest row has exactly one accepted module design.
-- Every module design owns at least one ledger path or a justified cross-cutting responsibility.
-- Every accepted module design has a completed independent review.
-- Ledger counts still reconcile after any module-boundary correction.
+Use create-module-design and review-module-design for each manifest responsibility, regardless of directory boundaries. Cover responsibility, scope/non-goals, authoritative paths, callers, dependencies/interfaces, data/state/lifecycle/invariants, security/authorization/validation, failures, configuration/operations, control and data flow, tests, verification gaps and open questions. Require exactly one accepted design per row with owned paths or justified cross-cutting scope. Reconcile counts after boundary corrections.
 
 ## Pass 2: High-Level Designs
 
-Group accepted module designs into coherent subsystems, feature families, platform slices, or operational groupings. Every accepted module belongs to at least one explicit HLD boundary, and overlapping ownership must be explained.
-
-Create each HLD with create-high-level-design. Derive it from accepted module evidence and source only where a cross-module relationship needs confirmation. Explain:
-
-- subsystem scope, non-goals, and parent relationship;
-- exact constituent modules and responsibility boundaries;
-- interactions, sequencing, data flow, state ownership, and invariants;
-- security and trust boundaries;
-- configuration and operational ownership;
-- error propagation and split outcomes;
-- implementation or change ordering; and
-- cross-module verification.
-
-Have a fresh reviewer use review-high-level-design for every HLD. The current reverse-engineering pass uses accepted module designs and source evidence; intentionally absent later architecture, functional specifications, and wiki pages are not current-pass defects.
-
-### Pass 2 Gate
-
-- Every accepted module appears in an accepted HLD or has a documented cross-cutting placement.
-- Constituent lists reconcile with the module manifest.
-- Cross-module interactions are supported by lower-level or direct source evidence.
-- Every HLD has an independent passing review.
+Use create-high-level-design and review-high-level-design for each coherent subsystem. Every accepted module appears in an accepted HLD or has documented cross-cutting placement. Explain overlapping ownership and reconcile membership to the manifest. Use accepted modules and confirm cross-module relationships against source where necessary. Cover scope/non-goals/parent, constituents, sequencing, data and state ownership, invariants, trust, configuration/operations, error propagation and split outcomes, change order and verification.
 
 ## Pass 3: Architecture
 
-Create the project-wide architecture with create-architecture from accepted HLDs and confirmed cross-cutting source evidence. Describe system boundaries, tiers, deployment topology, trust and identity, persistence, external interfaces, shared runtime rules, observability, privacy, constraints, and major decisions.
-
-The architecture must preserve important disagreements or gaps found below it. It must not erase module or HLD defects through generalization.
-
-Have a fresh reviewer use review-architecture. The current reverse-engineering pass uses accepted HLDs and confirmed cross-cutting source evidence; intentionally absent later functional specifications and wiki pages are not current-pass defects.
-
-### Pass 3 Gate
-
-- Every HLD is placed in the architecture.
-- Cross-cutting security, data, configuration, operations, deployment, and verification constraints reconcile with lower levels.
-- The architecture has an independent passing review.
+Use create-architecture and review-architecture. Place every accepted HLD in the system architecture. Reconcile boundaries, tiers, deployment, trust/identity, persistence, external interfaces, shared runtime rules, observability, privacy, operations, verification, constraints and decisions against lower-level evidence. Preserve disagreements and gaps.
 
 ## Pass 4: Functional Specifications
 
-Identify every observable actor and operator workflow supported by source, routes, tests, jobs, scripts, or deployment interfaces. Create functional specifications with create-functional-spec for complete workflow families rather than mirroring implementation files.
-
-Cover applicable:
-
-- actors, permissions, entry conditions, and triggers;
-- happy paths, alternate paths, failure and recovery states;
-- routes, inputs, outputs, status, visible state, and persistence effects;
-- security and privacy behavior;
-- asynchronous, operational, and deployment outcomes;
-- acceptance criteria and verification evidence; and
-- known defects or unproven behavior.
-
-Have a fresh reviewer use review-functional-spec for every specification. The current reverse-engineering pass uses the accepted architecture and lower-level artifacts plus source evidence; intentionally absent wiki pages are not current-pass defects.
-
-### Pass 4 Gate
-
-- Observable routes, workflows, jobs, operational actions, and deployment behaviors map to accepted functional specifications.
-- Functional claims reconcile with accepted design artifacts and source authority.
-- Every functional specification has an independent passing review.
+Use create-functional-spec and review-functional-spec per observable workflow family. Map every actor/operator workflow, route, job, script, operation and deployment interface to an accepted specification. Cover permissions, entry conditions/triggers, normal/alternate/failure/recovery paths, routes, inputs/outputs, status, visible and persisted state, security/privacy, asynchronous and operational outcomes, acceptance criteria, evidence, defects and uncertainty. Reconcile claims to source and accepted designs.
 
 ## Pass 5: README And Wiki Integration
 
-In hybrid-specifications-and-wiki mode, after the lower levels pass:
+After the lower levels pass in hybrid-specifications-and-wiki mode, update README with project shape, supported setup/build/test/run commands and documentation entry points. Apply these wiki handoffs:
 
-1. Update the project README with concise project shape, supported setup, build, test, run, and documentation entry links.
-2. Invoke project-wiki to initialize docs/wiki when it is absent. Required inputs are the repository root, accepted PROJECT.yaml, accepted wiki setup recommendation, structured artifact locations, source authority, ownership boundaries, and project guidance. Owned outputs are the initialized docs/wiki root, required root pages, schema, topic index, glossary, open decisions, known defects, maintenance log, accepted operational folders, and setup guidance. Completion evidence is the exact created or changed wiki page list, wiki status, passing lint and applicable OKF validation, and whether the wiki artifacts were committed with the related work or intentionally left uncommitted under repository or user instructions.
-3. Invoke project-wiki-create only when the project needs a project wiki methodology artifact or that artifact needs substantial rewriting. Required inputs are the accepted PROJECT.yaml, wiki root, source authority, structured artifact locations, and repository maintenance rules. Owned output is the methodology artifact that defines wiki structure, required main pages, authority order, ownership, and maintenance contract. Completion evidence is its project-wiki-review result plus verify-documentation-page, wiki status and lint, and applicable OKF validation.
-4. Invoke project-wiki-topic-write for main pages, domain hubs, indexes, and appropriately granular leaf topics. Required inputs are the repository root, bounded page scope, accepted structured artifacts and source paths, existing navigation, known verifier findings, and correction-attempt cap. Owned outputs are concise synthesis pages, folder hubs, topic-index entries, glossary links, open-decision and known-defect navigation, maintenance history, and links to the authoritative specifications without verbatim duplication. Completion evidence is the writer's page list, leaf decisions, verifier verdicts, correction count, lint result, and OKF validation result.
-5. Invoke project-wiki-review for each created or substantially rewritten wiki methodology or shared-contract artifact. Required inputs are the artifact, template when applicable, accepted specifications, source evidence, related wiki pages, and project guidance. Owned output is the completed adjacent review checklist and findings or pass assessment. Completion evidence is a passing checklist-derived review plus verify-documentation-page.
-6. Invoke project-wiki-topic-verify in a fresh read-only context for every created or updated topic-page set. Required inputs are the repository root, exact page list, authoritative evidence paths when needed, and lint output. Owned output is VERDICT: GOOD or VERDICT: NEEDS_CORRECTION with actionable findings. Completion evidence is GOOD together with passing lint and applicable OKF validation; corrections remain owned by project-wiki-topic-write.
-7. Link architecture, HLDs, modules, functional specifications, coverage manifests, source, tests, known defects, decisions, glossary, and open questions from the appropriate wiki pages.
-8. Keep experimental or unaccepted artifacts outside accepted documentation trees.
-9. Run wiki status, lint, link, topic, and OKF checks required by the project-wiki contract.
-10. Use verify-documentation-page for custom entry documents and the applicable project-wiki reviewers for wiki content.
+1. Invoke project-wiki to initialize docs/wiki when absent. Required inputs are the repository root, accepted PROJECT.yaml, accepted wiki setup recommendation, structured artifact locations, source authority, ownership and guidance. Owned outputs are the initialized docs/wiki root, required pages, schema, topic index, glossary, decisions, defects, log, approved operational folders and setup guidance. Completion evidence is the exact created or changed wiki page list, status, lint, applicable OKF and commit status or reason for leaving uncommitted.
+2. For a new or substantially rewritten methodology artifact, invoke project-wiki-create with accepted configuration, wiki root, source authority, structured artifact locations and maintenance rules. It defines structure, required pages, authority, ownership and maintenance. Require project-wiki-review, verify-documentation-page, wiki status, lint and applicable OKF.
+3. Invoke project-wiki-topic-write for main pages, hubs, indexes and durable leaves. Required inputs are the repository root, bounded page scope, accepted artifacts and sources, navigation, findings and correction cap. Obtain concise pages, hubs, topic/glossary/decision/defect links and maintenance history; require page inventory, leaf decisions, verifier verdicts, correction count, lint and OKF.
+4. Invoke project-wiki-review on each created or substantially rewritten methodology or shared contract. Supply artifact, applicable template, accepted specifications, source evidence, related pages and guidance. Require the adjacent completed checklist, resolved findings, passing assessment and verify-documentation-page.
+5. Invoke project-wiki-topic-verify in a fresh read-only context for every changed topic set. Required inputs are the repository root, exact page list, relevant authoritative evidence and lint output. Require VERDICT: GOOD, passing lint and applicable OKF. For VERDICT: NEEDS_CORRECTION return actionable findings to project-wiki-topic-write.
 
-Preserve the project-wiki source-priority, page-granularity, navigation, ownership, correction-loop, and verification contracts by invoking these capabilities rather than copying their procedures. Structured artifacts own detailed specification content. Wiki pages own discovery, glossary navigation, open-decision and known-defect indexes, maintenance history, and concise cross-links. Do not orphan an accepted structured artifact, create duplicate content ownership, assign overlapping page writes, or grow a hub when durable leaf topics are warranted.
-
-### Pass 5 Completion Gate
-
-- Passes -1 through 4 are complete.
-- README and wiki navigation expose the complete accepted hierarchy.
-- No accepted artifact is orphaned.
-- Wiki and entry-document verification passes.
-- The path ledger, module manifest, HLD membership, architecture placement, and functional coverage still reconcile.
+Structured artifacts own specification detail. Wiki pages own synthesis and discovery. Assign non-overlapping page writes and link every accepted structured artifact. Link architecture, HLDs, modules, specifications, manifests, source, tests, defects, decisions, glossary and open questions from appropriate pages. Keep experimental or unaccepted artifacts outside accepted trees. Preserve source priority, page ownership, leaf granularity and correction loops. Verify complete navigation, custom entry pages with verify-documentation-page, wiki status/lint/link/topic/OKF checks, and reconciled path, module, HLD, architecture and workflow mappings.
 
 ## Final Top-Down Semantic Reconciliation
 
@@ -222,19 +75,6 @@ Parallelize independent module or HLD groups after Pass 0 freezes ownership. Giv
 
 Do not parallelize across an unmet dependency gate. Module review precedes HLD synthesis; HLD review precedes architecture; accepted implementation and design evidence precede functional synthesis; accepted lower levels precede wiki integration.
 
-## Verification
+## Completion
 
-Before reporting completion:
-
-1. Mechanically reconcile the frozen path inventory and ledger.
-2. Reconcile manifest rows with accepted module designs.
-3. Reconcile module membership with accepted HLDs.
-4. Reconcile HLD placement with architecture.
-5. Reconcile observable workflow inventory with functional specifications.
-6. Confirm every required artifact-specific independent review passes.
-7. Run project wiki verification and custom-page verification.
-8. Complete the final top-down semantic reconciliation and fresh re-review of every corrected artifact.
-9. Run repository-required lint, schema, link, and generated-document checks.
-10. Search for unresolved TODOs, placeholder prose, broken links, and claims unsupported by the named source.
-
-Report READY only when every pass gate succeeds. Otherwise report the exact incomplete coverage, failed review, missing skill, or verification blocker without presenting a higher-level summary as a substitute.
+Confirm every gate and fresh review, run required lint, schema, link and generated-document checks, and inspect TODOs, placeholders, broken links and unsupported claims. Report READY only when all pass. Otherwise name the exact coverage, dependency, review or verification blocker.

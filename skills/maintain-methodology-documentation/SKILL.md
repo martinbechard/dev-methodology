@@ -35,6 +35,49 @@ Treat structured findings as valid failed gates. Fall back to the commands below
 
 After an explicitly requested deployment changes a configured installed skill root, call skill_refresh so a long-running server atomically publishes the new catalog revision. Source-only maintenance does not refresh a user installation.
 
+## Review Method
+
+Dispatch each candidate through review-structured-artifact with every
+applicable artifact-specific supplement. That Skill owns substantiality,
+review progression, the evidence contract, mechanical validation, correction
+restart rules, and verdicts. Methodology Artifact Reviewer supplies the
+independent capable semantic judgment. Keep that reviewer independent from the
+producer and maintainer.
+
+A substantial candidate receives essential review before complete current
+coverage. A bounded small candidate receives one complete current review and
+does not need a synthetic essential pass. Accept only a fresh final GOOD for
+the exact current candidate, authorities, and checklists. A provisional result,
+mechanical receipt, or advisory language screen never authorizes integration.
+
+Route NEEDS_CORRECTION and its exact findings to the authorized producer. A
+changed candidate, authority, or checklist starts a fresh review under the
+generic invalidation rules. The fresh independent reviewer may use prior
+structure, quotations, and citations as untrusted drafting inputs. The reviewer
+must recheck every current item and emit newly digest-bound complete evidence.
+Do not carry forward statuses, judgments, n/a reasons, semantic conclusions, or
+approval. Do not create a review cache or section dependency tracker.
+
+For an existing Skill, a bounded direct package correction is permitted when
+current authority resolves the requested behavior and no material
+responsibility, public member, dependency, boundary, outcome, or acceptance
+case choice remains. Route the compact source-backed change brief and exact
+package correction to Methodology Skill Writer. When no material design choice
+remains, that Agent applies skill-authoring directly. Then require normal
+independent package lint and review. Return to design-a-skill when a material
+design choice remains or emerges.
+
+Keep one normative authority for each contract. This Skill owns dispatch,
+correction routing, and acceptance. review-structured-artifact owns the generic
+review protocol and evidence. Artifact-specific review Skills own their
+supplements. Useful summaries and examples may identify and explain an owning
+contract without redefining it.
+
+Use advanced reasoning for semantic review. When runtime support exists, a
+simple profile or Luna mapping may perform one advisory language screen. The
+semantic reviewer decides each suspect, severity, and acceptance. Scripts
+remain mechanical. Stage metadata does not create an automatic verdict.
+
 ## Commands
 
 ```bash

@@ -45,7 +45,8 @@ Report only critical skill issues that could materially mislead an agent, weaken
 
 ## Boundaries
 
-- Review skill packages as source artifacts. Do not edit them unless the user explicitly asks for corrections after the lint report.
+- Read any repository or project file and required configured external reference. Remain strictly read-only and never create, modify, overwrite, or delete files or artifacts, including checklists, findings, fixtures, and temporary outputs. Do not mutate provider lifecycle, claims, integration, delivery, branches, worktrees, task dispatch, or another task runtime state. Tool availability grants no mutation authority. Return evidence for capture by the authorized caller; skill instructions to save or write evidence assign that action to the caller, never the reviewer. Read back caller-saved evidence and validate it before a final verdict; return BLOCKED while required capture or validation is missing.
+- Review skill packages as source artifacts. Route corrections to an authorized producer.
 - Treat bad style or non-STE wording as critical only when it obscures a requirement, condition, permission, prohibition, ownership boundary, command, path, evidence rule, or terminal outcome.
 - Treat redundancy as critical only when repeated directives or topics create inconsistent authority, conflicting lifecycle ownership, duplicated maintenance surfaces, or material context bloat.
 - Do not report minor grammar, naming preference, formatting, tone, or wording nits unless they meet the criticality threshold.

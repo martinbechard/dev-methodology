@@ -82,6 +82,21 @@ TODO: Record what future maintainers should recheck when exports, imports, calle
 
 TODO: Include the last meaningful source review when known.
 
+## Design Brief
+
+> Establish this compact module brief before specialized module detail. Refine its references as detailed sections are written. Keep one authoritative location for each normative contract; use this brief as a summary and index. Six short entries or this table are sufficient. Add richer ledgers only when they improve traceability.
+
+| Concern | Compact content |
+| --- | --- |
+| Requirements and non-goals | TODO: Summarize caller or user outcomes and module exclusions, with links to Requirements Coverage or their authority. |
+| Scenarios | TODO: Summarize representative success, boundary, and failure behavior for callers. |
+| Scenario-to-operation mapping | TODO: Map each scenario to public or internal operations, or to an explicit non-goal. |
+| Responsibility and authority | TODO: Identify module owners, callers, dependencies, consumers, and authority limits. |
+| Existing versus to build | TODO: Separate current module or framework capability from justified module infrastructure to build. |
+| Assumptions and unresolved decisions | TODO: Record material uncertainty, its owner, evidence need, blocking effect, and owning section. |
+
+TODO: Keep Requirements Coverage as the complete requirement ledger. Point this brief to Responsibilities, Public Contracts, effect phases, trust boundaries, Processing Rules, Error Handling, Verification, and the Processing Diagram when its trigger applies. Do not duplicate their normative definitions.
+
 ## Requirements Coverage
 
 > This prevents parent requirements and scope-bearing qualifiers from disappearing into generic module prose. Module designers, implementers, test authors, and reviewers use it during design review, implementation planning, and change assessment to map every requirement to its claim mode, satisfying contract, status, ownership, and verification.

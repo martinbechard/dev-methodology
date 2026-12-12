@@ -4,6 +4,24 @@ description: Create, rewrite, split, and verify repository docs/wiki topic pages
 metadata:
   category: wiki-and-knowledge
 ---
+<!--
+Copyright (c) 2026 Martin.Bechard@DevConsult.ca
+Artifact-ID: 635cfb2a-f0d4-49ae-b1e2-2cd8492f614f
+Created-UTC: historical-unknown
+Creating-Agent: historical-unknown
+Runtime: historical-unknown
+Dispatched-Model: historical-unknown
+Reasoning-Effort: historical-unknown
+Task-ID: historical-unknown
+Artifact-ID-Evidence: migration-assigned
+Created-UTC-Evidence: historical-unknown
+Creating-Agent-Evidence: historical-unknown
+Runtime-Evidence: historical-unknown
+Dispatched-Model-Evidence: historical-unknown
+Reasoning-Effort-Evidence: historical-unknown
+Task-ID-Evidence: historical-unknown
+-->
+
 
 # Project Wiki Topic Write
 
@@ -40,18 +58,18 @@ Non-reserved Markdown concept documents should have YAML frontmatter with a non-
 
 1. Inspect the assigned pages, folder hub, topic-index, relevant digest pages, federation page, and source evidence.
 2. Identify bundled leaf concepts before editing. A concept usually deserves a leaf when it is reusable, independently changing, source-backed, likely to be linked by another page, or useful for future agents to load separately.
-3. Create or update durable leaf pages for those concepts. Keep folder index pages short and navigational.
+3. Create or update durable leaf pages for those concepts. For an update with adequate context, reuse the existing context and navigation; new update-specific leaves do not justify another generic product overview repeating those basics. Keep folder index pages short and navigational.
 4. Update the original broad page into a hub, overview, or narrower leaf that links to the new or existing leaves.
 5. Run the leaf-link pass after creating or updating a durable leaf page. Use repository grep to find existing wiki mentions of each leaf title before finishing. A page that mentions a durable leaf title should link the first unlinked mention to that leaf unless the mention is inside a heading, code fence, or existing link.
 6. Update folder index pages, topic-index, related wiki links, digests, and source links as needed. Digest entries may keep dates, but they must summarize what changed in the content instead of listing which pages or files changed. Use one digest entry per independently changing item or closely coupled product family; do not bundle unrelated items into one dated paragraph. For example, do not discuss multiple companies in one digest entry unless they are part of the same joint story, such as a partnership, acquisition, coordinated release, or directly comparative event; appearing in the same source article or collection batch is not enough. Keep monthly digest Current Understanding entries in reverse chronological order by entry date, newest first. Never group digest entries by raw source artifact, collector run, sweep category, or ingestion batch. When repairing an existing digest, inspect the current month page for bundled dated paragraphs and rewrite the requested date range into item-level synopsis entries instead of only appending new entries. Reorder the affected Current Understanding entries into reverse chronological order by entry date before finishing. Use durable leaf pages as the content anchor for digest prose; keep source files in Authoritative Sources as provenance rather than repeating source-log wording. Do not create separate digest entries for duplicate raw captures or repeated source-window sightings unless they add distinct content; fold them into the existing item or closely coupled product-family entry. High-volume raw sources may update many durable leaves without forcing every touched leaf into the digest; omit low-signal digest mentions rather than compress unrelated entities into a vague grouped bullet. Raw and raw/processed source links must be relative to the wiki page, never absolute filesystem paths.
 7. Preserve OKF frontmatter on concept documents and standard topic sections on every topic page. Folder index.md and log.md files stay reserved and do not carry concept frontmatter.
 8. Use steady-state language. Do not describe the page as enhanced, revised, old, or new unless documenting history in Maintenance Notes.
-9. Link named source artifacts, decks, procedures, pages, and external references at the point of use in prose.
+9. Apply the shared checklist’s Sources And Links rule: make evidence attribution clear without repeating an unambiguous source link in Maintenance Notes.
 10. When multiple sources inform a paragraph, synthesize or contrast them. State the integrated rule, scope difference, tension, or source-specific boundary instead of listing what each source says.
-11. Do not pack a sequence or enumeration into a long paragraph. Treat three or more distinct steps or items in one paragraph as a list-structure trigger. Introduce the group with a short sentence, use a numbered list for ordered steps and a bulleted list for unordered items, and keep one coherent step or item in each entry.
+11. Use numbered lists when readers must follow ordered actions, and bullets when they make a set easier to scan. A concise descriptive sentence may describe several system behaviors when their actors and order are clear.
 12. Do not invent source paths, code paths, tests, backlog status, behavior, fallback, or compatibility claims.
 
-When the owning conceptual role supplies verifier findings for a correction pass, apply only the requested in-scope corrections and rerun the applicable local checks. The role, not this skill, counts correction attempts and decides whether another independent verification pass is allowed.
+When the owning conceptual role supplies verifier findings for a correction pass, apply only the requested in-scope corrections and rerun the applicable local checks. Apply the shared [Correction Task List](../review-code-with-evidence/SKILL.md#correction-task-list): retain stable IDs and record TODO, DONE with evidence, or REJECTED with a reason. Obtain the existing coordinator or caller check when the shared contract requires it; direct work submits the task list and exact candidate to independent review without adding a coordinator. The role, not this skill, counts correction attempts and decides whether another independent verification pass is allowed.
 
 ## Local Validation
 
@@ -68,6 +86,8 @@ python3 "$PROJECT_WIKI_SKILL_ROOT/scripts/wiki_ops.py" okf-migrate
 python3 "$PROJECT_WIKI_SKILL_ROOT/scripts/wiki_ops.py" okf-validate
 python3 "$PROJECT_WIKI_SKILL_ROOT/scripts/wiki_ops.py" link-leaves
 ```
+
+Run questions --format json before review and inspect the reported owning pages. Correct accidental duplicate records or navigation pointers using the page-schema convention; do not remove unresolved facts to reduce the count. Include this inventory in the handoff.
 
 Run lint and OKF validation for every changed page set. Run okf-migrate only when frontmatter may be missing or stale. Run link-leaves when any durable leaf was created or updated.
 

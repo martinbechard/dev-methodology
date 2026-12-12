@@ -71,6 +71,11 @@ LEGACY_MAIN_BRANCH_COMMIT = "direct-main"
 SETUP_MODES = ("basic", "advanced")
 DOCUMENTATION_CHOICES = ("none", "wiki", "specifications", "both")
 SKILL_DELIVERY_MODES = ("by-reference", "inline")
+CORE_SKILL_DELIVERY_SOURCES = (
+    "active-runtime",
+    "deployment",
+    "installed-agent-metadata",
+)
 LEGACY_PROVIDER_VALUES = {
     "file-based-backlog": "file",
     "github-issues-backlog": "github",
@@ -977,7 +982,7 @@ def workflow_lines(value: dict[str, object]) -> list[str]:
         "",
         *(f"- {notice}" for notice in notices),
         f"- Configured canonical primary branch: {configured_primary_branch}.",
-        "- File-provider mutation requires the primary worktree on that exact attached branch. Git observes checkout topology and the symbolic branch but never supplies this configured value.",
+        "- Main-side file-provider updates require the primary worktree on that exact attached branch. Assigned agents update items in their delivery worktrees and publish those changes by merge, as defined by manage-work-items-file. Git never supplies the configured primary branch.",
         _persistence_reference("Default persistence", persistence),
     ]
     lines.extend(
@@ -1467,9 +1472,9 @@ def setup_lines(value: dict[str, object]) -> list[str]:
         raise ValueError("project_setup.core_skill_delivery keys must be exactly mode and source")
     if core_delivery.get("mode") not in SKILL_DELIVERY_MODES:
         raise ValueError("project_setup.core_skill_delivery.mode must be by-reference or inline")
-    if core_delivery.get("source") != "installed-agent-metadata":
+    if core_delivery.get("source") not in CORE_SKILL_DELIVERY_SOURCES:
         raise ValueError(
-            "project_setup.core_skill_delivery.source must be installed-agent-metadata; regenerate and install compatible native agents before changing the project value"
+            "project_setup.core_skill_delivery.source must be active-runtime, deployment, or installed-agent-metadata"
         )
     if mode == "basic":
         expected_basic = {

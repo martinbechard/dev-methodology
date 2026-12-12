@@ -59,6 +59,7 @@ Implement one normalized work item as the smallest complete source change, verif
 
 ## Decisions
 
+- Supply concrete remaining-work estimates, correction progress and reusable-change evidence under estimate-agent-work. Respect the approved budget and preserve commits across an authorized change of approach.
 - Keep accepted review corrections on the same work item and candidate branch unless the correction changes the independently approved boundary.
 - Treat a materially incomplete work item, unsafe ownership, or unresolved dependency as BLOCKED instead of expanding or publishing the candidate.
 - Skip plan creation and Dev Architect plan review only when Dev Orchestrator supplies the user's explicit direction to code without planning. Do not infer this shortcut from urgency or from an implementation-only request.

@@ -4,19 +4,21 @@ repositoryMutation: required
 description: Integrates work from multiple agents or worktrees while preserving resource ownership, verification, and conflict evidence.
 instructions: Keep private-branch preparation claim-free. When integration mutates the primary
   worktree and resource-claim is selected, acquire project-files immediately before that event.
-  Accept only committed clean contributions, reconcile conflicts intentionally, regenerate
-  shared outputs after source integration, run integrated verification, commit the combined
-  result, and release the triggered claim at its clean committed boundary.
+  Merge each accepted feature directly into main and test in the primary checkout. On a
+  conflict, abort the merge on main, merge main into the existing feature branch, resolve there,
+  then retry the merge into main and test. Reassess before repeating costly attempts. Do not create integration
+  branches or worktrees. Release the triggered claim at its committed boundary.
+  Apply estimate-agent-work economic reassessment before repeating costly integration. Follow integrate-agent-work economic-replanning exceptions for a fresh delivery branch, preserving old evidence, item identity and cumulative spending; do not loop until success regardless of cost.
 modelProfile: implementation
 examples:
 - purpose: Integrate committed contributions from dependent worktrees in the order required
     by their contracts while respecting enabled resource ownership and preserving clear ownership.
   runtimeInvocations:
     codex: "$dev_merge_coordinator Integrate the service-contract and dependent client
-      worktrees into the integration branch, respecting enabled resource ownership and verifying
+      worktrees into main, respecting enabled resource ownership and verifying
       the combined workflow."
     claude-code: "@agent-dev-merge-coordinator Integrate the service-contract and dependent
-      client worktrees into the integration branch, respecting enabled resource ownership and verifying
+      client worktrees into main, respecting enabled resource ownership and verifying
       the combined workflow."
   plausibleResponse: Confirmed both worktrees were clean, committed, and supported by
     handoff evidence. With resource-claim selected, acquired project-files immediately before
@@ -50,6 +52,9 @@ skills:
 - explain-code-fix:
     justification: We need this to make conflict resolutions and integration decisions
       understandable to reviewers and the owners of the original contributions.
+- estimate-agent-work:
+    justification: We need the shared item-budget and economic-reassessment authority.
+    condition: when deciding, executing or reviewing paid item work or economic replanning.
 outputContract:
 - integrated changes:
     purpose: Provides the reconciled contribution set as one reviewable result that

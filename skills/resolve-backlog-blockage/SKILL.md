@@ -22,13 +22,14 @@ The Coordinator evaluates these conditions after every relevant inventory reconc
 
 The user may declare a blockage at any time.
 
-User Action Required, Holding, Future Ideas, Completed, Failed, Abandoned, and archived items do not count as active work for these conditions.
+User Action Required, Holding, Future Ideas, Awaiting acceptance, Completed, legacy Accepted,
+Failed, Abandoned, and archived items do not count as active work for these conditions.
 
 The declaration names the triggering condition, time, queue counts, initial Blocked items, Coordinator task, and crisis epoch. Record that marker in the existing provider evidence rather than creating a second registry or a separate blockage task. If the same active blockage is declared again without new evidence, retain the existing epoch and recovery state.
 
 ## Entry
 
-Declared crisis recovery supersedes the Coordinator's ordinary no-takeover boundary and the ordinary resource-claim requirement only for the active crisis set and epoch.
+Declared crisis recovery supersedes the Coordinator's ordinary no-takeover boundary for the active crisis set and epoch. The claim-free serial dispatch procedure applies to the single selected work-item task during that epoch, including eligible independent work selected while recovery items wait.
 
 1. Stop parallel dispatch and enter regular SOLO mode, which permits exactly one separate work-item task at a time.
 2. Stop or pause every other mutating execution at a safe preservation boundary. Preserve commits, diffs, candidates, worktrees, review, verification, and blocker evidence.
@@ -41,7 +42,7 @@ The crisis-epoch marker and the reset event are durable evidence preventing repe
 
 The Coordinator remains the dispatcher. It does not implement crisis items in the dispatcher task when a separate-task mechanism is available.
 
-1. Dispatch exactly one blockage item to one separate canonical work-item task at a time, without claims.
+1. Select the next eligible recovery item and dispatch it to one separate canonical work-item task, without claims. Keep at most one work-item task active at a time.
 2. Keep every other work-item task and mutation stopped while that task is active.
 3. Have the work-item task read the current item and review current changes to understand what was done so far.
 4. Confirm that the recorded blocker still exists.
@@ -50,8 +51,43 @@ The Coordinator remains the dispatcher. It does not implement crisis items in th
 7. Keep only a short note for superseded candidates or abandoned designs.
 8. Implement the smallest complete correction.
 9. Run focused tests for the changed behavior and its direct consumers.
-10. Commit the current item before starting another item.
-11. Finish and archive the item as Completed, Abandoned, or Superseded before starting another item.
+10. When the item can finish, commit its changes and apply the selected provider's completion
+    capability. A provider that exposes delivery acceptance leaves versioned Awaiting acceptance
+    active pending human disposition. A provider without delivery acceptance keeps its terminal Completed
+    behavior. GitHub and GitLab keep their provider-native closed behavior. Other non-capable
+    providers keep their existing terminal Completed behavior. Provider none records task-local
+    Completed only. Alternatively, finish and archive the item as Completed, Failed, Abandoned, or
+    Superseded when the selected provider supports that outcome. Only a delivery-acceptance-capable
+    provider stores Awaiting acceptance; do not describe terminal Completed as active.
+    Finish this disposition before selecting the next item.
+11. When the item cannot proceed, apply the blocked-item handoff below and select the next eligible item.
+
+### Blocked-Item Handoff
+
+Put a blocked selected item aside while preserving its existing identity, candidate, commits,
+diffs, worktree, review, verification, and attempt history. Record Blocked through the selected
+provider with the actual preventing cause, blocker owner, next action, and observable unblock
+condition. Commit the lifecycle update and any completed source changes; retain unfinished
+changes safely in their existing worktree.
+
+Confirm that the item's execution has stopped mutating shared or repository state, then release
+its execution slot. Slot release is a scheduling decision, not a claim-helper operation during
+the claim-free crisis epoch. Keep the item open and resume its canonical execution when its
+blocker clears. A blocked handoff does not consume a new implementation attempt or authorize
+resetting retry limits.
+
+Select the next eligible recovery item using the current dependency and overlap evidence.
+Only work that depends on the blocker or conflicts with the preserved changes waits for that
+item. Serial execution limits active workers; a preserved Blocked item occupies no execution
+slot and need not finish or be archived before another eligible item starts.
+
+If every remaining recovery item is blocked, record their concrete unblock conditions and
+select independent Ready work from the same backlog, retaining one active task at a time and
+the epoch's claim-free procedure. Keep that independent work outside the recovery set. Wait
+only when no eligible work remains or dispatch is explicitly paused. Preserve the existing
+epoch and candidates without repeatedly selecting an unchanged blocked item. An explicit
+dispatch pause continues to mean that no new item starts; a blocked handoff does not change
+that setting.
 
 Preserve historical commits, candidates, reviews, and lifecycle records in their durable locations. Do not reconstruct, reread, or restate the complete history unless a specific current ambiguity cannot be resolved from the current item and current changes.
 
@@ -81,7 +117,9 @@ It does not send routine capacity, dispatch, inactivity, or repeated blocker ale
 
 End blockage recovery only when:
 
-1. Every blockage item is Completed, Abandoned, or Superseded.
+1. Every blockage item is Awaiting acceptance, Completed, legacy Accepted, Failed, Abandoned, or
+   Superseded. Awaiting acceptance resolves the execution blockage without implying human
+   acceptance or Work-item archive movement. Completed is terminal success.
 2. No active item remains Blocked.
 3. No blockage item is being changed.
 4. Every blockage change is committed.

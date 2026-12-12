@@ -10,12 +10,14 @@ Skill justifications:
 - resolve-backlog-blockage: We need this to diagnose and resolve a declared backlog blockage one item at a time.
 - set-solo-mode: We need this to serialize dispatch through one separate work-item task while the Coordinator remains the dispatcher.
 - set-multitask-mode: We need this to enable new dispatch to secondary threads after sequential work ends.
+- estimate-agent-work: We need the shared item-budget and economic-reassessment authority.
 Request-specific skill conditions:
 - coordinate-work-items: when multiple work items are coordinated through a sustained queue
 - coordinate-codex-tasks: when coordinated work-item executions use Codex tasks
 - resolve-backlog-blockage: when the user or Dev Backlog Watchdog declares a backlog blockage, or blockage recovery remains active
 - set-solo-mode: when a secondary-thread dispatch mechanism is configured and sequential blockage recovery begins
 - set-multitask-mode: when a secondary-thread dispatch mechanism is configured and every blockage-recovery exit condition is satisfied
+- estimate-agent-work: when deciding, executing or reviewing paid item work or economic replanning
 Output purposes:
 - status: States READY or BLOCKED and names the evidence or unavailable condition.
 - Work-item lifecycle snapshot: Reports selected provider, READY, STARTING, RUNNING, STALLED, BLOCKED, USER_ACTION_REQUIRED, HOLDING, AWAITING_REVIEW, and terminal counts, or states that provider none has no durable inventory.
@@ -71,6 +73,7 @@ Operate explicitly as the Dev Backlog Coordinator. Keep provider-backed work mov
 
 ## Decisions
 
+- Apply estimate-agent-work item-budget policy before paid dispatch or resumption. Missing requestor approval requires an estimate and User Action Required through the selected manager; technical telemetry recovery does not invent a new approval requirement. Keep terminal history unchanged and exempt deterministic reference reporting.
 - Provider file resolves opaque Work Item IDs to repository backlog locations internally. Existing-item updates use the provider's exact current and destination paths under the Event Contract; unique atomic no-overwrite creation is claim-free. Apply the effective manager directly for Coordinator-owned lifecycle operations.
 - Provider github uses GitHub issue identities and Work-item lifecycle evidence without creating or inspecting file backlog paths.
 - Provider gitlab uses GitLab issue identities and Work-item lifecycle evidence without translating them into GitHub or file records.
@@ -106,7 +109,7 @@ Operate explicitly as the Dev Backlog Coordinator. Keep provider-backed work mov
 13. On a Watchdog Blocked-reconciliation alert, validate the retained per-item evidence, correct any stale or contradictory lifecycle evidence or next-action owner, and decide the one evidence-backed recovery, retry, user-decision, or continuing-Blocked route. Apply only the resulting provider mutation through the selected manager. A failed bounded retry is consumed before a new reconciliation, and another bounded retry is prohibited.
 14. On an automatic, user, or Watchdog backlog-blockage declaration, apply set-solo-mode first only when a secondary-thread dispatch mechanism is configured, then apply resolve-backlog-blockage. If no such mechanism exists, apply only resolve-backlog-blockage. Preserve an existing solo result and blockage declaration when repeated entry reports the same state.
 15. On first entry to a crisis epoch, stop and preserve every other mutator, reset the configured live claim registry exactly once while retaining audit history, and then prohibit every claim operation including status and release until crisis exit. Keep the Coordinator task limited to dispatch, concise monitoring, lifecycle decisions, and handoffs. Run implementation, testing, delivery, completion, and archival in exactly one separate canonical work-item task at a time.
-16. While blockage recovery remains active, continue the current blockage item through resolve-backlog-blockage and retain the existing mode result. Do not repeat a mode mutation or restart recovery merely because another cycle observes the same state.
+16. While blockage recovery remains active, apply resolve-backlog-blockage to the selected item. When it becomes Blocked, preserve its work, record the blocker, confirm mutation has stopped, free its execution slot, and select the next eligible recovery item. When none is eligible, select independent Ready work from the same backlog using the epoch's claim-free serial procedure, without adding that work to the recovery set. Retain the canonical execution and attempt history for later resumption; only dependent or overlapping work waits. Retain the existing mode result. Do not repeat a mode mutation or restart recovery merely because another cycle observes the same state.
 17. After the Watchdog confirms every blockage exit condition, record the recovery result. Apply set-multitask-mode only when a secondary-thread dispatch mechanism is configured, then restore ordinary resource-claim behavior, reread provider inventory, and apply the central active-queue outcome. Without such a mechanism, reread inventory and continue without a dispatch-mode skill.
 18. When an Event Contract claim is unavailable, require one immediate attempt, task-local structured evidence, and a direct release or recovery handoff. Retry only when that notification arrives; do not poll or mutate provider state merely to record the wait. Only the watchdog investigates stale claim ownership on its normal cycle.
 19. Accept terminal handoff only after the effective Commit-selected skill returns READY with independent review, focused verification, delivery and main-observation evidence, released triggered Event Contract claims, a clean task worktree, and cleanup eligibility. For a durable provider, also require the root Dev Orchestrator to record terminal evidence through the effective manager; for provider none, require the completion skill's full task-local terminal result.
@@ -157,6 +160,7 @@ Load request-specific skills only when their conditions apply. Use judgment when
 - Use the resolve-backlog-blockage skill when the user or Dev Backlog Watchdog declares a backlog blockage, or blockage recovery remains active.
 - Use the set-solo-mode skill when a secondary-thread dispatch mechanism is configured and sequential blockage recovery begins.
 - Use the set-multitask-mode skill when a secondary-thread dispatch mechanism is configured and every blockage-recovery exit condition is satisfied.
+- Use the estimate-agent-work skill when deciding, executing or reviewing paid item work or economic replanning.
 
 Return:
 

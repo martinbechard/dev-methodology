@@ -24,58 +24,35 @@ Task-ID-Evidence: historical-unknown
 
 # Route Documentation Work
 
-Use this skill as the router for software project documentation work from this bundle. It keeps artifact selection, format selection, the shared page contract, and template asset policy in one place while delegating specialized workflows to focused skills.
+Choose the smallest source-backed artifact, then load its creation and review routes at their respective stages.
 
 ## Installation Skill Delivery
 
-Initial methodology generation chooses core skill delivery before installing native agents. Offer inline or by-reference, default to by-reference, and require generated agent bytes, agent-generation-manifest.json, and installed-agent ownership metadata to record the same mode. Project setup reads that installed mode rather than asking again. Core skill delivery and folder technology skill delivery are separate decisions; folder technology skills also default to by-reference.
+Before installing native agents, offer inline or by-reference core skill delivery (default by-reference). Generated agent bytes, agent-generation-manifest.json and installed-agent ownership metadata must agree. Project setup reads that choice. Select folder technology skill delivery separately (also default by-reference).
 
-Conceptual agent definitions contain required and conditional technology-agnostic core skill identifiers only. Technology-specific skills are selected from repository evidence during Project Configurator setup, confirmed by the user, recorded in PROJECT.yaml, and referenced by the applicable root or nested AGENTS.md. Ordinary work consumes that guidance and does not rerun detection.
+Conceptual agents name only required or conditional technology-agnostic core skills. At setup, Project Configurator detects technology skills from repository evidence, obtains user confirmation and records the selections in PROJECT.yaml. Applicable root or nested AGENTS.md references the selected skills. Ordinary tasks consume that guidance without rerunning detection.
 
 ## Required Companion Skills
 
-- Use bootstrap-project-documentation for first-time setup in a target repository.
-- Use reverse-engineer-project-documentation when deriving documentation from an existing codebase.
-- Use code-project-wiki for code-aware docs/wiki maintenance, commit-range sync, Related Code upkeep, or Related Tests upkeep.
-- Use create-project-configuration when creating or substantially rewriting a PROJECT.yaml project agent and skill configuration.
-- Use maintain-methodology-documentation when changing this bundle's skills, conceptual agent definitions, generated adapters, generated documentation data, or design pages.
-- Use project-wiki-create when creating or substantially rewriting a project wiki methodology artifact from the project wiki template.
-- Use create-functional-spec when creating or substantially rewriting a functional specification artifact from the functional specification template.
-- Use create-architecture when creating or substantially rewriting an architecture artifact from the architecture template.
-- Use create-high-level-design when creating or substantially rewriting a high-level design artifact from the high-level design template.
-- Use create-module-design when creating or substantially rewriting a module design artifact from the module design template.
-- Use create-unit-test-plan when creating or substantially rewriting a durable unit test plan from the unit test plan template.
-- Use terminology-standard-update when creating or revising the exact terminology.md governance artifact, then use terminology-standard-review for its triggering or governed text.
-- Use create-work-item-file when creating one file-backed work item from the file work-item template.
-- Use project-wiki-review before finishing project wiki pages or project-wiki-template artifacts.
-- Use review-functional-spec before finishing functional specification artifacts.
-- Use review-architecture before finishing architecture artifacts.
-- Use review-high-level-design before finishing high-level design artifacts.
-- Use review-module-design before finishing module design artifacts.
-- Use review-unit-test-plan before finishing unit test plan artifacts.
-- Use verify-documentation-page for shared checks on mixed, unknown, or custom documentation artifacts.
-- Use project-wiki before creating, maintaining, or validating docs/wiki content.
-- Use project-wiki-query for wiki-backed project questions.
-- Use project-wiki-research for sourced raw reports that should feed a wiki later.
-- Use project-wiki-topic-write and project-wiki-topic-verify when editing or validating topic pages.
+See Artifact Creation Routes for artifact-specific skills. Additional routes:
+
+- First-time setup: bootstrap-project-documentation. Existing codebase to documentation set: reverse-engineer-project-documentation.
+- Bundle skills, agents, generated data or adapters and design pages: maintain-methodology-documentation.
+- File-backed work item: create-work-item-file with file-work-item-template.md.
+- Wiki creation, maintenance and validation: project-wiki. Code synchronization, Related Code and Related Tests: code-project-wiki.
+- Wiki questions: project-wiki-query. Sourced raw research: project-wiki-research. Topic editing and verification: project-wiki-topic-write and project-wiki-topic-verify.
 
 ## Loading Discipline
 
-Load only the skills needed for the current job. Use this skill to choose the artifact type and route, then load the matching creation skill or review skill for that artifact. Do not load every creation or review skill just because the catalog contains them.
+Load only the skills needed for the current job. Select by outcome, existing artifact and sources. Generated conceptual-agent conditions guide judgment. Clarify only when evidence cannot distinguish materially different results. For normal creation, load this router, exactly one creation skill and necessary source-domain skills. Load the matching reviewer when the artifact is ready. Use verify-documentation-page for custom, mixed or unknown artifacts, or when the reviewer requires it.
 
-Treat generated conceptual agent definition conditions as judgment guidance, not deterministic prompt keywords. Interpret the requested outcome, existing artifact, and source evidence together when wording is ambiguous. Ask for clarification only when different plausible routes would materially change the result and the intended route cannot be inferred.
-
-For a normal creation job, load this skill and exactly one artifact creation skill, plus source-domain skills that the repository evidence requires. Load the matching review skill only when the artifact is ready to review. Use verify-documentation-page for mixed, unknown, or custom artifacts, or when an artifact review skill calls for it.
-
-Harness-native preloading remains authoritative. Do not reread a skill through MCP when its complete content is already in context. When routing has selected several exact skill names but the harness has not inserted their content, use one skill_load call for the complete selected set instead of listing the catalog or loading each skill separately. Load required supporting resources in one skill_resource_load call after reading the selected skill instructions. Use harness-native loading or direct installed packages only when the MCP tools are absent or the server cannot initialize or connect before request dispatch. Never use direct loading to bypass a path, root, authorization, input-policy, or other structured rejection.
-
-The returned catalog revision and content digests identify the bytes supplied by the server; they do not prove that a model retained or followed those instructions. The harness or evaluator owns context insertion and digest-bound load evidence.
+Do not reread a skill through MCP if the harness preloaded its complete content. Use mcp-agent-ops to fetch remaining selected skills in one skill_load call, then required resources in one skill_resource_load call after reading the instructions. Fall back to harness-native loading or installed packages only for absent tools or pre-dispatch startup/connection failures. Never bypass a structured rejection (path, root, authorization, input policy or other). The returned revision and digests identify supplied bytes. The harness/evaluator owns context insertion and digest-bound load evidence. Neither proves model retention or compliance.
 
 ## Shared Page Contract
 
-The shared page contract applies to docs/wiki topic pages and methodology artifacts created from this bundle's templates. It does not apply to terminology.md. The base terminology-standard skill owns its compact entry format; terminology-standard-update owns its creation and mutation workflow.
+Use the shared contract for docs/wiki topics and methodology templates. It does not apply to terminology.md. The base terminology-standard skill owns its format and terminology-standard-update owns its creation and mutation.
 
-When the user, target file type, runtime schema, existing document, or surrounding documentation indicates a specific structure or format, preserve that structure. Verify source support, links, steady-state prose, and completeness inside the indicated format instead of adding shared page sections. Do not impose the shared page contract on design HTML pages, README files, runtime adapter profiles, generated data files, or native agent definition files unless the user asks to convert them into a methodology artifact or wiki-compatible page.
+When the user, target file type, runtime schema, existing document, or surrounding documentation indicates a specific structure or format, preserve that structure. Verify sources, links, steady-state prose and completeness within it. Design HTML, README files, runtime profiles, generated data and native agent definitions acquire the shared contract only on explicit conversion to a methodology artifact or wiki-compatible page.
 
 Pages that use the shared page contract start with these sections:
 
@@ -103,87 +80,58 @@ Distinguish two architecture concepts that may share one directory:
 
 Do not treat a fixed structured workflow output as the canonical Markdown architecture artifact or derive its identifier, owner, review route, or lifecycle from the durable architecture category.
 
-## Document Type Selection
+## Design Brief And Contract Authority
 
-Use the smallest document type that fully explains the work:
+For architecture, HLD and module design, place a Design Brief inside the target artifact before specialized detail. Six short entries or a compact table cover:
 
-- Project wiki page: durable synthesis, navigation, code ownership, known defects, open decisions, glossary, or recurring topic knowledge.
-- PROJECT.yaml: project-wide agent and skill setup, ordered project-level skill extensions, root and nested AGENTS.md routing references, definition-owned skillsets, folder routing, validation evidence, proprietary validation notes, or customer-safe fictitious examples.
-- Functional specification: user-visible behavior, actor workflow, route behavior, acceptance criteria, permissions, status display, operational affordance, or error state.
-- Architecture: project-wide boundary, technology choice, shared rule, cross-cutting concern, layer relationship, persistence, security, privacy, observability, or UI composition.
-- High-level design: coherent subsystem, feature family, system slice, integration path, or multi-module implementation plan.
-- Module design: one module, service, class, task, utility, UI component, or tightly scoped feature unit.
-- Unit test plan: durable scenario, boundary-double, failure, and coverage planning for one unit before or alongside test implementation.
-- Terminology Standard: preferred concept language for one project by default, or shared user language only when the user explicitly selects that wider scope.
+- Requirements and explicit non-goals.
+- Representative success, boundary and failure scenarios.
+- The operation or explicit non-goal resolving each scenario.
+- Responsibilities, consumers, ownership and authority.
+- Existing capabilities and infrastructure versus justified new work.
+- Material assumptions and undecided issues, owners and blocking effects.
+
+Reference one authoritative definition per normative contract from its owning section or source. Summaries and examples may point to it. The brief adds no artifact, approval or review stage. Six concerns suffice at every scale. Use richer ledgers only for traceability or material complexity. review-structured-artifact owns substantiality.
 
 ## Artifact Creation Routes
 
-Use this route table when the task is to create or substantially rewrite a methodology artifact:
+Choose the smallest sufficient document. Each row gives its purpose, creation skill, template and reviewer.
 
-- Project wiki methodology artifact: use project-wiki-create, template project-wiki-template.md, and project-wiki-review.
-- Agent and skill configuration: use create-project-configuration, template project-template.yaml, and verify-documentation-page.
-- Functional specification artifact: use create-functional-spec, template functional-spec-template.md, and review-functional-spec.
-- Architecture artifact: use create-architecture, template architecture-template.md, and review-architecture.
-- High-level design artifact: use create-high-level-design, template high-level-design-template.md, and review-high-level-design.
-- Module design artifact: use create-module-design, template module-design-template.md, and review-module-design.
-- Unit test plan artifact: use create-unit-test-plan, template unit-test-plan-template.md, and review-unit-test-plan.
-- Terminology Standard artifact: use terminology-standard-update for the exact terminology.md filename and terminology-standard-review for conformance. It has no reusable template, defaults to project scope, and uses shared user scope only when explicitly selected.
-Use project-wiki-topic-write for ordinary docs/wiki topic pages that summarize or link source material without becoming one of the specialized methodology artifacts. Use reverse-engineer-project-documentation when the user asks for a source-derived documentation set rather than one artifact.
+| Artifact and outcome | Creation | Template | Review |
+| --- | --- | --- | --- |
+| Wiki methodology artifact for durable synthesis, navigation, ownership, defects, decisions, glossary or recurring knowledge | project-wiki-create | project-wiki-template.md | project-wiki-review |
+| PROJECT.yaml for agent/skill setup, ordered project-level skill extensions, root/nested AGENTS.md references, definition-owned skillsets, folder routing, validation evidence, proprietary notes or customer-safe fictitious examples | create-project-configuration | project-template.yaml | verify-documentation-page |
+| Functional specification for user or route behavior, actor workflows, acceptance, permissions, status, operational affordances or errors | create-functional-spec | functional-spec-template.md | review-functional-spec |
+| Architecture for project-wide boundaries, technology, shared rules, layers, persistence, security, privacy, observability or UI composition | create-architecture | architecture-template.md | review-architecture |
+| High-level design for a subsystem, feature family, system slice, integration or multi-module plan | create-high-level-design | high-level-design-template.md | review-high-level-design |
+| Module design for one module, service, class, task, utility, UI component or scoped feature | create-module-design | module-design-template.md | review-module-design |
+| Unit test plan for scenarios, boundary doubles, failures and coverage before or alongside implementation | create-unit-test-plan | unit-test-plan-template.md | review-unit-test-plan |
+
+Terminology Standard artifact: use terminology-standard-update for terminology.md and terminology-standard-review for conformance. It has no reusable template. Default to project terminology. Use shared user language only on explicit selection. For ordinary source-linked docs/wiki topics, use project-wiki-topic-write. For a source-derived documentation set, use reverse-engineer-project-documentation.
 
 ## Planned Technical Decision Ownership
 
-When planned architecture or high-level-design work creates or materially revises a technical choice, route that choice through Dev Architect. Dev Architect owns technical soundness, implementability, requirements traceability, reuse, and proportionality.
-
-Dev Documentation Writer retains the selected artifact structure, authoritative source use, template conformance, and prose quality. The writer applies accepted Dev Architect decisions without silently replacing them. Dev Artifact Reviewer retains the independent artifact review after the document is complete.
-
-Documenting current implementation evidence without selecting a new technical approach does not create a separate architectural decision gate. An unresolved material choice blocks planned downstream work until Dev Architect accepts a bounded decision or the user confirms a technically justified larger scale through Dev Orchestrator.
+Dev Architect selects material technical choices in planned architecture and HLD for technical soundness, implementability, requirements traceability, reuse and proportionality. Dev Documentation Writer owns source use, structure, template and prose, and applies the accepted choice. Dev Artifact Reviewer independently reviews the finished artifact. Documenting existing implementation requires no new decision gate. Block downstream planning on unresolved material choices until Dev Architect accepts a bounded decision or the user confirms a technically justified larger scale through Dev Orchestrator.
 
 ## Template Assets
 
-Template assets live under skills/route-documentation-work/assets/templates. Read an already staged template directly. When the required template is not staged and mcp-agent-ops is available, retrieve it through skill_resource_load. Use the direct skill-relative asset as the fallback only when the tool is absent or its server cannot initialize or connect before dispatch; do not bypass a structured policy rejection.
-
-- project-wiki-template.md defines project wiki setup and code-aware maintenance rules.
-- project-template.yaml defines project conceptual agent definitions, ordered project-level skill extensions, folder technology skillsets, root and nested AGENTS.md operational guidance, proprietary validation notes, and customer-safe example boundaries in one project-root configuration.
-- functional-spec-template.md defines user-visible workflow and acceptance documentation.
-- architecture-template.md defines project-wide and cross-cutting architecture documentation.
-- high-level-design-template.md defines subsystem and feature-family documentation.
-- module-design-template.md defines one-module design documentation.
-- unit-test-plan-template.md defines one-unit scenario, boundary, failure, and traceability planning.
-- file-work-item-template.md defines the canonical file-provider metadata, work-package sections, technical Open Questions, optional user-action gate, and series linkage for one file-backed work item.
-
-When a target project needs a local editable document, copy only the matching template into that project's chosen documentation location and replace every TODO instruction with source-backed content. Do not create a second reusable template distribution in the target repository unless the user asks for local project-owned templates.
+Use the matching asset under skills/route-documentation-work/assets/templates. Read a staged template directly. Otherwise apply the loading rules above to retrieve it with skill_resource_load. The file work-item template covers provider metadata, work packages, technical Open Questions, optional user-action gates and series links. Copy only the selected template into the target documentation location. Replace every TODO instruction with supported content. Distribute reusable project-local templates only when requested.
 
 ## Workflow
 
-1. Inspect the target repository before writing documentation. Identify source roots, test roots, existing docs, wiki root, procedures, backlog files, build commands, and current worktree status.
-2. Choose the document type from the source evidence and the user's requested outcome.
-3. Choose the document structure from the user request, existing file, runtime schema, selected template, or docs/wiki contract before writing. For architecture, HLD, and component or module design, resolve the exact taxonomy category, path, identifier prefix, and parent-child authority direction before copying a template. Stop when two levels would receive the same identity or authority role.
-4. Load the matching artifact creation skill from the route table when creating or substantially rewriting a methodology artifact.
-5. Copy the matching template asset only when a new or refreshed document is needed.
-6. Replace every TODO instruction with project-specific content backed by source links.
-7. Remove a section only when it is genuinely not applicable.
-8. Write steady-state documentation. Do not frame the page around old versus new behavior unless the section is explicitly historical.
-9. Link code, tests, procedures, backlog items, source documents, and wiki pages at the point where the prose depends on them.
-10. Do not pack a sequence or enumeration into a long paragraph. Treat three or more distinct steps or items in one paragraph as a list-structure trigger. Introduce the group with a short sentence, use a numbered list for ordered steps and a bulleted list for unordered items, and keep one coherent step or item in each entry.
-11. Add Mermaid diagrams from objective relationship triggers. Whenever a section describes two or more ordered actions or phases, or any handoff, branch, retry, recovery path, state transition, startup or shutdown dependency, or dependent implementation phase, include an appropriate sequence, state, or flow diagram; prose, numbered lists, and tables may add constraints but must not carry the complete sequence alone. Add a structural diagram when a section defines a non-tabular topology: one node connects to two or more other nodes, a dependency or ownership path spans three or more nodes, a cycle exists, containment spans two or more levels, or an edge crosses a system, trust, or runtime boundary. Use sequence diagrams for ordered exchanges across actors or components, state diagrams for named states and transitions, and flowcharts for branches, recovery paths, ordered phases, and structural associations.
-12. When a document names three or more repository paths that share a prefix, or paths spanning two or more folders, present their placement as trees. Use one fenced text tree for a coherent repository or module layout. When one whole tree would become a large blob or different components need separate metadata, split it into named subsections by component or ownership area; put one small fenced text tree in each subsection and place its metadata immediately after the tree. Use complete repository-relative root segments, show files beneath their owning folders, and annotate leaves briefly when ownership is not obvious. Do not place multiline trees inside Markdown table cells, and do not use HTML breaks or nonbreaking-space entities to simulate them because renderers may escape that markup. Do not repeat the common prefix in a long bullet list or create one table row per full path. The path tree is the preferred representation of filesystem containment; do not duplicate it as Mermaid unless logical ownership differs from folder containment. Machine-readable configuration schemas keep their required path arrays; use the tree rule for the human-readable documents produced from them.
+Inspect source and test roots, documentation, procedures, backlog, build commands and worktree status. Select the format, path and route above. Before copying an architecture, HLD or module template, resolve its exact taxonomy category, path, identifier prefix and parent-child authority direction. Stop if levels share identity or authority. Keep applicable sections, replace TODOs with project-specific evidence, write steady-state prose except in historical sections, and link each dependency where used.
+
+Presentation rules:
+
+1. Do not pack a sequence or enumeration into a long paragraph. Treat three or more distinct steps or items in one paragraph as a list-structure trigger. Introduce the group with a short sentence, use a numbered list for ordered steps and a bulleted list for unordered items, and keep one coherent step or item in each entry.
+2. Add Mermaid diagrams from objective relationship triggers. Whenever a section describes two or more ordered actions or phases, or any handoff, branch, retry, recovery path, state transition, startup or shutdown dependency, or dependent implementation phase, include an appropriate sequence, state, or flow diagram; prose, numbered lists, and tables may add constraints but must not carry the complete sequence alone. Add a structural diagram when a section defines a non-tabular topology: one node connects to two or more other nodes, a dependency or ownership path spans three or more nodes, a cycle exists, containment spans two or more levels, or an edge crosses a system, trust, or runtime boundary. Use sequence diagrams for ordered exchanges across actors or components, state diagrams for named states and transitions, and flowcharts for branches, recovery paths, ordered phases, and structural associations.
+3. When a document names three or more repository paths that share a prefix, or paths spanning two or more folders, present their placement as trees. Use one fenced text tree for a coherent repository or module layout. When one whole tree would become a large blob or different components need separate metadata, split it into named subsections by component or ownership area; put one small fenced text tree in each subsection and place its metadata immediately after the tree. Use complete repository-relative root segments, show files beneath their owning folders, and annotate leaves briefly when ownership is not obvious. Do not place multiline trees inside Markdown table cells, and do not use HTML breaks or nonbreaking-space entities to simulate them because renderers may escape that markup. Do not repeat the common prefix in a long bullet list or create one table row per full path. The path tree is the preferred representation of filesystem containment; do not duplicate it as Mermaid unless logical ownership differs from folder containment. Machine-readable configuration schemas keep their required path arrays; use the tree rule for the human-readable documents produced from them.
 
 ## Verification
 
-Before finishing documentation or wiki work:
-
-1. Use the artifact-specific review skill when the artifact type is project wiki, functional specification, architecture, high-level design, module design, or unit test plan.
-2. Use verify-documentation-page for mixed, unknown, or custom documentation artifacts.
-3. Confirm the document follows the selected structure or format. Use the shared page contract only when the selected artifact type requires it.
-4. Run project wiki status and lint when docs/wiki exists.
-5. Run OKF validation when topic pages changed.
-6. Run the repository agent-skill validator when skill files changed.
-7. When a bundled skill is renamed or deleted, sweep the source repository for the old skill id and update or remove references in skills, companion-skill lists, Codex metadata, conceptual agent definitions, dispatch profiles, aggregate workflow examples, design documents, scripts, and tests.
-8. Run scripts/openai_metadata.py skills after bundled skill name or description changes so Codex interface metadata stays aligned with SKILL.md while policy and dependencies remain hand-authored.
-9. Do not copy this bundle's skills or generated native agent definitions into user-home runtime folders as part of maintenance or ordinary use. Use the repository sources and generated adapters in place. Run the installer only for an explicitly requested deployment with caller-supplied target directories.
-10. Run the target project build when code, imports, generated artifacts, or project metadata changed.
-11. Search generated documents for unresolved TODO markers that are not intentional.
-12. Confirm every created document names related source, tests, or Not yet identified inside the selected format.
-13. Confirm wiki changes follow the project-wiki verifier checklist when topic pages changed.
+- Review the selected format using its routed reviewer. Use the shared page contract only when the selected artifact type requires it. Check the six-concern Design Brief and single contract authority where applicable. Check for unintended TODOs and name related source and tests, or record Not yet identified.
+- Run project wiki status and lint when docs/wiki exists. For changed topics, check OKF and the project-wiki verifier checklist.
+- Validate changed skills. On bundle skill rename or deletion, sweep the source repository for the old skill id across skill sources and companion lists, Codex metadata, conceptual agent definitions, dispatch profiles, aggregate workflow examples, design, scripts and tests. On name or description changes, run scripts/openai_metadata.py skills to refresh interface metadata while preserving hand-authored policy and dependencies.
+- Run the target build after code, imports, generated artifacts or project metadata change. Do not copy this bundle's skills or generated native agent definitions into user-home runtime folders during maintenance or ordinary use. Use repository sources and generated adapters in place. Run the installer only for an explicitly requested deployment with caller-supplied target directories.
 
 Do not send private, proprietary, sensitive, PII, or company-internal material to an external service unless the user explicitly authorizes it.
