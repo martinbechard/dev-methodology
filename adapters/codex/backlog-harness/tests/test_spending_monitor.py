@@ -8,7 +8,7 @@ import pytest
 from codex_backlog.dashboard import dashboard_snapshot
 from codex_backlog.item_budget import collect_report
 from codex_backlog.provider import item_budget_scope_revision
-from codex_backlog.spending_monitor import SpendingMonitor, decide
+from codex_backlog.spending_monitor import SpendingMonitor, WindowUsage, decide
 from codex_backlog.usage import AppServerUsageCollector, USAGE_SOURCE_REGISTRY
 from test_execution_usage import Fixture, event, totals, turn, usage
 
@@ -229,6 +229,19 @@ def enable_registration(monitor):
     policy["harness_config"] = str(config)
     monitor.policy_path.write_text(json.dumps(policy))
     return project, config
+
+
+def test_registered_sources_do_not_expand_an_admission_window(tmp_path, monkeypatch):
+    monitor, native, _ = setup_monitor(tmp_path, monkeypatch)
+    project, _ = enable_registration(monitor)
+    monitor.tick()
+    folder = admit(monitor, native)
+    report(folder, native)
+    native.append("root", [event("event_msg", {"type": "task_complete", "turn_id": "turn"}, 101)])
+    assert AppServerUsageCollector(project).collect()["records"]
+    # An unrelated window has no receipts for this invocation.
+    window = WindowUsage(project, tmp_path / "other", native.root)
+    assert not window.collect()["records"]
 
 
 def test_registration_reaches_dashboard_and_daily_report_before_controller_launch(tmp_path, monkeypatch):

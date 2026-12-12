@@ -75,6 +75,11 @@ class WindowUsage(AppServerUsageCollector):
         # The validated admission manifest replaces project-wide discovery.
         return [(self.root, {})], []
 
+    def _standalone_states(self, attempted):
+        # Project-wide registrations belong to reports. Only validated
+        # admission receipts may supply logs to this window.
+        return [], {}, []
+
     def _logs(self, deployment):
         logs = []
         for receipt in self.receipts:
