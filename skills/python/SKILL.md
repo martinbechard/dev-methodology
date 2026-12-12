@@ -44,5 +44,7 @@ Follow the owning project's Python version, packaging metadata, formatter, linte
 ## Verification
 
 - Add focused tests for changed behavior and failure boundaries.
+- Before testing a checkout with an interpreter or environment shared with another checkout, verify that an imported project module resolves to the candidate source. The working directory alone does not override an editable installation.
+- Use a candidate-local environment or explicitly selected candidate source paths. When tests spawn processes that change directories, use absolute source paths and verify that child processes retain them. For paired repositories, select both intended source revisions before interpreting failures or reporting a pass.
 - Run the narrow project-native test command first, then applicable lint, formatting, and type checks.
 - Verify supported Python versions when syntax or library behavior is version-sensitive.

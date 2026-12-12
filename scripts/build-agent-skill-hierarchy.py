@@ -84,14 +84,14 @@ def _effective_role_skill_entries(
     role_entries = _role_skill_entries(role)
     duplicate_names = sorted(
         {name for name, _conditional in shared_entries}
-        & {name for name, _conditional in role_entries}
+        & {name for name, conditional in role_entries if not conditional}
     )
     if duplicate_names:
         raise ValueError(
             f"Conceptual agent definition {role.get('name')} repeats shared skills: "
             + ", ".join(duplicate_names)
         )
-    return [*shared_entries, *role_entries]
+    return list(dict([*shared_entries, *role_entries]).items())
 
 
 def _role_agent_dependencies(role: dict[str, object]) -> list[str]:

@@ -28,10 +28,7 @@ The Work-item content is the Work-item authority and is stored according to the 
 
 ## Create Work Item
 
-Create one durable file-provider work item that is clear, typed, and safe to manage later.
-Ordinary active items must be dispatchable without the original conversation. User-action-required
-items must preserve the exact decision or information only the user can provide and must remain
-separate from unattended work.
+Create one self-contained item. Record the exact obstacle for Waiting or Blocked and the user-owned decision for User Action Required.
 
 ## Provider Selection
 
@@ -42,32 +39,45 @@ separate from unattended work.
 
 ## File Authority
 
-Only the primary worktree on the configured canonical primary branch may create canonical files under backlog. Read workflow_selection.canonical_primary_branch from the validated root PROJECT.yaml. Require main or master, then use Git only to confirm primary-worktree topology and an attached symbolic HEAD on that exact branch. The file provider's Work Item ID is the immutable lowercase filename stem. It is unique across active, non-dispatchable, completed, and failed work-item folders. The current repository-relative path is provider-owned storage and diagnostic evidence, not generic identity.
+Read workflow_selection.canonical_primary_branch from the validated root PROJECT.yaml.
+Require main or master. Do not infer the configured value from Git. Git confirms the
+primary checkout, attached branch, and the current delivery worktree. Missing or invalid
+configuration, detached HEAD, or a worktree unrelated to the assigned work prevents mutation.
 
-Another worktree may inspect backlog but must not create the item. Return zero-mutation BLOCKED when the configured value is missing, invalid, or UNSET; the checkout is linked; HEAD is detached; or the attached branch differs. Report the configured value, observed topology, observed branch, and required handoff. Do not infer the configured value from Git. Do not create another queue elsewhere.
+The Work Item ID is the immutable lowercase filename stem, unique across the main backlog
+and the current worktree. Folder moves do not change it. Main contains the published backlog;
+a worktree copy is the same item, not a second queue or a new identity.
 
-Keep backlog creation separate from implementation ownership. Record and commit the child's
-own canonical stored lifecycle first. Use Ready when no condition on that child prevents its
-work. Use Blocked only when that child has its own genuine preventing condition. A nonterminal
-required predecessor affects derived effective state, not the child's stored lifecycle.
+## Creation Scenarios
 
-## File Provider Transaction
+1. For a human-requested item, create it on the configured canonical primary branch in the
+   primary worktree. Use Creation Prerequisite Classification to select its lifecycle folder.
+   Commit only the new item through commit-file-provider-transaction with operation
+   ordinary-creation. Preserve unrelated work.
+2. For a defect needed to complete assigned work, create the defect item in that delivery
+   worktree. Record the assigned item's ID and the evidence showing why the fix is required.
+   The coding agent fixes it and updates the record. The defect record and fix are committed
+   and merged with the assigned work; do not require a separate creation commit or cherry-pick.
+3. For a defect unrelated to completing assigned work, create the defect item in the current
+   delivery worktree. Commit only that new item, then have the publishing agent cherry-pick
+   the item-only commit onto the configured canonical primary branch. Confirm the published
+   item's lifecycle through Creation Prerequisite Classification and continue the original
+   assignment without implementing the unrelated defect.
 
-After validating the complete ordinary work item, use commit-file-provider-transaction with
-operation ordinary-creation, the one exact absent destination path, the validated bytes, and
-the Work Item ID. That skill is the sole source for no-overwrite creation, resource coordination,
-exact Git scope, rollback, immutable proof, and unrelated-state preservation.
+In a delivery worktree with backlog files present, check main and local IDs, create the absent path exclusively, validate the record, and preserve unrelated staged and unstaged bytes. If the checkout omits backlog files, obtain a suitable checkout. Never use the primary-only commit-file-provider-transaction for worktree creation.
 
-Return BLOCKED when the shared transaction reports a collision, unsafe rollback, proof mismatch,
-or incomplete recovery. Do not duplicate or weaken its transaction rules in this skill.
+Only an authorized publisher may access the primary checkout. Verify the unrelated defect commit contains only its new item before cherry-picking. Reconcile conflicts without overwriting main, confirm destination and identity, and record the published commit. On failure preserve the local item as unpublished. A later delivery merge retains its identity. Apply configured resource coordination at applicable events; normally one agent edits each item.
 
 ## Future Ideas Boundary
 
-Future Ideas are not work items. This skill does not capture, inventory, validate, or promote
-them. Route an explicit Future Ideas, ideation, or promotion request to manage-future-ideas.
-Ordinary creation excludes backlog/future-ideas from lifecycle processing and duplicate scans.
+Exclude backlog/future-ideas from lifecycle processing and duplicate scans. Route an explicit Future Ideas, ideation, or promotion request to manage-future-ideas.
 
 ## Template Workflow
+
+For status-folder layouts, derive stored lifecycle from the folder and keep the template's
+Status field as a matching compatibility mirror. Series membership is identified by its stable
+index reference, not physical folder equality. Status moves do not break same-series dependency
+edges. The physical same-folder restrictions below apply only to legacy typed layouts.
 
 Start each item from [file-work-item-template.md](../route-documentation-work/assets/templates/file-work-item-template.md). Replace every TODO instruction with source-backed content. Remove every guidance comment before commit. Remove an optional Series, User Action Required, or Notes section when it does not apply; do not leave empty headings or placeholder boilerplate.
 
@@ -76,60 +86,67 @@ Start each item from [file-work-item-template.md](../route-documentation-work/as
   dependency policy.
 - For a required Work Item predecessor, resolve its immutable Work Item ID across active and
   terminal provider folders. Require the same series folder and an index-defined predecessor
-  set or ordered lane. Keep each dependent child's own stored lifecycle. Do not write Blocked
-  or Holding to a downstream child merely because a required predecessor is nonterminal.
+  set or ordered lane. Apply Creation Prerequisite Classification before selecting lifecycle.
 - Reject a new active cross-folder Work Item edge and require same-series migration before
-  dispatch. An archived terminal-successful predecessor remains valid only when the series
+  dispatch. Read-only inventory still resolves already-recorded dependencies by stable Work
+  Item ID across active queues, epics, status folders, and terminal archives. An archived
+  Completed predecessor remains valid only when the series
   retains its stable Work Item ID and canonical series-index link; do not treat that retained
   history as authority for a new cross-folder edge.
-- Only a child with its own genuine preventing condition stores Blocked. Record the condition,
-  owner, evidence, and observable Blocked -> Ready condition on that child. External
-  prerequisites are conditions, not Work Item dependency edges.
+- External prerequisites are conditions, not Work Item dependency edges. Apply Creation
+  Prerequisite Classification to the child's dependency evidence and own conditions together.
 - User Action Required items keep the complete user question, reason, resolution, and unattended-work boundary in the item body.
 - Holding items keep Status: Holding and record the deferral authority and resumption condition without inventing a user question.
 - Related series children keep the optional Series field with the canonical repository-relative index.md path; standalone items remove it.
 
+### Creation Prerequisite Classification
+
+Use Ordered Series Dependency State from coordinate-work-items to resolve every dependency
+identity and the complete dependency ancestry. Verified delivery satisfies an ordinary dependency. Use Human acceptance: predecessor-id only when the dependent requires explicit acceptance. Then
+select:
+
+- Waiting when at least one required predecessor is valid and unfinished (including Blocked), no
+  dependency path requires intervention, and no other preventing condition exists. Healthy
+  unfinished states are Ready, Starting, Running, Waiting, and Awaiting Review. Use the
+  project's selected canonical Waiting location. Never use Holding for a dependency-only wait.
+- Blocked when a dependency reference is missing, malformed, self-referential, or cyclic; when
+  dependency ancestry reaches Stalled, Holding, User Action Required, Failed,
+  Abandoned, or Superseded; or when another concrete condition requires help. Record the exact
+  dependency IDs, causal ancestor or invalid evidence, owner, and observable unblock condition.
+- Ready only when every declared prerequisite is satisfied, every other
+  readiness condition holds, and the child has no own preventing condition.
+
+A Blocked predecessor leaves the child Waiting (Queued) even through intermediate items. Recovery belongs to the predecessor. A User Action Required predecessor follows the separate intervention rule above. A satisfied dependency never overrides the child’s other readiness conditions.
+
+Dependency resolution is read-only. It does not mutate a predecessor or an already-recorded
+downstream item. Creation persists only the new child's selected lifecycle. Preserve distinct
+human decisions: use User Action Required only for the new child's genuine user-owned question,
+not for a predecessor's question or state.
+
 ## Folder Model
 
-Place new work items by work type:
+Folders represent queue status. For a new status-folder layout, create ready items in
+backlog/ready, valid dependency-only items in the project's selected canonical Waiting
+folder, deferred items in backlog/holding, and items requiring a human answer in
+backlog/user-action-required. Creation Prerequisite Classification places intervention-required
+or invalid dependency ancestry in the selected Blocked location. Preserve Type inside the item;
+type does not replace status.
+Changing status means moving the item to the matching folder. If a Status field is retained
+for compatibility, update it with the move; it must not compete with folder status.
 
-- Defects go in backlog/defect-backlog.
-- Features go in backlog/feature-backlog.
-- Analyses go in backlog/analysis-backlog.
-- Investigations go in backlog/investigation-backlog.
-- Items whose next safe step requires a user decision, approval, authority grant, value judgment, or user-held information go in backlog/user-action-required.
-- Items that should remain visible but not automatically worked go in backlog/holding.
-- Do not create items directly in completed or failed archive folders.
-
-If a repository has a documented taxonomy or placement rule, follow it before creating files within the authoritative backlog root. If the expected backlog folder does not exist, create the most specific standard folder that matches the item type unless project guidance says otherwise.
+Honor an existing project's documented folder mapping, including legacy typed active folders,
+without silently migrating existing items. When no mapping exists, use backlog/ready for
+ready work. Do not create ordinary new items directly in completed or failed archives.
 
 User Action Required is a queue state, not a work type. Preserve the underlying Type as Defect, Feature, Analysis, or Investigation so an answered item has a deterministic active destination. Use Status: User Action Required while the item remains in backlog/user-action-required.
 
-backlog/holding and backlog/user-action-required are different. Holding contains recognized work
-that is intentionally deferred without an immediate question. User Action Required contains
-recognized work that cannot safely advance until the user answers one concrete question.
+Waiting tracks unfinished valid prerequisites, Holding intentional deferral without a question, and User Action Required a concrete user-owned decision.
 
 ## Related Item Series
 
-When one goal naturally contains multiple related work items, create a subfolder under the appropriate typed backlog folder instead of placing every item flat in the parent folder. The subfolder name should be the stable goal slug.
+Use a stable goal-slug subfolder under the mapped typed backlog when one goal benefits from ordered phases, independently executable children, or shared context for selecting work. Prefer one item when it covers the whole outcome and its acceptance criteria.
 
-Create an index.md file inside the subfolder. The index describes the overall goal, purpose, current data or design anchors, non-goals, definition of good, and recommended implementation order. The index is a coordination artifact, not a runnable work item.
-
-Create the smaller work items as separate Markdown files in the same subfolder. Each child item must remain independently dispatchable and link back to index.md. The index must link to every child item and group them by sequence or theme.
-
-When one child requires another, the index must name each child's required predecessor set or
-ordered lane. Ordinary link or list order does not create a dependency. The selected Persistence manager
-stores the child's lifecycle state and leaves effective-state derivation to
-coordinate-work-items.
-
-Use a series folder when:
-
-- The work has one goal but multiple ordered phases.
-- Different child items can be implemented, analyzed, or verified independently.
-- The index can preserve context that would otherwise be duplicated across child items.
-- A later agent needs to understand the whole goal before choosing the next item.
-
-Avoid a series folder when a single work item can clearly express the work and all acceptance criteria.
+Create a non-runnable index.md describing the goal, purpose, data or design anchors, non-goals, definition of good, and recommended implementation order. Group and link every independently runnable Markdown child by sequence or theme; each links back to the index. The index must explicitly define required predecessor sets or ordered lanes. Link order alone is insufficient. Preserve index and child identity across status-folder moves; resolve links at current paths. The selected Persistence manager stores lifecycle and coordinate-work-items derives effective state.
 
 ## Item Classification
 
@@ -140,6 +157,9 @@ Classify by the outcome the work must produce:
 - Analysis: a question must be answered with evidence, options, or recommendations.
 - Investigation: an unclear failure, risk, or system behavior must be traced until the next action is known.
 - Holding: the item is real but intentionally not ready for dispatch.
+
+Waiting is a lifecycle state, not a work type. Preserve Defect, Feature, Analysis, or
+Investigation as Type while the item waits for valid Work Item predecessors.
 
 When a request mixes types, split it only when the parts can be completed independently. Keep a single item when one coherent delivery outcome depends on all parts.
 
@@ -157,106 +177,64 @@ Also use User Action Required when all of these are true:
 - The item can state one concrete question whose answer changes what happens next.
 - Proceeding without that answer would invent authority, product intent, risk acceptance, ownership, or source truth.
 
-Do not place an item in backlog/user-action-required merely because the task is difficult, an ordinary dependency is unavailable, an agent lacks a tool, implementation failed, or more technical investigation is possible. Keep agent-actionable work in its typed active backlog and record ordinary dependencies there.
+Do not place an item in backlog/user-action-required merely because the task is difficult, an
+ordinary dependency is unavailable, an agent lacks a tool, implementation failed, or more
+technical investigation is possible. Apply Creation Prerequisite Classification to dependency
+evidence and concrete preventing conditions. Keep agent-actionable work Ready only when that
+classification permits Ready.
 
 Do not turn a synthetic evaluation boundary into user-action-required work unless it represents a genuine unresolved project decision. A scenario designed to prove safe blocking is test evidence, not automatically a user obligation.
 
 A direct user request or explicit user authorization is sufficient authority to create an item
-in its typed active backlog. Authority does not satisfy an external prerequisite condition.
-Assign Status: Blocked only when such a condition genuinely prevents the child's own work; a
-nonterminal required Work Item predecessor derives effective state without changing stored
-Ready. A predicted
-governed-definition boundary or other possible future user-owned decision is not by itself a
-hard dependency: record it as an implementation constraint or Note without manufacturing a
-creation-time approval question for work the user already requested.
+in the lifecycle location selected by Creation Prerequisite Classification. Authority does not
+satisfy an external prerequisite condition or Work Item dependency. Read-only inventory may
+derive effective Waiting or Blocked for a legacy stored Ready item without mutating that record.
+A predicted governed-definition boundary or other possible future user-owned decision is not by
+itself a hard dependency: record it as an implementation constraint or Note without
+manufacturing a creation-time approval question for work the user already requested.
 
-Use User Action Required at creation when an agent independently identifies definite work while
-performing other work. This rule includes a confirmed defect or necessary enhancement when the
-user has not requested or authorized that new work. A confirmed independently discovered defect
-without implementation authorization must receive one durable file-provider work item under
-backlog/user-action-required. An ephemeral report or residual gap does not satisfy this
-requirement.
+Follow Creation Scenarios for confirmed defects. Creating an unrelated defect does not authorize implementing it.
 
-create-work-item-file owns record creation. For a confirmed independently discovered defect,
-create one record with this content:
+After creation, route a user-requested item to backlog/user-action-required only for a distinct user-owned decision, grant, action, risk acceptance, or fact the original request did not resolve. Route every post-creation lifecycle mutation through the effective manage-work-items-file workflow. After an answer the manager must apply the same prerequisite-aware outcomes as Creation Prerequisite Classification.
 
-- Assign exactly one globally unique Work Item ID.
-- Preserve Type: Defect.
-- Set Status: User Action Required.
-- Put the exact approval question under Question for the User.
-- Preserve the source evidence and unattended-work boundary.
-
-Ask whether the newly identified work should proceed. Creating the record does not authorize
-implementation. manage-work-items-file owns later lifecycle persistence after the user and Dev
-Backlog Coordinator supply the applicable decisions.
-
-After creation, route a user-requested item to backlog/user-action-required only when execution
-reaches a distinct concrete user-owned decision, authority grant, action, risk acceptance, or
-user-held fact that the original request did not resolve. Keep its stored lifecycle Ready while
-no condition on that child prevents work, record it Blocked when an external or other genuine
-condition prevents all bounded work, or route it to backlog/holding when the user explicitly
-defers it.
-
-Use Open Questions for unresolved technical matters. Agents resolve ordinary technical uncertainty through discovery, design, review, and verification. Technical questions do not make an otherwise authorized item non-dispatchable.
-
-Treat a question as an invalid User Action Required classification when an agent can resolve it with available project evidence or authorized technical work. Reject vague permission questions such as May I continue designing? when the user already requested the design. Rewrite the item as Ready with the technical matter under Open Questions, or as Holding only when the user explicitly deferred it.
+An agent-resolvable question is an invalid User Action Required classification. Put technical matters under Open Questions for discovery, design, review and verification. Reject “May I continue designing?” for requested design. For an existing item, route the correction through manage-work-items-file and require the same prerequisite-aware Waiting, Blocked, or Ready outcome. Use Holding only for explicit user deferral.
 
 ## Governed Definition Approval
 
 When the user explicitly requests creation of a work item whose requested outcome creates or
 modifies named skills, treat that request as approval for the exact named skill-definition
-paths resolved from the request and recorded in the work item. Store Blocked only when an
-external or other genuine condition on that child prevents work, and record its exact unblock
-condition. A required Work Item predecessor leaves the child's stored lifecycle unchanged and
-affects only its derived effective state.
+paths resolved from the request and recorded in the work item. Apply Creation Prerequisite
+Classification after recording that approval. Approval does not turn intervention-required or
+invalid dependency ancestry into Ready. Read-only normalization still preserves any
+already-recorded stored lifecycle.
 Do not ask the user to approve those same requested skill definitions again, and do not route
 the item to User Action Required solely because the recorded paths are governed.
 
-Use source discovery to identify the smallest governed skill-definition sources needed for the requested named skills and produce an exact canonical-path manifest. Record the exact scope, exact user wording, date, and exact user-message provenance durably in the work-item body as approval granted at creation. List supported generated mirrors and non-governed dependent artifacts separately from the governed canonical sources. Do not substitute a directory, wildcard, artifact category, or general permission for exact path-specific approval.
+Discover the smallest exact canonical-path manifest for the named skill definitions. Record scope, exact user wording, date, and exact user-message provenance as approval in the work item. Separate supported generated mirrors and non-governed dependents. Directories, wildcards, categories, and general permission are insufficient.
 
-If implementation later discovers an additional skill-definition path outside the recorded requested manifest, stop mutation of that additional path and obtain new explicit scope-specific approval for it. The additional-path requirement does not revoke or suspend approval for the originally requested manifest. Agent definitions, schemas, model inputs, and unrelated metadata definitions are not authorized by a request for named skills unless the user's request also explicitly names or unambiguously requests them.
+Obtain new explicit approval for any additional canonical path before changing it. Existing approval stands. Agent definitions, schemas, model inputs, and unrelated metadata require their own explicit or unambiguous request. For an independently proposed change, record the smallest exact manifest; select User Action Required only when approval is the next safe step.
 
-When an agent independently proposes a governed definition change that the user did not request, record the smallest exact manifest before asking the user and use User Action Required only when that approval is the next safe user-owned action.
-
-Keep change-control manifests out of Design Principles. They are approval evidence, not design rules. Do not mutate a governed definition until the applicable project check accepts an approval record for that exact canonical path.
+Keep change-control manifests out of Design Principles. They are approval evidence, not design rules. Require the applicable project check to accept the exact path approval before mutation.
 
 ## Filename And Duplicate Detection
 
 Use a stable, lowercase, hyphen-separated filename ending in .md. Derive the slug from the filename stem. Prefer names that describe the durable work, not a temporary symptom, date, owner, status, or vague cleanup label.
 
-Before writing, search every active typed folder, backlog/user-action-required, backlog/holding, and every completed or failed archive for the same Work Item ID. Also search active and non-dispatchable work for the same source evidence or overlapping outcome. Do not search backlog/future-ideas. Update an existing active item only when the new request is clearly the same work. Create a new item only when it has a distinct outcome or can be completed independently. Never use a second provider or a different repository path to bypass a duplicate.
+Before writing, search all configured lifecycle folders, including the selected ready, running,
+and waiting locations and other status folders, legacy typed folders,
+backlog/user-action-required, backlog/holding, and every completed or failed archive for the
+same Work Item ID. Also search active and non-dispatchable work for the same source evidence
+or overlapping outcome. Do not search backlog/future-ideas. When an existing active item is
+clearly the same work, do not create another item. Route the requested update through the
+effective manage-work-items-file workflow; this creation skill does not mutate the existing
+item. Create a new item only when it has a distinct outcome or can be completed independently.
+Never use a second provider or a different repository path to bypass a duplicate.
 
 ## Required Item Shape
 
-Write each item as a self-contained work package with these fields and sections:
+Complete the linked file-work-item-template.md. Its required identity fields are Title, Status, Type (Defect, Feature, Analysis, Investigation, or Holding), Provider (file), Work Item ID (filename stem), and Completion (selected process or UNSET). Include Summary, Context, Source Evidence, Requirements, Acceptance Criteria, Dependencies (opaque IDs or None), Verification, and Open Questions (agent-resolvable matters or None). Use optional Notes for examples, edge cases and non-goals. Include Governed Definition Approval when applicable.
 
-- Title: one clear heading naming the work.
-- Status: the child's stored canonical lifecycle. Use Ready for authorized work without its
-  own preventing condition, Blocked for a genuine condition on that child, User Action Required
-  for a user-owned answer, or Holding for explicit deferral.
-- Type: Defect, Feature, Analysis, Investigation, or Holding.
-- Provider: file.
-- Work Item ID: the immutable filename stem, without `.md`.
-- Completion: the selected completion process when known, or UNSET.
-- Summary: the desired outcome.
-- Context: facts, current behavior, user impact, constraints, and source references.
-- Source Evidence: the request, finding, or decision that authorizes creation.
-- Requirements: concrete behavior or deliverables.
-- Acceptance Criteria: observable completion conditions.
-- Dependencies: opaque Work Item IDs or None.
-- Verification: expected tests, builds, checks, review, or artifacts.
-- Open Questions: unresolved agent-resolvable technical matters, or None.
-- Governed Definition Approval: optional exact canonical sources, allowed dependent artifacts, and approval resolution when governed definitions are expected to change.
-- Notes: optional edge cases, examples, and non-goals.
-
-For an item in backlog/user-action-required, also include:
-
-- User Action Required.
-- Question for the User.
-- Why User Input Is Required.
-- Options and Tradeoffs when choices are known.
-- Resolution, initially Pending.
-- Unattended Work Boundary.
+For backlog/user-action-required, include User Action Required, Question for the User, Why User Input Is Required, Options and Tradeoffs when known, Resolution (initially Pending), and Unattended Work Boundary.
 
 The creation commit and result must preserve Work Item ID, current provider-owned location evidence, source evidence, provider selection, completion selection, creation authority, creation time when the repository records it, and applicable coordination evidence. Keep Requirements, Acceptance Criteria, Dependencies, and Verification so the item remains complete after it moves into an active typed backlog.
 
@@ -279,26 +257,9 @@ Do not send a routine task message after creating a work item. The Dev Backlog C
 
 ## Final Check And Result
 
-Before reporting completion:
+Verify the creation scenario, configured folder, unique ID, linked series, full template fields, source evidence, prerequisite classification, technical Open Questions, exact-path approval, and user decision boundary as applicable. Check that no provider mirror, shadow queue, or duplicate exists. Verify the human-requested primary transaction, blocking defect's validated local association, or unrelated defect's item-only commit and main publication; report unpublished work explicitly.
 
-- Confirm the effective provider is file and the mutation occurred only under backlog in the primary worktree on the configured canonical primary branch.
-- Confirm commit-file-provider-transaction returned successful immutable proof for the exact
-  ordinary-creation destination and preserved unrelated state.
-- Confirm the item is in the right typed folder and has a stable globally unique Work Item ID.
-- Confirm related multi-item goals have an index.md and linked independently runnable children.
-- Confirm the complete required item shape, source evidence, dependencies, and verification expectations are present.
-- Confirm every Work Item dependency is an index-defined required predecessor in the same
-  series, each child preserves its own stored lifecycle, and every stored Blocked item names
-  its own exact preventing condition and unblock condition.
-- Confirm Open Questions contain only agent-resolvable uncertainty and do not create a false user-action gate.
-- Confirm governed-definition approval evidence names exact canonical paths and user-message provenance before mutation.
-- Confirm user-action-required content has the complete question and unattended boundary.
-- Confirm no provider issue, mirror, shadow queue, or duplicate file was created.
-
-Return a concise final outcome with provider file, opaque Work Item ID, current diagnostic
-location, lifecycle status, and next runnable action. Keep commit identity, transaction proof,
-and other durable evidence in the provider and Git records instead of duplicating them in the
-task message.
+Return provider file, opaque Work Item ID, diagnostic location, lifecycle, and next runnable action. Keep commit identity, transaction proof, and durable evidence in the provider and Git records.
 
 ## Migration
 

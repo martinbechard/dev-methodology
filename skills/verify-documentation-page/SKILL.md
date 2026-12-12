@@ -7,7 +7,11 @@ metadata:
 
 # Verify Documentation Page
 
-Use this skill for shared methodology documentation checks when the artifact type is mixed, unknown, custom, or not covered by a clearer artifact-specific review skill. The verifier checks that a page is source-backed, format-appropriate, steady-state, and useful to future agents.
+Use this skill for shared methodology documentation checks when the artifact
+type is mixed, unknown, custom, or not covered by a clearer artifact-specific
+review skill. Within review-structured-artifact, this Skill receives current
+pre-verdict context and returns page and sentence evidence once. It does not
+own review phases, evidence validation, semantic severity, or the final verdict.
 
 ## Prefer Artifact-Specific Review
 
@@ -21,7 +25,7 @@ Use this skill for shared methodology documentation checks when the artifact typ
 
 - The page being verified.
 - The matching template from route-documentation-work assets.
-- The completed review checklist when an artifact-specific review skill produced one.
+- The pre-verdict review context from review-structured-artifact, identifying the exact candidate, authorities, selected format, and current generic and applicable supplemental checklists.
 - Related source files, tests, procedures, backlog items, wiki pages, and project metadata.
 - Project-specific documentation rules from AGENTS.md or procedures.
 
@@ -63,24 +67,25 @@ For example:
 
 Quote each sentence that fails a check. Name the failed check and give a direct correction.
 
-## Completed Review Checklist Evidence
+## Pre-Verdict Evidence Flow
 
-When a completed review checklist is available, use it as the evidence record for verification.
+Before page review, confirm that the context identifies the exact current
+candidate, authoritative sources, selected format, and checklist set. When the
+context is incomplete, stale, or unavailable, perform no page review. Report
+the exact input gap to review-structured-artifact, which owns the resulting
+BLOCKED decision.
 
-1. Read the completed review checklist before writing the assessment.
-2. Check that each applicable item has status, question, Evidence type, Evidence source, evidence, and assessment.
-3. Distinguish exact quotation from summary, assessment, and not applicable. A summary paraphrases source meaning, an assessment states a derived judgment, and not applicable explains why no source quotation is needed.
-   Use quoted evidence only for an exact quotation.
-4. Resolve every exact quotation against the named page, source, checklist, or retained response. Normalize CRLF and LF line endings only. The literal [omitted] marker may replace intervening source text only when the retained segments occur exactly and in order; do not rewrite words or punctuation.
-5. Use the resolved evidence to complete shared page contract, source authority, link, diagram, and steady-state verification.
-6. Re-read the cited source text when evidence is unclear, incomplete, contradicted, or unavailable.
-7. Do not complete verification from memory or from the checklist question text alone. Do not accept a self-referential exact quotation unless the sentence occurs in the named completed checklist or retained response.
-8. Base the final assessment on the completed review checklist plus any source text rechecked during verification.
+Apply the sentence, format, shared-page, source, link, specialized-section,
+diagram, and steady-state checks to the exact candidate. Record each page
+finding with cited text, the failed page check, an exact location, and a direct
+correction. Return PAGE_VERIFICATION_EVIDENCE_READY once all applicable page
+and sentence checks, including findings, are represented.
 
-An unsupported exact quotation is a checklist-integrity failure for the
-affected item. A clearly labeled summary or assessment remains valid evidence
-when exact quotation is inapplicable. For n/a, require a not-applicable reason
-instead of manufactured quoted text.
+Return the evidence once for inclusion in the generic completed evidence.
+Return no page-local verdict or mechanical-validation receipt.
+review-structured-artifact completes current generic and supplemental
+evidence, runs its mechanical validator, obtains independent semantic
+judgment, and produces the final verdict after this return.
 
 ## Shared Page Contract
 
@@ -158,4 +163,6 @@ Confirm Mermaid or another editable source remains authoritative. Rendered SVG a
 
 ## Output
 
-Return findings first, ordered by severity, when verification finds problems. Include file paths and section names. If no problems are found, say that the page passes verification and name any residual test or source gaps.
+Return PAGE_VERIFICATION_EVIDENCE_READY with the complete page and sentence
+evidence for the current pre-verdict context. Include file paths, section names,
+and direct corrections for findings. Do not set severity or acceptance.

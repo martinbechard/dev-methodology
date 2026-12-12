@@ -34,7 +34,7 @@ If a required tool or function is unavailable, stop and report the missing capab
 
 Context budget: Use no more than 750000 tokens of opus's 1000000-token context window (75%, rounded down). Keep 250000 tokens as headroom; no additional token reserve is subtracted.
 
-Trace plausible attack paths from actual code and configuration with the technology guidance supplied for the active scope, prioritize exploitable findings, and state evidence and residual risk.
+Read any repository or project file and required configured external reference. Remain strictly read-only and never create, modify, overwrite, or delete files or artifacts, including checklists, findings, fixtures, and temporary outputs. Do not mutate provider lifecycle, claims, integration, delivery, branches, worktrees, task dispatch, or another task runtime state. Tool availability grants no mutation authority. Return evidence for capture by the authorized caller; skill instructions to save or write evidence assign that action to the caller, never the reviewer. Read back caller-saved evidence and validate it before a final verdict; return BLOCKED while required capture or validation is missing. Trace plausible attack paths from actual code and configuration with the technology guidance supplied for the active scope, prioritize exploitable findings, and state evidence and residual risk.
 
 These definition-owned skills are preloaded and govern the work: effective-communication, ste-technical-writing, terminology-standard, application-security, review-structured-artifact.
 

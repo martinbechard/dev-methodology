@@ -28,7 +28,7 @@ project_setup:
   documentation: "wiki" # Basic Yes. Use none for Basic No; Advanced supports wiki, specifications, or both.
   core_skill_delivery:
     mode: "by-reference"
-    source: "installed-agent-metadata"
+    source: "active-runtime" # Supplied effective mode: active-runtime or deployment. Retain installed-agent-metadata for an existing valid configuration.
   technology_skill_delivery: "by-reference"
   technology_confirmation_required: true
 

@@ -24,55 +24,63 @@ Task-ID-Evidence: historical-unknown
 
 # Coordinate Work Items
 
-Work-item coordination connects a durable provider queue to bounded delivery executions. One Dev Backlog Coordinator schedules the queue, and one root Dev Orchestrator owns each accepted item through review, verification, Commit delivery, Persistence closure, and terminal handoff.
-
 ## Authority And Roles
 
-- The Work-item content is the Work-item authority and is stored according to the Persistence provider's specific format. Provider none has no durable Work item or Persistence storage format.
-- Git records branches, commits, delivery, and cleanup eligibility; it is not a work-item provider.
-- Project guidance may load resource-claim. Its registry records active claims but does not prove review, verification, or delivery.
-- Runtime state is execution evidence, not lifecycle authority.
-- Dev Backlog Coordinator owns provider-routed queue inventory, priority, scheduling, Stalled and Blocked lifecycle decisions, stalled-delivery investigation, and terminal cleanup coordination.
-- Dev Orchestrator owns one work item after its root execution accepts Starting -> Running. It retains the item through delivery or a truthful terminal outcome.
-- Dev Backlog Coordinator and Dev Orchestrator apply the effective Persistence-selected management skill directly for lifecycle operations they are authorized to own.
-- Dev Backlog Steward is optional. It owns provider-wide inventory, normalization, archival audit, and recovery that benefits from an independent backlog context.
-- Dev Orchestrator applies the effective Commit-selected skill only after candidate review and verification accept a direct or combined commit.
-- Dev Backlog Watchdog owns scheduled read-only observation and actionable alerts. It never owns Work-item lifecycle, scheduling, delivery, recovery, claims, or cleanup.
+- The Work-item content is the Work-item authority and is stored according to the Persistence provider's specific format. Provider none has no durable item or storage format.
+- Git records branches, commits, delivery, and cleanup eligibility; it is not a work-item provider. Runtime evidences execution. The optional resource-claim registry evidences claims, never review, verification or delivery.
+- Dev Backlog Coordinator owns inventory, priority, scheduling, Stalled and Blocked decisions, stalled-delivery investigation and terminal cleanup coordination.
+- One root Dev Orchestrator accepts Starting -> Running and owns that item through delivery or truthful terminal outcome. Both roles apply the effective Persistence-selected management skill directly within their authority.
+- Optional Dev Backlog Steward handles provider-wide inventory, normalization, archival audits and independent recovery. Dev Backlog Watchdog observes and alerts only.
 
 Do not create a separate parent ledger, baton registry, waiting-execution registry, or runtime database. Do not copy this procedure into project guidance or a Dev Orchestrator definition.
 
 ## Governed Definition Work-Item Authorization
 
-An explicit user-authorized work item that names exact skill definition paths is sufficient user direction to create or modify those named skill definitions. Do not ask for a second approval for those same named definitions.
+An explicit user-authorized work item suffices for its exact named skill definition paths. Do not ask for a second approval.
 
-Each named path still requires auditable approval provenance before mutation. Preserve the authorizing work-item identity, exact named scope, and user-direction provenance in the Work-item content. The exact approved manifest and provenance are the mutation authority; do not require a separate executable approval checker.
+Record auditable approval provenance (item identity, named scope, user direction) before mutation. The exact approved manifest and provenance are the mutation authority; do not require a separate executable approval checker.
 
-A definition outside the work item's exact named scope is additional work and requires new explicit user approval and its own auditable provenance. Never widen named scope through a directory, wildcard, artifact category, generated mirror, related definition, failing test, or general repository mutation authority. Other governed definition categories continue to follow applicable project authority.
+A definition outside the work item's exact named scope is additional work requiring new explicit approval and provenance. Directories, wildcards, categories, mirrors, related definitions, failing tests and general write access never expand scope. Apply project authority to other governed categories.
 
 ## Active Execution And Capacity
 
-This skill is the single normative authority for active-execution eligibility and active-capacity accounting. Persistence managers record provider mutations and caller-supplied evidence. They do not determine whether execution is active, inspect runtime state, or calculate capacity.
+This skill is the single normative authority for active eligibility and capacity. Persistence managers record mutations and caller evidence without inspecting runtime or counting active work.
 
-Count no more than ten actively eligible work items. Ten is a hard ceiling, not a scheduling target. Reconcile Starting and Running records against current runtime state before counting them and before reserving more work. In concurrent mode, dispatch eligible Ready work from available capacity and satisfied dependencies. In SOLO mode, run exactly one separate work-item task and keep the dispatcher free of implementation work.
+Count no more than ten actively eligible work items. Count durable Starting reservations and eligible Running items. Before counting, reserving or replacing work, reconcile each Starting handoff and match each Running identity to current runtime evidence under Running Eligibility. Fill concurrent slots with dependency-satisfied Ready items. In SOLO mode, run exactly one separate work-item task and keep the dispatcher free of implementation work.
+
+### Prerequisite-Aware Recovery Selection
+
+Before any recovery selects Waiting, Blocked, or Ready, resolve every dependency and its ancestry under Ordered Series Dependency State. A directly or indirectly Blocked predecessor is a valid wait. Recovery belongs to the predecessor.
+
+- Waiting when at least one required predecessor is valid and unfinished (including Blocked), no
+  dependency path requires intervention, and no other preventing condition exists;
+- Blocked when a dependency reference is missing, malformed, self-referential, or cyclic,
+  dependency ancestry requires intervention, or another concrete cause requires help; or
+- Ready only when every declared prerequisite is satisfied, every other
+  readiness condition holds, and ordinary redispatch is safe.
+
+Record the exact dependency IDs causing Waiting or Blocked. Preserve the same canonical execution, candidate, and accepted evidence. Waiting and Blocked do not enter Ready -> Starting or Starting -> Running.
+
+This is caller-authorized lifecycle reconciliation, not a resolver side effect. The caller applies the provider-native conditional transaction and verifies readback. It moves dependency-only stored Ready or legacy Blocked to Waiting. Promote Waiting or legacy Blocked only under the Ready rule. Preserve assignments, history, unrelated content and protected states. Never reopen a terminal item or append duplicate history for an unchanged result.
 
 ### Adaptive Capacity And Finish-Lane Priority
 
-Before scheduling, choose an effective limit at or below ten from current evidence:
+Choose a limit of ten or fewer using:
 
 - expected path and shared-resource independence
 - available Coordinator, reviewer, verifier, and integration capacity
 - the current execution and context budget
 - finish-lane work that another launch would delay
 
-Reduce the limit when active items are likely to contend for the same generated outputs, shared tests, primary integration lane, provider transaction, reviewer capacity, or runtime resource. Do not fill capacity from provider count alone.
+Reduce capacity for likely contention over generated outputs, tests, integration, provider transactions, reviewers, or runtime resources.
 
-Finish-lane work has priority over new Ready scheduling when it includes an accepted candidate awaiting integration, one bounded correction awaiting its final gate, delivered work awaiting terminal provider closure, or a satisfied mechanical recovery that can immediately resume delivery. Finish the oldest compatible item first. This priority does not stop independent private-worktree work, but it prevents a new launch from taking a resource needed to finish preserved work.
+Prioritize the oldest compatible accepted candidate awaiting integration, bounded correction awaiting its final gate, pending provider delivery update, or mechanically unblocked delivery. Allow independent private work; avoid launches that would take resources needed to finish preserved work. Awaiting acceptance and Completed consume no capacity.
 
 ### Starting Handoff And Recovery Contract
 
-Starting is the durable handoff between the parent Dev Backlog Coordinator and one new root Dev Orchestrator execution. The Coordinator selects one Ready item and directly applies the Persistence-selected management skill to record Ready -> Starting atomically. The selected provider resolves the Work Item ID, protects its required resources, commits or publishes the update, and releases its coordination resources. Only after that operation is durable does the Coordinator request runtime dispatch. The Coordinator's handoff ends after that request; it does not wait for or perform Starting -> Running.
+Starting is the durable handoff. The Coordinator records Ready -> Starting atomically through the selected manager, which resolves the ID, protects resources, publishes the update and releases protection. Only then request dispatch; never wait for or perform the worker's acceptance.
 
-The new root execution independently accepts the item. Its Dev Orchestrator directly applies the Persistence-selected management skill to record Starting -> Running with the canonical execution identity before implementation begins. The provider owns its resource protection, durable mutation, and cleanup.
+The root Dev Orchestrator independently applies the manager to record Starting -> Running with the canonical execution identity before implementation begins. The provider protects, persists and cleans up.
 
 Retain this evidence in the Work-item content:
 
@@ -86,7 +94,7 @@ Launch Result: [Not attempted, Requested, Started, Failed, or Unknown]
 Canonical Execution: [runtime execution identity or None]
 ```
 
-A failed or missing runtime launch, an execution that cannot accept the provider, or an execution that stops before Running leaves the provider in Starting. Do not automatically restore Ready. The dispatcher observes the runtime task through runtime tools and reconciles the item when the task fails, disappears, or requires a decision. The Watchdog never mutates the item or launches a replacement.
+Failed or missing launch, provider refusal, or execution ending before Running leaves Starting intact. The dispatcher reconciles failure, disappearance, or decision requests through runtime tools. Never restore Ready automatically or let the Watchdog mutate or relaunch.
 
 Starting consumes active capacity until the selected Persistence manager records Running or the Coordinator records another truthful lifecycle state. A runtime launch response does not replace either provider transaction.
 
@@ -100,7 +108,7 @@ Running is actively eligible only while current runtime state proves at least on
 
 The selected Persistence manager records the canonical execution and current phase when Running begins or materially changes. It does not require routine progress refreshes, heartbeat timestamps, deadlines, or reconciliation timestamps.
 
-Running must leave active capacity when runtime observation shows that ownership ended or execution cannot continue. Restore Ready when ordinary redispatch is safe. Record Stalled when progress stopped for an unknown cause and preserved evidence needs diagnosis. Record Blocked for a known preventing cause, User Action Required for a genuine user-owned action, Awaiting Review for an accepted delivery that reached that provider state, or the applicable terminal outcome. The selected provider must record that truthful non-active state before replacement scheduling releases the capacity slot.
+Running must leave active capacity when runtime observation shows that ownership ended or execution cannot continue. Apply Prerequisite-Aware Recovery Selection for Waiting, Blocked or Ready. Use Stalled for stopped progress with unknown cause. Record User Action Required for genuine user action, Awaiting Review for accepted delivery reaching that provider state, or an evidenced terminal outcome. The manager must record that truthful non-active state before replacement scheduling releases the capacity slot.
 
 ## Resource Coordination
 
@@ -108,83 +116,80 @@ When resource-claim is loaded, use its Claim Events table and supporting rules. 
 
 Acquire the exact opaque Work Item ID only when an applicable Claim Event requires it. Use activity work for outcome work and activity update for provider mutation. Release the work-item claim with disposition done, blocked, or handoff at the activity boundary. A handoff release must complete before the next owner acquires the same ID. Path and resource claims remain independently applicable. The lifecycle state in the Work-item content remains authoritative.
 
-At each mutation or integration event, supply the smallest currently known exact path or resource manifest to the selected coordination skill. Do not request a whole-project claim when a fixed subset is known. A broader request needs an evidence-backed reason and must be narrowed or released at the first safe boundary.
+Claim the smallest known exact path or resource manifest for mutation or integration. Justify broader scope with evidence and narrow or release it at the first safe boundary.
 
-Before creating or transitioning work to User Action Required, apply resource-claim to the blocking condition when it is loaded. Confirm that a separate genuine user-owned decision remains. Structured claim outcomes and technical claim cleanup or recovery remain agent-owned and do not justify User Action Required.
+Before User Action Required, apply resource-claim if loaded and confirm a separate user decision. Structured claim outcomes and technical claim cleanup or recovery remain agent-owned.
 
 ## Work-Item Execution Record
 
-For a selected Persistence provider, use its management skill to record phase-appropriate facts in its supported ownership, open-issues, and evidence fields. For provider none, retain them in the root execution result without creating a shadow record:
+Use supported provider ownership, open-issues, and evidence fields as facts arise. For none use only the root execution result:
 
-- canonical root execution identity and root Dev Orchestrator
-- branch and worktree
-- current phase
-- Starting handoff and canonical Running execution identity while the lifecycle requires them
-- accepted candidate commit
-- delivery-wait or provider-closure-wait start time
-- applicable claim result, notification, blocking evidence, and owner
-- open issues and the owner of each next action
-- review, verification, Commit disposition, claim release, provider closure, and cleanup evidence as those events occur
-- for Stalled, last productive evidence, estimate and hard stop when present, progress gap, canonical execution, current ownership, diagnostic owner, and next investigation action
-- for Blocked, exact blocker, blocker owner, unblock condition, next-action owner, dependencies, preserved candidate, review and verification evidence, runtime state, Git state, applicable live claims, current disposition, and correction-attempt history
+- Root Dev Orchestrator, canonical execution, branch, worktree and phase; Starting handoff and Running identity while applicable.
+- Accepted commit, delivery/provider-wait start time, claims, notifications, blockers, open issues and next-action owners.
+- Review, verification, Commit, claim release, provider closure and cleanup evidence as available.
+- Stalled: last productive evidence, estimate and hard stop when present, progress gap, canonical execution, current owner, diagnostic owner and next investigation.
+- Blocked: exact cause, blocker owner, unblock condition, next-action owner, dependencies, preserved candidate, review and verification, runtime, Git, live claims, disposition and correction-attempt history.
 
-Use the effective Persistence-selected management skill when a material lifecycle state changes. Preserve the same canonical root execution and provider identity through corrections, delivery, and closeout. Runtime-specific skills may add runtime identity fields without changing Work-item authority.
+Preserve canonical execution and provider identity through correction, delivery, and closeout. Runtime mappings may add identity fields. Use the selected manager for material lifecycle changes.
 
 ## Ordered Series Dependency State
 
-Dependent Work Items must be children of one series folder when one child requires another.
-The folder's index.md coordination artifact defines required predecessor sets or ordered lanes
-for each dependent child. In an ordered lane, the required predecessors are the preceding
-members in that child's lane. An explicit predecessor set lists its members in causal-priority
-order. That order breaks reporting ties only; it does not serialize otherwise independent
-predecessors. Only the predecessors named for that child gate it. An earlier Markdown link,
-list entry, or child outside that lane is not a predecessor and does not create a dependency
-merely because it appears earlier in the index. Never use ordinary Markdown order or global
-list order to infer a predecessor or causal priority.
+Dependent Work Items belong under one series folder. Its index.md defines required predecessor sets or ordered lanes. A lane requires preceding members in that child's lane. An explicit set lists its members in causal-priority order; this breaks reporting ties only and does not serialize otherwise independent predecessors. Only the predecessors named for that child gate it. An earlier Markdown link, list entry, or child outside that lane is not a predecessor. Never use ordinary Markdown order or global list order for dependency or causal priority.
 
-Reject a new active cross-folder Work Item dependency edge. Move the related active items
-under one index-defined series through a same-series migration before dispatch. An archived
-terminal-successful predecessor already named by the series remains valid after archival when
-the index preserves its stable Work Item identity and canonical index link; that retained
-history is not permission to create a new cross-folder edge. External prerequisites are
-conditions, not Work Item dependency edges, and apply only to the genuinely affected item.
+Reject a new active cross-folder Work Item dependency edge; require same-series migration before dispatch. Read-only inventory resolves existing stable IDs across configured active queues, epics, status folders, and terminal archives. Awaiting acceptance or Completed qualifies, as does an already-named legacy Accepted or preserved historical Completed predecessor with stable Work Item identity and canonical index link. Resolution never authorizes a new cross-folder edge. External prerequisites are conditions, not Work Item dependency edges; apply only to affected items.
 
-Stored Status remains the canonical lifecycle. Resolve a dependent child's effective state
-without mutating its Work-item content:
+Stored Status remains the canonical lifecycle. Durable verified-delivery evidence satisfies an ordinary dependency. An explicit human-acceptance prerequisite requires a recorded acceptance decision for that predecessor. The stronger requirement governs duplicate edges, including implicit series order. Durable verified-delivery evidence exists for active Awaiting acceptance and
+terminal Completed. It also exists for legacy archived Accepted, preserved
+historical Completed, and same-item Ready reopened by Request changes after verified delivery.
+Resolve the complete dependency graph before scheduling, without mutating Work-item
+content and without depending on file-discovery or declaration order:
 
-1. Find the first required predecessor in the child's causal-priority order whose stored Status
-   is Blocked. Derive effective Blocked for the child and report that predecessor's opaque
-   identity as the causal Work Item ID.
-2. When no required predecessor stores Blocked but at least one required predecessor lacks a
-   terminal-successful disposition, derive effective Holding. This includes a healthy wait
-   behind a Ready, Starting, Running, or Awaiting Review predecessor.
-3. When every required predecessor has a terminal-successful disposition, use the child's own
-   stored lifecycle as its effective state.
+1. Follow each required predecessor transitively until durable verified-delivery evidence
+   terminates that path. Do not traverse historical dependency declarations beyond a delivered item or let invalid
+   historical edges reopen it.
+2. For a child stored Ready or Waiting, derive effective Blocked when any dependency path
+   reaches Stalled, Holding, User Action Required, Failed, Abandoned, or Superseded.
+   Report the actual intervention-required ancestor's opaque Work Item ID, stored state,
+   authoritative source, and the ordered dependency path from the affected child. Do not name
+   an intermediate healthy child as the cause.
+3. Otherwise, for a child stored Ready or Waiting, derive effective Waiting when at least one
+   dependency is an unfinished Ready, Starting, Running, Waiting, Awaiting Review, or Blocked
+   item. Preserve the path to the blocked predecessor when reporting a dependency wait. Waiting is a first-class active lifecycle and is ineligible for dispatch.
+4. When every declared prerequisite is satisfied, preserve stored Ready as effective Ready. Preserve
+   stored Waiting as Waiting until the Persistence authority explicitly promotes it to Ready
+   in its selected canonical location. Dependency completion never performs that promotion.
+5. Preserve the stored lifecycle of Awaiting acceptance, Completed, legacy Accepted, and every state other than Ready or Waiting.
+   Continue dependency traversal through protected unfinished nodes only to give their Ready or
+   Waiting descendants the actual causal ancestor and complete ordered path.
+
+Resolution is read-only. Only an authorized caller may persist Prerequisite-Aware Recovery Selection through its conditional transaction.
 
 Count each stored Blocked Work Item exactly once when supplying blockage-declaration inputs.
 Derived downstream effects never increment stored Blocked counts or shared-cause totals. For
 every derived effect, report the affected child Work Item ID, stored Status, effective state,
-and causal Work Item ID. Apply the declaration thresholds only through
+actual causal Work Item ID, causal stored state, authoritative source, and ordered dependency
+path. Count only eligible effective Ready items for Ready selection. Exclude Waiting from both
+Ready and Blocked counts and do not add a waiting-count operation. Apply declaration thresholds only through
 resolve-backlog-blockage.
 
-Treat any of these observations as a dependency contradiction that requires Coordinator
-attention without a downstream lifecycle write:
+Report these contradictions to the Coordinator without downstream writes:
 
-- a missing, duplicate, self-referential, unresolved, or prohibited cross-folder predecessor;
-- multiple predecessors without an explicit causal-priority order;
+- a missing, malformed, self-referential, or cyclic dependency declaration;
 - an effective state differs from this algorithm;
 - effective Blocked lacks a causal Work Item ID;
-- the causal Work Item ID is not a required stored-Blocked predecessor or is not first by the
-  child's declared causal priority;
+- the causal Work Item ID does not identify the actual intervention-required ancestor or the
+  reported dependency path does not connect the affected child to that ancestor;
 - a causal Work Item ID appears on a non-derived result; or
-- a provider copied derived Holding or Blocked into stored lifecycle when no genuine condition
-  exists on that child.
+- a provider copied derived Waiting or Blocked into stored lifecycle without caller-authorized
+  lifecycle reconciliation, or contrary to Prerequisite-Aware Recovery Selection.
 
-The resolver must not rewrite the downstream child's record to copy Blocked or Holding.
-Recalculate effective state whenever a required predecessor's stored lifecycle changes.
-Recovery changes only the record with the genuine preventing condition. A child is schedulable
-only when every required predecessor has a terminal-successful disposition and the child's own
-stored lifecycle is dispatchable under Queue Target And Scheduling.
+Missing references, malformed declarations, cycles, and self-references produce item-scoped
+effective Blocked diagnostics for affected Ready or Waiting items; unrelated valid items remain
+observable and schedulable. Duplicate IDs, invalid provider or lifecycle metadata, unsafe
+paths, and unreadable records make the provider observation fail without partial counts or
+inventory values.
+
+The resolver must not rewrite the downstream child's record. Recalculate effective state when a predecessor changes. Dispatch requires that every declared prerequisite is satisfied and the child's own effective lifecycle is Ready under Queue Target And Scheduling. Waiting never consumes active capacity and never participates in retry accounting.
 
 ## Queue Target And Scheduling
 
@@ -197,71 +202,68 @@ Obtain queue inventory, lifecycle counts, provider identities, and dispatchable 
 - Provider none has no durable inventory, count, creation, transition, or closure. Coordinate only the explicit execution and retain task-local evidence.
 - Provider UNSET or an unavailable selected skill stops before durable inventory or mutation and requests the missing project selection or capability.
 
-An unmet hard prerequisite makes the item dispatch-ineligible. When that prerequisite is an
-external condition and no bounded delivery phase can begin safely, store Blocked only on the
-genuinely affected item.
-A nonterminal required Work Item predecessor does not rewrite a downstream child's stored
-Ready lifecycle. Apply Ordered Series Dependency State to derive Holding or Blocked and to
-decide schedulability. Treat a note that predicts later overlap on an exact path, shared
-resource, or integration lane as coordination-only. A coordination-only overlap note does not
-block a safe private-worktree start.
+An unmet hard prerequisite makes the item dispatch-ineligible. Store external Blocked only on an affected item with no safe bounded phase. For Work Item dependencies use Ordered Series Dependency State for read-only derivation and authorized Prerequisite-Aware Recovery Selection for stored changes. A coordination-only overlap note does not block a safe private-worktree start.
 
-When a coordination-only note references a Blocked or Unowned item and no live claim protects the exact conflict, the candidate remains dispatch-eligible. Before scheduling, reconcile duplicate ownership or implementation evidence, preserve one canonical effort, and stop an additional launch. Coordinate an exact-path conflict at the relevant edit, shared-resource, or integration event. Defer only that event; continue non-conflicting work in isolated private worktrees.
+A predicted overlap with a Blocked or Unowned item stays eligible absent a live claim on the exact conflict. Check for duplicate ownership or implementation before scheduling; keep one canonical effort. Coordinate actual path/resource conflict at edit, shared use or integration. Defer only that event and continue independent isolated work.
 
 For a provider that supports inventory and lifecycle transitions:
 
-1. Reconcile every Starting or Running record against the active-execution contract. Record every required truthful non-active transition. Count only the remaining actively eligible items.
-2. Determine the effective scheduling limit from current evidence. Select eligible Ready items only below that limit and only when a launch will not delay compatible finish-lane work.
-3. For each selection, the parent Coordinator directly applies the effective Persistence-selected management skill to record Ready -> Starting, Starting Handoff Evidence, and scheduling evidence before requesting runtime dispatch.
-4. Request at most one root Dev Orchestrator execution for the Starting item through the applicable runtime mapping. Reuse an existing canonical execution when a prior lifecycle pause preserved it.
-5. The root Dev Orchestrator accepts ownership and directly applies the effective Persistence-selected management skill to record Starting -> Running with its canonical execution identity before implementation.
-6. Schedule only work that can begin implementation or another bounded delivery phase. Do not launch an execution merely to wait for approval, a dependency, a reviewer, a shared resource, or a delivery window.
-7. When an item leaves Starting or Running, reconcile finish-lane work and the effective limit before reserving a replacement. Never refill a vacancy from count alone.
+1. Reconcile Starting and Running against current evidence before counting or replacing work. Record required non-active transitions.
+2. Select effective Ready within the evidence-based limit and finish-lane priority.
+3. Apply Starting Handoff And Recovery Contract. Include scheduling evidence. Request at most one root Dev Orchestrator execution, reusing a preserved canonical owner.
+4. Launch only for a bounded delivery phase that can start now. Never launch merely to wait for approval, a dependency, a reviewer, a shared resource, or a delivery window.
+5. Reassess finish-lane work and the effective limit whenever an active slot opens.
 
-Stalled, Blocked, User Action Required, Holding, Awaiting Review, Completed, Failed, and Abandoned do not count toward ten. Future Ideas are not work-item states and enter coordination only after deliberate promotion creates a complete typed work item. A Starting or Running record without valid matching evidence also does not count and must be reconciled before replacement scheduling. Provider none does not synthesize a queue or capacity target from runtime state.
+Future Ideas are not work-item states; promote deliberately into complete typed items. Provider none has no synthetic queue or capacity target.
+
+## Dispatch And Execution Boundary
+
+Ready means eligible to be picked up. Investigation, implementation, candidate reconciliation,
+preview preparation, review, and verification are remaining execution work, not separate Ready
+states or prerequisites for Ready.
+
+Before dispatch the harness or Coordinator checks recorded lifecycle, dependencies, capacity, authorization and canonical ownership. Leave candidate correctness, deployed comparison, previews, review and verification to the execution. Pending later delivery approval permits an otherwise authorized start.
+
+At startup or resumption, the assigned execution first ascertains remaining work from current item content, workspace, candidate and evidence. Preserve valid results and startup transitions. Perform checks within scope; report a blocker only when an observed condition prevents safe progress; unfinished checks
+alone are not that condition. Request delivery approval when the candidate is reviewable.
 
 ## New Work-Item Discovery
 
-The Coordinator discovers new work through current provider inventory. Item creation sends no routine task message and does not reserve capacity or start delivery. Before dispatch, reconcile dependencies, capacity, lifecycle state, and any existing canonical execution from authoritative records.
+Discover new items in current provider inventory. Creation neither sends routine messages nor reserves or starts work. Apply normal scheduling checks.
 
 ## Effective Commit Delivery And Persistence Closure
 
 Dev Orchestrator owns temporal delivery order. The selected Commit and Persistence skills own their respective procedures.
 
-For main-branch integration, start from current main and designate this fresh branch as the Work-item integration and cleanup branch. Integrate only accepted commits or their exact accepted paths. Do not import cumulative branch ancestry merely to preserve provenance; record the source-to-integration mapping instead. Keep Git integration and terminal provider completion distinct. Cleanup is eligible only after the fresh Work-item integration branch is fully merged. A prior candidate branch used only as a non-ancestral content source is not the Work-item cleanup branch.
+For main, merge the accepted feature directly into the configured main branch and test in the primary checkout. On conflict merge main into the existing feature and retry. Do not create integration branches or worktrees. Do not import cumulative branch ancestry merely to preserve provenance. Assess the original feature branch and worktree for cleanup only after durable verified delivery, successful provider update and proof no unique work remains.
 
-1. Require Dev Coder to return a clean verified candidate commit without applying terminal Commit delivery or provider mutation.
-2. Obtain fresh independent source review and source verification for every candidate. Return correctable findings to the original Dev Coder and repeat those gates on the replacement.
-3. When multiple accepted candidates must be combined, use Dev Merge Coordinator, then obtain fresh post-combination review and complete verification. A single accepted candidate remains the direct commit.
-4. Apply or resume the effective Commit-selected skill only after candidate review and source verification accept the direct or combined commit.
-5. Preserve AWAITING_REVIEW with the same delivery identity while review, checks, dependency order, correction, merge, or final observation remains pending.
-6. When Commit first returns AWAITING_REVIEW for a selected provider, Dev Orchestrator applies the effective Persistence-selected management skill exactly once to record the nonterminal lifecycle AWAITING_REVIEW. Include delivery identity, publication reference, accepted commit, completed checks, and pending gates.
-7. On a repeated observation of the same delivery identity and Commit handoff, reconcile the existing update instead of repeating it. Never request lifecycle COMPLETED from an AWAITING_REVIEW handoff.
-8. Resume the same effective Commit-selected skill until it returns READY or BLOCKED.
-9. Only after the effective Commit-selected skill returns READY, Dev Orchestrator applies the effective Persistence-selected management skill exactly once for the distinct terminal lifecycle COMPLETED update. Reconcile an already successful terminal update instead of repeating it.
-10. Provider file closure uses its file manager. GitHub and GitLab closure use their own provider identities. Placeholder providers preserve BLOCKED. Provider none records terminal evidence only in the task result.
-11. Send the parent only the final outcome or one specific Coordinator decision the Orchestrator cannot make. Keep provenance, review, verification, Commit, provider, claim, and cleanup evidence in their authoritative durable records.
-12. The parent consults those records when needed, performs only cleanup proven safe by the terminal result, then obtains fresh provider inventory and schedules eligible replacement work.
+1. Dev Coder returns a clean verified candidate commit without terminal Commit delivery or provider mutation. Obtain fresh independent source review and verification for each candidate; send correctable findings to its coder and repeat both gates on the replacement.
+2. Dev Merge Coordinator combines multiple accepted candidates when necessary. Obtain fresh post-combination review and complete verification. Use a single accepted candidate directly.
+3. Apply or resume the effective Commit-selected skill only after candidate review and source verification accept the direct or combined commit.
+4. Preserve AWAITING_REVIEW with the same delivery identity through pending review, checks, dependency order, correction, merge or final observation. For a selected provider, at first such handoff the Orchestrator records nonterminal AWAITING_REVIEW once through the selected manager with delivery identity, publication reference, accepted commit, completed checks and pending gates. Reconcile repeat observations. Never request terminal or acceptance-pending delivery from this handoff.
+5. Resume the same Commit skill to READY or BLOCKED. Only after the effective Commit-selected skill returns READY does the Orchestrator apply the effective Persistence-selected management skill exactly once for the distinct delivery update. Reconcile earlier success; never repeat the transaction.
+6. A provider that exposes delivery acceptance records active Awaiting acceptance. Others record terminal Completed. Both remain capacity-free and satisfy ordinary delivery prerequisites. File requires a versioned acceptance binding. GitHub and GitLab record terminal Completed with their existing provider-native evidence. Placeholders preserve BLOCKED. Provider none records terminal evidence only in the task result as Completed without provider mutation. Commit never accepts or archives the Work item.
+7. Follow Task Communication. Keep provenance and gate evidence in durable records. Parent confirms safe cleanup, refreshes inventory and schedules eligible replacements.
 
-Keep claim release, Commit delivery, and Persistence closure as distinct operations. One cannot substitute for another. If a provider update fails or is ambiguous, preserve the Commit handoff and reconcile the same Persistence transaction before resuming delivery.
+Keep claim release, Commit delivery, and Persistence closure as distinct operations. Closure records delivery; human acceptance, archive movement and runtime cleanup are separate. On ambiguous or failed provider update, preserve the Commit handoff and reconcile that transaction before resuming.
 
 ### Candidate Recovery
 
-Preserve candidate recovery evidence in authoritative Git, review, and verification records and in the Work-item content. Do not copy that history into task messages. After a mechanical or shared-resource unblock, reconcile the preserved candidate against current integration state once. Rerun only integration-sensitive checks and review required because combined bytes changed meaning.
+Keep recovery evidence in Git, review, verification and Work-item records. After mechanical or shared-resource unblock, reconcile once against current integration state. Rerun only integration-sensitive checks and review where combined bytes changed meaning.
 
 ### Review And Verification Availability
 
-Assign one reviewer and one verifier with a finite response deadline. If either becomes unavailable or fails to return a terminal verdict, preserve partial evidence and replace the unavailable Agent once. If the replacement also fails, the parent Coordinator chooses one evidence-backed recovery disposition. Review availability failure is not a source finding.
+Give one reviewer and one verifier finite deadlines. Preserve partial evidence and replace an unavailable or nonresponding agent once. On a second failure the Coordinator chooses an evidence-backed recovery. Availability failure is not a source finding.
 
 ## Verification
 
-Follow the project's targeted-test policy. Map each acceptance criterion to the cheapest test that proves it. Select tests from changed behavior and actual dependency paths. Do not add a broad suite merely because several items were delivered together. Do not build a simulator when a real disposable repository, fixture, or focused assertion proves the boundary.
+Map each acceptance criterion to the cheapest proving test under project policy. Select by changed behavior and actual dependencies. Prefer real disposable repositories, fixtures or focused assertions to simulators. Batch delivery alone never warrants broad tests.
 
 ### Combined Regression Sets
 
 Run focused tests, review, and verification for each item. Merge each accepted item independently. Do not delay an accepted merge for a later system-wide regression.
 
-The Coordinator may group explicitly related items into one combined regression set. Record the selected items. After every selected item is present on main, run the system-wide regression once against the main commit that contains them all. Record that commit with the result.
+For a Coordinator-selected regression set, record the explicitly related items. After every selected item is present on main, run the system-wide regression once against that commit. Record that commit with the result.
 
 If the combined regression finds a distinct defect, record it against the tested main commit and route it normally. Do not automatically invalidate focused evidence for unrelated work items.
 
@@ -288,53 +290,51 @@ Classify a preventing condition before selecting lifecycle or recovery:
 - review availability failure: preserve candidate evidence and apply the bounded replacement rule
 - unrelated baseline failure: retain evidence without expanding current scope
 
-Use Blocked only when the requested outcome cannot safely progress in the current bounded recovery and the record names cause, owner, and unblock condition.
-
 ## Stalled Investigation And Blocker Handoff
 
-Stalled is a nonterminal provider state for an item that is not making progress while the causal blocker remains unknown. Quiet or slow work is not Stalled by itself. A source-backed progress gap, crossed estimate, hard stop, or other observed anomaly must support the classification.
+Use nonterminal Stalled for an evidenced progress gap, crossed estimate, hard stop or anomaly whose cause is unknown. Quiet or slow work alone is insufficient.
 
-A failed, stopped, or missing canonical execution requires immediate reconciliation. It leaves a Starting item in Starting until the Coordinator selects recovery, but it cannot preserve Running by itself. Dev Backlog Watchdog reports suspected Stalled evidence but never chooses or mutates the lifecycle result. Dev Backlog Coordinator decides and directly applies the selected manager.
+Immediately reconcile failed, stopped, or missing execution. Starting remains reserved pending recovery; Running needs active evidence. Watchdog reports suspicions; Coordinator decides and applies the manager.
 
 The Coordinator chooses exactly one evidence-backed disposition:
 
-1. Restore Running only when the same canonical owner resumes safely, runtime tools show active execution, durable records are consistent where needed, and capacity remains below the effective limit.
-2. Restore Ready when ownership ended and normal redispatch is required.
-3. Set Blocked when a concrete cause and Coordinator-owned next action are known.
-4. Set User Action Required when a concrete user-owned action and exact question exist.
-5. Record an applicable terminal disposition when matching evidence exists.
+1. Restore Running only with the same safely resumed owner, active runtime evidence, consistent applicable durable records and available capacity.
+2. When ownership ended or dependencies prevent safe resumption, apply Prerequisite-Aware Recovery Selection.
+3. With retained ownership and a known non-dependency cause, select Blocked and record the Coordinator's next action.
+4. For concrete user action, record User Action Required and one exact question.
+5. Record a matching evidenced terminal outcome.
 
 A retained Stalled owner must not resume repository or provider mutation until the Coordinator records Stalled -> Running.
 
-When Dev Orchestrator recognizes a concrete blocker, it stops unsafe work, preserves durable evidence, obtains truthful resource disposition, and sends one decision request to the Coordinator containing only the affected Work Item ID, blocker, owner, unblock condition, requested Coordinator action, and whether resumption is safe. The Coordinator consults durable records when more evidence is needed.
+On a concrete blocker the Orchestrator stops unsafe work, preserves evidence, resolves resources and sends one decision request: Work Item ID, blocker, owner, observable unblock condition, requested Coordinator action, and safe resumption status.
 
 ## Blocked Reconciliation And Disposition
 
-Reconcile a Blocked item when runtime or provider observation shows a changed unblock condition, missing disposition, or required Coordinator decision. Consult only the durable evidence needed for that decision. The Watchdog never chooses a lifecycle outcome.
+Reconcile changed unblock conditions, missing dispositions and specific decisions using only necessary evidence. Watchdog alerts; Coordinator decides.
 
 ### Mandatory Ordinary Blocked Recovery
 
-Outside a declared backlog crisis, Dev Backlog Coordinator owns the complete recovery loop for every Blocked item. Blocked is an instruction to diagnose and act, not a storage destination.
+Outside a declared crisis, the Coordinator owns recovery for every Blocked item. Apply Dispatch And Execution Boundary. For ordinary unfinished execution work apply Prerequisite-Aware Recovery Selection without waiting for investigation or verification. Assign that work to the execution only when the rule selects Ready and scheduling checks permit pickup. For an observed preventing condition:
 
-1. Read current provider, canonical execution, candidate, worktree, review, verification, dependency, acceptance-criteria, Git, and resource-coordination evidence.
-2. Reproduce or otherwise confirm the preventing condition. Correct stale, contradictory, over-scoped, or incomplete work-item content before changing implementation.
-3. Complete bounded technical investigation and mechanical recovery. The Coordinator may directly correct other files already authorized by the original request and standing directives when those corrections are necessary to make the item runnable. Do not widen the requested outcome or governed-definition authority.
-4. Reuse preserved candidates and accepted gates where their bytes and assumptions remain valid. Record the recovery decision in the provider; do not send or reconstruct a separate recovery-history receipt.
-5. Use User Action Required only when bounded diagnosis isolates one concrete user-owned decision, authority grant, action, risk acceptance, or fact. Record one exact question and synchronize the canonical task to a Waiting for User title. Technical uncertainty or Coordinator inexperience is not user work.
-6. When recovery makes dispatch safe, preserve the same canonical execution and record Blocked -> Ready, then Ready -> Starting as two serialized provider transitions. A direct Blocked -> Running transition is prohibited.
-7. The preserved root Dev Orchestrator independently records Starting -> Running when capable of proceeding. If it still cannot proceed, it records a new Blocked handoff with the current exact cause, owner, evidence, and observable unblock condition.
-8. The Coordinator remains responsible until the item has accepted Running, returned a new truthful Blocked handoff, entered User Action Required, or reached a justified terminal disposition.
+1. Read current provider, canonical execution, candidate, worktree, review, verification, dependencies, acceptance criteria, Git and resource evidence.
+2. Confirm or reproduce the cause. Correct stale, contradictory, over-scoped or incomplete Work-item content before implementation.
+3. Perform bounded technical investigation and mechanical recovery. Correct files within original authority as needed for runnable work; never widen outcome or governed-definition scope.
+4. Reuse valid candidate bytes and accepted gates if assumptions hold. Record recovery in the provider only.
+5. Use User Action Required only after diagnosis isolates a user-owned decision, permission, action, risk or fact. Record one exact question and synchronize the Waiting for User title.
+6. On correction or reclassification apply Prerequisite-Aware Recovery Selection. If the rule selects Ready, preserve identity and record Blocked -> Ready, then Ready -> Starting separately. If the rule selects Waiting or Blocked, record it without startup. Never skip from Blocked to Running.
+7. Only after Ready -> Starting may the preserved root independently accept Starting -> Running when capable. Otherwise record a truthful Waiting or Blocked handoff with exact cause, owner, evidence and observable trigger.
+8. The Coordinator remains responsible until the item has accepted Running, returned a new truthful Waiting or Blocked handoff, entered User Action Required, or reached a justified terminal outcome.
 
-Lifecycle-only churn, a replacement canonical task, an unchanged vague blocker, or another retry without a finding-linked recovery plan does not satisfy this procedure. Declared backlog-crisis recovery follows resolve-backlog-blockage instead of this ordinary restart loop.
+Reject lifecycle churn, replacement tasks, vague blockers and retries without a finding-linked plan. For a declared crisis apply resolve-backlog-blockage.
 
-Alert the Coordinator when evidence shows a satisfied unblock condition, agent-actionable recovery, exhausted corrections without a disposition, malformed or inconsistent evidence, or an incorrect next-action owner. After exhausted corrections, the Coordinator records exactly one outcome:
+Alert for satisfied triggers, agent-owned recovery, exhausted corrections without disposition, malformed or inconsistent evidence, or wrong ownership. After exhausted corrections record one outcome:
 
 1. A concrete recovery action, owner, evidence, and links to unresolved findings.
 2. One fresh bounded retry plan linked to every unresolved finding.
 3. A genuine user-owned decision with an exact question, options, tradeoffs, and unattended boundary.
 4. Continuing Blocked with a concrete dependency, owner, and observable reconciliation trigger.
 
-Reject a vague or indefinite outcome. Preserve execution identity, candidate, review, verification, Git, claim, and attempt history across resumption.
+Retain identity, candidate, reviews, verification, Git, claims and attempt history.
 
 ## Parent Review
 
@@ -347,55 +347,67 @@ Dev Backlog Coordinator obtains fresh inventory and reviews the queue when:
 - a claim owner sends a release or recovery notification
 - the Watchdog reports an actionable condition
 
-During review, reconcile active capacity, eligible Ready work, Stalled and Blocked inventory, dependencies, accepted commits awaiting delivery, completed deliveries awaiting closeout, execution identity, and applicable claim results. Do not create a second registry.
+Reconcile capacity, eligible Ready, Stalled, Blocked, dependencies, accepted commits awaiting delivery, Awaiting acceptance deliveries, execution identities and applicable claims in existing records.
 
 ## Dedicated Read-Only Watchdog
 
-When the user requests background supervision for a sustained queue, the parent may assign one dedicated watchdog execution under the Dev Backlog Watchdog Role. The watchdog never performs scheduling or recovery. It observes and reports. It remains outside the provider queue and active capacity and is not a durable record or substitute Coordinator.
+For requested sustained supervision the parent may assign one dedicated Dev Backlog Watchdog outside the provider queue and active capacity. It never performs scheduling or recovery or replaces durable records or the Coordinator.
 
-The Watchdog observes runtime state first. It reads provider, Git, and applicable resource records only when a specific anomaly or Coordinator decision requires them. For provider none, it reads only task-local evidence. It evaluates:
+Observe runtime first. Consult durable records for a specific anomaly or decision, using only task-local evidence for none. Check:
 
-- overdue Starting reconciliation
-- provider Running without active runtime execution
-- estimates, hard stops, and latest evidence-bearing progress
-- suspected stalls and recorded Stalled exit conditions
-- every Blocked item's blocker, unblock condition, owner, dependencies, candidate, review and verification, runtime and Git state, claims, attempts, and disposition
-- accepted work stranded before Commit delivery
-- READY Commit delivery awaiting provider closeout
-- every terminal task associated with the observed Coordinator campaign
-- terminal provider evidence, live and released claims, worktree disposition, delivery and cleanup branch disposition, source-branch disposition, unresolved notifications, and runtime archival state
-- stale, unsafe, or unnecessarily broad claims when resource-claim is loaded
+- Overdue Starting, Running without live execution, estimates, hard stops, latest productive evidence, suspected stalls and Stalled exit conditions.
+- Every Blocked cause, trigger, ownership, dependencies, candidate, review, verification, runtime, Git, claims, attempts and disposition.
+- Accepted work stranded before Commit, or READY awaiting provider closeout.
+- Every terminal task in the observed Coordinator campaign: disposition, live/released claims, worktree, delivery/cleanup and source branches, notifications and runtime archival.
+- Stale, unsafe or oversized claims if resource-claim is loaded.
 
 Every cycle obtains the current Blocked inventory. Reconcile each Blocked item far enough to classify it as acknowledged active recovery, an unchanged concrete user or external wait, or unattended agent-actionable recovery. Runtime-first observation limits unnecessary durable reads; it does not permit skipping the Blocked inventory or carrying a prior classification forward without current provider and runtime evidence.
 
-Alert when current evidence shows agent-owned recovery without an active owner, a missing or invalid next-action owner or observable trigger, a satisfied dependency or unblock condition, exhausted corrections without a current disposition, or preservation evidence contradicted by Git or runtime state. Suppress a repeat alert only while acknowledged recovery remains actively owned or the same concrete user or external trigger remains unsatisfied.
+Alert on unowned agent recovery, missing or invalid owner or trigger, satisfied dependency/unblock, exhausted corrections without disposition or preservation contradicted by Git/runtime. Suppress repeats only during actively owned acknowledged recovery or an unchanged unsatisfied user/external trigger.
 
 When a runtime mapping defines task titles, compare every observed canonical task title with the current Work-item lifecycle and material Running phase, and compare each observed bounded verifier title with its current runtime outcome. Title drift requires a Coordinator decision even though it never changes lifecycle authority, active capacity, or delivery evidence.
 
 Reconcile a terminal task only when runtime observation indicates incomplete cleanup or another specific decision. Consult its durable provider, Git, claim, and archival records as needed; do not construct a repeated cycle history.
 
-A source branch may remain deliberately preserved only when current evidence proves that it is non-ancestral or non-equivalent. Retain that evidence-backed disposition without another alert after the Coordinator acknowledges the same evidence and required action. Alert again when the evidence or required action changes. A preserved source branch never suppresses an independently authorized alert to remove its clean terminal worktree.
+Preserve a source branch only with current non-ancestry or non-equivalence evidence. After acknowledgement alert again only on changed evidence or action. A preserved source branch never suppresses an independently authorized alert to remove its clean terminal worktree.
 
-When a runtime mapping supports execution archival, an archival pause may suppress only archival for the exact named runtime executions validated by that mapping. It never suppresses provider closeout, claim reconciliation, worktree cleanup, delivery-branch cleanup, source-branch cleanup, notification, or another terminal action.
+An archival pause suppresses only archival of named executions validated by the runtime mapping. Continue provider closeout, claims, worktree and branch cleanup, notifications and other terminal actions.
 
-The Watchdog is read-only. It must not change repository files, Work-item content, lifecycle state, claims, runtime state, branches, worktrees, or shared resources. It must not schedule work, integrate changes, perform cleanup, or run expensive or live verification.
+The Watchdog must not change repository files, Work-item content, lifecycle state, claims, runtime state, branches, worktrees or shared resources. Prohibit scheduling, integration, cleanup and expensive or live verification.
 
-Notify the Coordinator only when a specific decision is required. Send the affected Work Item ID, reason, and smallest recommended action without copying durable evidence into the message. When no decision is required, send nothing. If the Watchdog is unavailable, the parent performs the review directly and does not create a replacement ledger.
+Notify the Coordinator only when a specific decision is required. Send ID, reason and smallest recommended action; keep evidence in its records. When no decision is required, send nothing. If unavailable, the parent reviews directly without a new ledger.
 
 ## User Decisions And Terminal State
 
-A user answer resolves a decision gate once; it does not prove delivery. Record the exact answer and provenance through the selected Persistence manager. Route approved work to Ready, deferred work to Holding, and declined work to the applicable terminal disposition. Provider none retains the answer in task-local evidence.
+A user answer resolves a decision gate once; it does not prove delivery. Record the exact
+answer and provenance through the selected Persistence manager. Route approved work through
+prerequisite-aware lifecycle selection: select Waiting when valid prerequisites remain
+unfinished, preserve or select Blocked when dependency ancestry requires intervention, and
+publish Ready only after every declared prerequisite is satisfied and all other
+readiness conditions hold. Route deferred work to Holding and declined work to the applicable
+terminal disposition. Provider none retains the answer in task-local evidence.
 
 For approved work with an existing canonical execution:
 
-1. Preserve the execution identity and existing evidence, then send one resumption request to the Coordinator.
-2. For a selected provider, the Coordinator records User Action Required -> Ready and, when scheduling permits, Ready -> Starting for that same execution.
-3. The same root Dev Orchestrator accepts Running and records Starting -> Running before repository mutation resumes.
-4. The parent acknowledges reconciliation in the existing execution context. The user does not repeat the answer elsewhere.
+1. Preserve identity and evidence. Send one resumption request to the Coordinator.
+2. Apply the preceding prerequisite decision for the same execution. For approved eligible work the Coordinator records User Action Required -> Ready; when scheduling permits, it records Ready -> Starting only when Ready was selected.
+3. Only after Ready -> Starting does the same root independently record Starting -> Running before resuming mutation. Waiting and Blocked retain identity and evidence without startup.
+4. Parent acknowledges reconciliation in the existing context. The user does not repeat the answer elsewhere.
 
 Preserve out-of-sequence work as evidence. Reconcile provider state, claims, commits, review, verification, and delivery. Resume only after Running is durable and ordinary gates still pass.
 
-Completed requires Commit READY, required independent review, focused verification, and terminal evidence through the effective Persistence-selected management skill when a provider exists. Provider none records equivalent evidence in the execution result. Runtime cleanup is eligible only after this terminal contract is satisfied.
+Awaiting acceptance is verified delivery pending human disposition. It requires Commit READY,
+required independent review, focused verification, and durable delivery evidence through the
+effective Persistence-selected management skill. Completed is terminal success, either from an
+explicit acceptance or from a provider without delivery acceptance. Provider none records
+equivalent Completed evidence in the execution result. Both states are capacity-free and satisfy ordinary delivery prerequisites. Verified delivery remains sufficient for those prerequisites after Request
+changes returns the source item to Ready for a provider that supports that action.
+
+Explicit human acceptance moves a capable provider from Awaiting acceptance to terminal Completed.
+Accepted remains readable legacy compatibility history and is not a new transition target.
+Historical archived Completed remains historical and never gains an inferred decision. Runtime
+cleanup may proceed after Awaiting acceptance delivery is durable; runtime execution cleanup never
+implies Work-item acceptance or archive movement.
 
 ## Task Communication
 

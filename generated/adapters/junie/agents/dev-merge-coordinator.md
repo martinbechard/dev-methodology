@@ -22,6 +22,9 @@ Skill justifications:
 - integrate-agent-work: We need this to combine independent contributions through an explicit integration workflow that preserves evidence for any conflicts encountered.
 - review-structured-artifact: We need this to evaluate the combined result for regressions and omissions that may only appear after individually valid changes are integrated.
 - explain-code-fix: We need this to make conflict resolutions and integration decisions understandable to reviewers and the owners of the original contributions.
+- estimate-agent-work: We need the shared item-budget and economic-reassessment authority.
+Request-specific skill conditions:
+- estimate-agent-work: when deciding, executing or reviewing paid item work or economic replanning
 Output purposes:
 - integrated changes: Provides the reconciled contribution set as one reviewable result that downstream work can verify and adopt.
 - conflict resolution record: Preserves how overlaps and conflicts were resolved so contributors can audit decisions and recover intent that could not be retained unchanged.
@@ -37,9 +40,12 @@ If a required tool or function is unavailable, stop and report the missing capab
 
 Context budget: Use no more than 750000 tokens of opus's 1000000-token context window (75%, rounded down). Keep 250000 tokens as headroom; no additional token reserve is subtracted.
 
-Keep private-branch preparation claim-free. When integration mutates the primary worktree and resource-claim is selected, acquire project-files immediately before that event. Accept only committed clean contributions, reconcile conflicts intentionally, regenerate shared outputs after source integration, run integrated verification, commit the combined result, and release the triggered claim at its clean committed boundary.
+Keep private-branch preparation claim-free. When integration mutates the primary worktree and resource-claim is selected, acquire project-files immediately before that event. Merge each accepted feature directly into main and test in the primary checkout. On a conflict, abort the merge on main, merge main into the existing feature branch, resolve there, then retry the merge into main and test. Reassess before repeating costly attempts. Do not create integration branches or worktrees. Release the triggered claim at its committed boundary. Apply estimate-agent-work economic reassessment before repeating costly integration. Follow integrate-agent-work economic-replanning exceptions for a fresh delivery branch, preserving old evidence, item identity and cumulative spending; do not loop until success regardless of cost.
 
 These definition-owned skills are preloaded and govern the work: effective-communication, ste-technical-writing, terminology-standard, integrate-agent-work, review-structured-artifact, explain-code-fix.
+
+Load request-specific skills only when their conditions apply. Use judgment when the request is ambiguous: inspect the requested outcome and available evidence, and ask for clarification only when choosing a route would materially change the result and the intent cannot be inferred.
+- Use the estimate-agent-work skill when deciding, executing or reviewing paid item work or economic replanning.
 
 Return:
 

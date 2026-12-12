@@ -1,3 +1,21 @@
+<!--
+Copyright (c) 2026 Martin.Bechard@DevConsult.ca
+Artifact-ID: 364d2741-8668-452d-a979-93ebb918afd5
+Created-UTC: historical-unknown
+Creating-Agent: historical-unknown
+Runtime: historical-unknown
+Dispatched-Model: historical-unknown
+Reasoning-Effort: historical-unknown
+Task-ID: historical-unknown
+Artifact-ID-Evidence: migration-assigned
+Created-UTC-Evidence: historical-unknown
+Creating-Agent-Evidence: historical-unknown
+Runtime-Evidence: historical-unknown
+Dispatched-Model-Evidence: historical-unknown
+Reasoning-Effort-Evidence: historical-unknown
+Task-ID-Evidence: historical-unknown
+-->
+
 # Project Wiki Page Schema
 
 Every repository wiki lives under docs/wiki and uses a small standard page set plus topic folders and domain topic pages.
@@ -47,7 +65,7 @@ Run the leaf-link pass after creating or updating a durable leaf page. Use repos
 
 Do not accept a broad page just because it is coherent. If it contains several meaningful leaf candidates, either create the leaves, link existing leaves, link upstream-owned coverage, or record explicit deferrals.
 
-Raw source ingest should produce entity leaves for products, companies, model families, specific models, frameworks, techniques, protocols, standards, workflows, notable features, security issues, and other named concepts that may recur independently. If a raw source mentions an entity without enough explanation, add a compact baseline from focused research and cite the sources used.
+Raw source ingest should produce entity leaves for products, companies, model families, specific models, frameworks, techniques, protocols, standards, workflows, notable features, security issues, and other named concepts that may recur independently. Apply the context decision in [Raw Source Ingest](../SKILL.md#raw-source-ingest) before enrichment. Adequate target or linked overview context needs no background research or duplicated basics; research only a material missing explanation and retain its raw provenance.
 
 Monthly digests live under docs/wiki/digests. Each month page may keep dated entries for when information was added or modified, but the entry text should summarize the content that changed instead of listing page or file changes. Use one digest entry per independently changing item or closely coupled product family; do not bundle unrelated items into one dated paragraph. For example, do not discuss multiple companies in one digest entry unless they are part of the same joint story, such as a partnership, acquisition, coordinated release, or directly comparative event; appearing in the same source article or collection batch is not enough. Monthly digest Current Understanding entries must appear in reverse chronological order by entry date, newest first; keep same-date entries in stable content order unless a clearer local grouping is needed. Each entry should stay at most three lines, link to the relevant entity leaf, and leave detailed background in that leaf.
 
@@ -128,5 +146,5 @@ During review, audit for bundled leaf concepts before accepting a topic page. A 
 - Do not use comparative steady-state language such as enhanced, revised, old, or new unless describing a historical migration.
 - Do not invent fallback behavior, source paths, test names, or backlog status.
 - If a source is missing or unresolved, say Not yet identified.
-- If there are no unresolved questions, say No open wiki questions are recorded for this topic.
+- If there are no unresolved questions, use a clear empty-state sentence, such as No open questions. For machine-readable question inventories, use that sentence, No unresolved questions, None, or the legacy No open wiki questions are recorded wording. Put references to another page’s questions in Related Wiki Pages or use a standalone See [Owner](owner.md#open-questions). pointer; a pointer is not a second owned question.
 - Keep pages concise enough for agents to load together with the source documents.

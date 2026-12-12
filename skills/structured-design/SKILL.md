@@ -16,181 +16,38 @@ metadata:
 
 # Structured Design
 
-Write structured markdown using explicit item types and nested assertion lines.
-
-## When To Use
-
-Use this skill for:
-
-- design documents
-- architecture notes
-- prompt-chain descriptions
-- implementation structure writeups
-- work breakdown structures
-- execution plans
-- design clarification passes
-
-Use it for both architecture and design documents, but keep those two scopes
-distinct.
+Use typed, nested assertions for architecture, component or workflow design, prompt chains, implementation structure, plans and design clarification.
 
 ## Create Structured Design
 
-Use design-response mode by default when the request asks to formulate,
-propose, explain, or design something without explicitly requesting a durable
-artifact.
+Use design-response mode by default for “formulate”, “propose”, “explain” or “design” without an explicit artifact request. Return structured Markdown. Do not create a design file merely because design content was requested. Do not invent a filename or path for response-only design content.
 
-- Return the structured Markdown design to the requestor.
-- Do not create a design file merely because design content was requested.
-- Do not invent a filename or path for response-only design content.
+Use artifact-authoring mode when the request explicitly asks to create, author, revise or maintain a design artifact. This includes updating an existing authoritative design document as part of authorized implementation. Respect file ownership and configured resource coordination. Use the requested path, an existing authoritative artifact, or the repository's placement mechanism. If these cannot resolve a path, report the placement blocker.
 
-Use artifact-authoring mode when the request explicitly asks to create,
-author, revise, or maintain a design artifact.
+| Request | Result |
+| --- | --- |
+| Design an authentication system. | Return the design in the response. |
+| Create docs/design/authentication.md. | Author the named file. |
+| Update the existing component design while implementing this change. | Revise the authoritative design. |
+| Create a design document. | Use the repository's file-placement mechanism rather than inventing a path. |
 
-- Writing or editing the appropriate file is allowed.
-- This includes updating an existing authoritative design document as part of
-  an authorized implementation workflow.
-- Follow the repository's file-placement and ownership rules plus the project-selected resource-coordination policy when enabled.
-- Use the requested path, an existing authoritative artifact, or the
-  repository's file-placement mechanism. Do not choose an arbitrary path.
-- If none of those authorities resolves a path, report the placement blocker
-  rather than inventing a filename or directory.
+## Design scope
 
-Examples:
+Root items identify what exists, is required, or must be done. Nest assertions about each item under it. Architecture explains and justifies the smallest system split, responsibilities, interactions, real boundaries and boundary-shaping technology choices. Use one component when sufficient and explicitly identify absent cross-component boundaries. Add infrastructure only for a demonstrated need. Include implementation detail only to explain a boundary or major tradeoff. Describe expertise in human terms without tool IDs or skill slugs.
 
-- **Request:** Design an authentication system.
-  - **Behavior:** Return the structured design in the response.
-- **Request:** Create docs/design/authentication.md.
-  - **Behavior:** Author that requested file.
-- **Request:** Update the existing component design while implementing this
-  change.
-  - **Behavior:** Edit the existing authoritative design artifact as part of
-    the authorized workflow.
-- **Request:** Create a design document.
-  - **Behavior:** Use the repository's file-placement mechanism rather than
-    choosing an arbitrary filename or path.
-
-## Core Model
-
-The format has two layers:
-
-1. Root-level items
-2. Nested assertions about those items
-
-Root-level items state what exists, what must exist, or what must be done.
-Nested assertions state what is true about that item.
-
-## Architecture Versus Component Design
-
-Use `architecture` for system shape and boundary decisions.
-
-Architecture should cover:
-
-- the main parts of the system
-- the boundaries between those parts
-- how those parts interact
-- the responsibilities of each part
-- major technology choices when they affect boundaries or interaction shape
-- why this decomposition is the right one
-
-Architecture should answer:
-
-- what are the main parts
-- where are the real boundaries
-- how do those parts connect
-- why is this system split the right split
-
-When choosing the architecture shape:
-
-- use one component if one component cleanly serves the full functionality
-- do not add frameworks, persistence, services, or integration points unless
-  there is a real boundary need
-- if there is no real cross-component boundary, make that explicit
-- keep expertise descriptions human-readable and do not use skill names,
-  slugs, or tool IDs
-
-Architecture should not drift into low-level implementation detail unless that
-detail is needed to explain a boundary or a major tradeoff.
-
-Use `component design` for how one chosen part or one chosen workflow should
-work after the architecture is already chosen.
-
-Component design should cover:
-
-- the full workflow of the component or process
-- the information it reads, writes, and transforms
-- the rules and constraints it must follow
-- the prompts, files, commands, or modules it uses when relevant
-- the definition of good for the artifact or process
-- the test cases or review checks that show the design is sound
-
-Component design should answer:
-
-- how this chosen part works
-- what it reads and writes
-- what steps it follows
-- what rules it must obey
-- how we know it is good
-
-For process-heavy components, identify meaningful input and output boundaries, transformations, dispatch decisions, failure ownership, and cohesive sub-processes. Split a process when parts change independently or have distinct contracts; do not split only to make the diagram larger.
-
-Component design should assume the architecture is already chosen. It should
-not quietly redesign the system boundary unless the task is explicitly to
-revise the architecture.
+Component design elaborates an accepted boundary. Explain and justify the whole workflow, inputs, outputs, transformations, dispatch, failure ownership, responsibilities, constraints, prompts, files, commands, modules, acceptance criteria and checks. Split independently changing processes or distinct contracts. Revising architecture requires explicit scope.
 
 ## Root-Level Item Types
 
-Use the smallest set that fits:
+Choose the fewest types that fit. Introduce a type only if the existing ones are insufficient.
 
-- `REQUIREMENT`
-- `GOAL`
-- `SUBGOAL`
-- `TASK`
-- `ENTITY`
-- `MODULE`
-- `CLASS`
-- `FUNCTION`
-- `SCRIPT`
-- `PROCESS`
-- `COMMAND`
-- `PROMPT-MODULE`
-- `FILE`
-- `RULE`
-- `MODIFICATION`
-
-Use nested items when needed:
-
-- `FIELD`
-- `PROMPT-PAIR`
-- `PROMPT`
-
-Do not create new kinds unless the existing ones are clearly insufficient.
+- Planning and change: REQUIREMENT, GOAL, SUBGOAL, TASK, RULE, MODIFICATION.
+- Structure and execution: ENTITY, MODULE, CLASS, FUNCTION, SCRIPT, PROCESS, COMMAND, PROMPT-MODULE, FILE.
+- Nested when needed: FIELD, PROMPT-PAIR, PROMPT.
 
 ## Assertion Lines
 
-Prefer only the lines that add information:
-
-- `SYNOPSIS`
-- `DECISION`
-- `EVIDENCE`
-- `UNCERTAINTY`
-- `BECAUSE`
-- `CONTAINS`
-- `IMPORTS`
-- `USES`
-- `CALLS`
-- `INVOKES`
-- `REQUIRES-FILE`
-- `CHECKS-FILE`
-- `READS`
-- `WRITES`
-- `PRODUCES`
-- `VALIDATES`
-- `LAUNCHES`
-- `RESUMES`
-- `DEPENDS-ON`
-- `STATUS`
-- `GAP`
-- `SUPPORTS`
+Include only informative assertions. Use SYNOPSIS, DECISION, EVIDENCE, UNCERTAINTY and BECAUSE as defined below. Relationships and actions use CONTAINS, IMPORTS, USES, CALLS, INVOKES, REQUIRES-FILE, CHECKS-FILE, READS, WRITES, PRODUCES, VALIDATES, LAUNCHES, RESUMES, DEPENDS-ON, STATUS, GAP or SUPPORTS.
 
 ## Required Discipline
 
@@ -199,353 +56,47 @@ Prefer only the lines that add information:
 - `EVIDENCE` records observable support for its immediate parent.
 - `UNCERTAINTY` records a material unresolved gap, assumption, or limit.
 - `BECAUSE` must justify its immediate parent line only.
-- Keep each `DECISION` concise and state the selected outcome rather than the
-  private reasoning process used to select it.
-- Point each `EVIDENCE` to an input, source, constraint, observation, test, or
-  result that a reviewer can inspect.
-- State the impact of each material `UNCERTAINTY` and what evidence or action
-  would resolve it.
-- Use `DECISION`, `EVIDENCE`, and `UNCERTAINTY` when the choice needs review.
-  Do not add them mechanically to every item.
-- Keep `BECAUSE` as a concise justification. Do not use it as a transcript of
-  private deliberation.
-- Do not request or expose hidden reasoning or private deliberation.
-- If a `BECAUSE` really justifies a different line, move it.
-- If two assertions need different reasons, split them.
-- Use plain English, short sentences, and simple words.
-- Avoid jargon, buzzwords, and abstract phrasing.
-- Keep the document concrete and actionable.
-- Include finality, technical directives, constraints, definition of good, and
-  test cases when they are part of the artifact being written.
-- If a technical term is necessary, define it once.
-- After drafting, revise the document to remove vague phrases like `robust`,
-  `seamless`, `optimize`, `leverage`, and `enhance` unless they are necessary
-  and specific.
-- Write structured design in markdown by default.
-- Only switch to YAML when the user explicitly asks for YAML or when the task
-  clearly requires a YAML companion.
-- When writing YAML, preserve the document's real structure rather than forcing
-  a generic `type` field everywhere.
+Use concise decisions, inspectable evidence (input, source, constraint, observation, test or result), and uncertainties with impact and a resolving action or evidence. Use these lines when a choice needs review. Do not request or expose hidden reasoning or private deliberation. Move misplaced justifications to their parent. Split assertions that need different reasons.
+
+Write short, concrete, actionable sentences in plain English. Prefer established domain terms such as Git worktree. Define necessary terms and shorthand once, otherwise use the full name. Replace vague claims such as robust, seamless, optimize, leverage or enhance with specifics. Include finality, technical directives, constraints, definition of good and tests when applicable.
 
 ## Root-Level IDs
 
-Use embedded IDs only on root-level review objects.
+Give reviewable roots unique, stable embedded IDs such as **REQUIREMENT: REQ-1**. Preserve existing IDs on insertion. Retire deleted IDs permanently. Omit IDs on nested fields and assertions by default.
 
-Examples:
+## Grouping And Formats
 
-- `**REQUIREMENT: REQ-1** ...`
-- `**GOAL: GOAL-1** ...`
-- `**TASK: TASK-4** ...`
-- `**ENTITY: ENTITY-2** ...`
-- `**MODULE: MODULE-3** ...`
-- `**PROCESS: PROCESS-2** ...`
-- `**COMMAND: CMD-1** ...`
-- `**SCRIPT: SCRIPT-1** ...`
-- `**PROMPT-MODULE: PMOD-1** ...`
-- `**FILE: FILE-1** ...`
-- `**RULE: RULE-1** ...`
-- `**MODIFICATION: MOD-1** ...`
+Nest each fact under its most specific owner. Omit CONTAINS when a nested block already expresses containment. Define a supporting skill once at its first prompt or execution step and reference it at later uses.
 
-Rules:
-
-- IDs must be unique within the document.
-- IDs should stay stable across revisions.
-- Do not renumber everything after insertions.
-- Do not reuse retired IDs.
-- Do not add IDs to nested assertions or nested fields by default.
-
-## Vocabulary
-
-- Prefer established domain terms when they already exist.
-- Example: use `worktree` rather than inventing `working tree` if the design
-  is specifically about Git.
-- Define important shorthand before using it.
-- If a term is not defined, use the full entity name instead.
-
-## Grouping Rules
-
-- If a statement is about a more specific item, nest it under that item.
-- Do not leave item-specific statements at a broader sibling level.
-- If a contained item is already defined as a nested block, do not also add a
-  redundant sibling `CONTAINS` line that repeats the same fact.
-- If a skill exists to support one prompt or one execution step, nest that
-  skill under the prompt or process that uses it rather than creating a
-  separate top-level skills catalog.
-- If the same skill is used in multiple places, define it once at the first
-  relevant use site and reference that definition from later use sites rather
-  than repeating the full definition.
-
-## Markdown And YAML
-
-Markdown is the default form for structured design because it is easier to
-read, explain, and justify.
-
-YAML is optional and should usually be treated as a companion form, not the
-primary authoring form, unless the user explicitly asks for YAML.
-
-When converting markdown structured design to YAML:
-
-- preserve section boundaries as top-level keys
-- preserve item groups such as `goals`, `rules`, `processes`, `files`, or
-  `entities`
-- keep stable item IDs inside each entry
-- do not turn section names into item names
-- do not introduce a generic `type` field unless the task explicitly calls for
-  that style
-- for architecture YAML, keep the real architecture section names as the
-  top-level keys
-- for component design YAML, keep the real component design section names as
-  the top-level keys
-
-Preferred mapping pattern:
-
-Markdown:
-
-```markdown
-## Finality
-
-- **GOAL: GOAL-1** Produce the architecture stack manifest
-  - **SYNOPSIS:** `PH-002` turns the feature specification into one
-    acceptance-ready `docs/architecture/stack-manifest.yaml` file.
-  - **BECAUSE:** Later phases depend on this file.
-```
-
-YAML:
-
-```yaml
-finality:
-  goals:
-    - id: "GOAL-1"
-      name: "Produce the architecture stack manifest"
-      synopsis: "`PH-002` turns the feature specification into one acceptance-ready `docs/architecture/stack-manifest.yaml` file."
-      because: "Later phases depend on this file."
-```
-
-Another example:
-
-Markdown:
-
-```markdown
-## Technical Directives
-
-- **RULE: RULE-4** Write one stack manifest file
-  - **SYNOPSIS:** The phase must write exactly one file at
-    `docs/architecture/stack-manifest.yaml`.
-  - **BECAUSE:** Later phases need one stable input file.
-```
-
-YAML:
-
-```yaml
-technical_directives:
-  rules:
-    - id: "RULE-4"
-      name: "Write one stack manifest file"
-      synopsis: "The phase must write exactly one file at `docs/architecture/stack-manifest.yaml`."
-      because: "Later phases need one stable input file."
-```
-
-If the YAML form becomes harder to read than the markdown source, keep the
-markdown as the authority.
-
-Architecture YAML example:
-
-```yaml
-finality:
-  goals:
-    - id: "GOAL-1"
-      name: "Define the system shape"
-      synopsis: "This architecture defines the smallest system split that can serve the required features."
-      because: "Later component designs must inherit a stable system boundary."
-
-system_shape:
-  modules:
-    - id: "MODULE-1"
-      name: "CLI application"
-      synopsis: "The single runtime unit serves the required user-visible behavior."
-      because: "The feature set does not justify a multi-component split."
-
-boundaries_and_interactions:
-  rules:
-    - id: "RULE-1"
-      name: "No extra runtime boundary"
-      synopsis: "The architecture keeps one runtime component and makes the lack of cross-component boundaries explicit."
-      because: "The source does not justify services, queues, persistence, or integrations."
-
-constraints:
-  rules:
-    - id: "RULE-2"
-      name: "Respect source constraints"
-      synopsis: "The architecture must not add unsupported frameworks or other scope."
-      because: "Architecture may elaborate, but it may not invent."
-
-definition_of_good:
-  rules:
-    - id: "RULE-3"
-      name: "Architecture is phase-ready"
-      synopsis: "Every feature is served, every boundary is justified, and the system split stays minimal."
-      because: "A passing architecture must be both complete and restrained."
-
-test_cases:
-  tasks:
-    - id: "TASK-1"
-      name: "Review feature coverage"
-      synopsis: "Check that each feature is served by the declared system shape."
-      because: "Coverage gaps make the architecture unusable downstream."
-```
-
-Do not replace these architecture section keys with semantic synonyms such as
-`architecture_scope`, `boundary_decision`, or `technology_choices` unless the
-user explicitly asks for a different schema.
-
-Examples:
-
-- If a statement is about one `FUNCTION`, nest it under that `FUNCTION`, not
-  under the enclosing `MODULE`.
-- If a statement is about one `PROMPT-PAIR`, nest it under that
-  `PROMPT-PAIR`, not under the enclosing `PROMPT-MODULE`.
+Prefer readable Markdown as authority. Use YAML only on explicit request or as a required companion. Preserve real section names as top-level keys, group by kind and retain IDs. A section name is never an item name. Add a generic type field only on explicit request. For example, Finality contains goals with id, name, synopsis and because. Use the architecture keys below unless the user specifies another schema.
 
 ## Planning Rules
 
-For plans:
+Use GOAL for the overall outcome, SUBGOAL for dependency-ordered chunks and TASK for concrete actions. Separate goals from code structure unless designing that structure. Distinguish purpose requirements from features needed for usability, reliability or inspection.
 
-- use `GOAL` for the overall outcome
-- use `SUBGOAL` for dependency-ordered chunks
-- use `TASK` for concrete actions
-- keep goals separate from code structure unless the code structure is itself
-  the planning target
+## Prompt And Component Rules
 
-Distinguish:
+A PROMPT-MODULE is a reusable prompt-definition file. A PROMPT-PAIR contains one generator/judge pair and may nest PROMPT: Generator and PROMPT: Judge. Describe prompt instructions as content. Use REQUIRES-FILE for hard preconditions and CHECKS-FILE for non-fatal existence checks.
 
-- goal requirements: why the system exists
-- feature requirements: what makes it usable, robust, or inspectable
-
-## Prompt Rules
-
-- `PROMPT-MODULE` is a reusable prompt-definition file.
-- `PROMPT-PAIR` is one generator/judge pair inside that file.
-- A `PROMPT-PAIR` may contain nested `PROMPT: Generator` and
-  `PROMPT: Judge`.
-- If a prompt depends on one or more skills, place those skill definitions or
-  references under the prompt, prompt-pair, or process that actually uses
-  them.
-- For prompt files, prefer describing instructions the prompt contains rather
-  than pretending the prompt file is a runtime function.
-- Use `REQUIRES-FILE` for hard file preconditions.
-- Use `CHECKS-FILE` for non-fatal file existence checks.
-
-## Component Design Rules
-
-- A component design should explain the whole workflow of the component, not
-  just the final artifact contract.
-- A component design should include full justifications for the workflow,
-  responsibilities, and acceptance boundaries.
-- Skill files are different: they should be optimized for efficient loading by
-  an agent and should not be used as the place where the whole component
-  workflow is explained.
-- Do not add a separate `SKILLS` section by default when the skills are really
-  part of prompt execution or a specific process step.
-- Prefer nesting each skill with the prompt, prompt-pair, or process that uses
-  it.
-- If a short summary section repeats the document without adding real
-  compression value, omit it.
-- If a skill is specific to exactly one methodology phase, name it with a
-  `phNNN-` prefix such as `ph000-requirements-extraction`.
-- If a skill is intended to be shared across phases or artifact types, keep a
-  generic name such as `traceability-discipline`.
+Keep the full component workflow and rationale. Optimize skills for agent loading: nest them under their consuming prompt, pair or execution step and omit redundant summaries. Prefix phase-specific skills with phNNN- (e.g., ph000-requirements-extraction). Give shared skills generic names such as traceability-discipline.
 
 ## Recommended Section Order
 
-For architecture docs, use this section model by default:
+Use these default orders. Within Coordination or Execution, describe prompt skills where they run.
 
-1. Finality
-2. System Shape
-3. Boundaries And Interactions
-4. Constraints
-5. Definition Of Good
-6. Test Cases
+| Design | Ordered sections |
+| --- | --- |
+| Architecture | Finality, System Shape, Boundaries And Interactions, Constraints, Definition Of Good, Test Cases |
+| Component | Finality, Technical Directives, Information Model, Structure or Execution, Constraints, Definition Of Good, Test Cases |
+| Plan | Goal Hierarchy, Dependencies, Gaps or Risks, Modifications |
 
-For architecture YAML, use these exact top-level keys unless the user
-explicitly asks for a different schema:
-
-- `finality`
-- `system_shape`
-- `boundaries_and_interactions`
-- `constraints`
-- `definition_of_good`
-- `test_cases`
-
-For component design docs, use this section model by default:
-
-1. Finality
-2. Technical Directives
-3. Information Model
-4. Structure or Execution
-5. Constraints
-6. Definition Of Good
-7. Test Cases
-
-When the design includes prompt execution, describe skills inside
-Coordination or Execution where they are actually used.
-
-For plan docs, default to:
-
-1. Goal Hierarchy
-2. Dependencies
-3. Gaps or Risks
-4. Modifications
+For architecture YAML the exact keys in order are finality, system_shape, boundaries_and_interactions, constraints, definition_of_good and test_cases unless the user requests another schema.
 
 ## Minimal Skeletons
 
 ### Design
 
-```markdown
-# Design: <Topic>
-
-## 1. Finality
-
-One-line purpose of this section.
-
-- **GOAL: GOAL-1** <name>
-  - **SYNOPSIS:** <why the component exists>
-  - **BECAUSE:** <why it matters>
-
-## 2. Technical Directives
-
-One-line purpose of this section.
-
-- **RULE: RULE-1** <name>
-  - **SYNOPSIS:** <technical directive or implementation-shaping rule>
-  - **BECAUSE:** <why this is the right technical direction>
-
-## 3. Information Model
-
-One-line purpose of this section.
-
-- **ENTITY: ENTITY-1** <name>
-  - **SYNOPSIS:** <overall concept>
-  - **FIELD:** <field>
-    - **SYNOPSIS:** <meaning>
-    - **BECAUSE:** <why it exists>
-
-## 3. Structure
-
-One-line purpose of this section.
-
-- **MODULE: MODULE-1** <name>
-  - **SYNOPSIS:** <role>
-  - **USES:** <dependency>
-    - **BECAUSE:** <why>
-
-## 4. Modifications
-
-One-line purpose of this section.
-
-- **MODIFICATION: MOD-1** <change>
-  - **SYNOPSIS:** <change to apply>
-  - **BECAUSE:** <why it is a real design change>
-  - **STATUS:** proposed | in-progress | applied
-```
+A module may nest USES with a BECAUSE explaining that dependency. An ENTITY may nest FIELD with its own SYNOPSIS and justification. For a MODIFICATION record the change, reason and status (proposed, in-progress or applied).
 
 ### Plan
 
@@ -583,46 +134,8 @@ One-line purpose of this section.
 
 ## Pass Sequence
 
-When refining a document over multiple passes:
-
-1. Structure pass
-2. Justification pass
-3. Justification-quality pass
-4. Modification pass
+For multi-pass refinement use structure, justification, justification quality, then modification.
 
 ## Self-Review Structured Design
 
-Check all of these before returning:
-
-1. The section order is logical.
-2. Every important item has a `SYNOPSIS`.
-3. Important assertions have `BECAUSE` where needed.
-4. Every `BECAUSE` justifies its immediate parent.
-5. Every `DECISION` states the selected conclusion, option, or course of action.
-6. Every `EVIDENCE` line names support that a reviewer can inspect.
-7. Every material `UNCERTAINTY` states its impact and how it can be resolved.
-8. The artifact does not request or expose hidden reasoning or private
-   deliberation.
-9. Item-specific details are nested under the right item.
-10. Prompt details use `PROMPT-MODULE` and `PROMPT-PAIR` correctly.
-11. Root-level IDs are used only when review or cross-reference matters.
-12. IDs are not added to every nested property.
-13. Gaps are stated explicitly rather than guessed away.
-14. A response-only request did not create or edit a design file.
-15. File-backed work used an authorized path and followed applicable
-    placement and ownership rules plus enabled resource-coordination rules.
-
-## Do Not
-
-- Do not create a design file merely because design content was requested.
-- Do not invent a design-artifact path when the request only asks for design
-  content.
-- For authorized file-backed work, use the requested path, an existing
-  authoritative artifact, or the repository's file-placement mechanism.
-- Do not mix unrelated assertions under one `BECAUSE`.
-- Do not request or expose hidden reasoning or private deliberation.
-- Do not present an unsupported claim as `EVIDENCE`.
-- Do not hide a material unknown inside `EVIDENCE` or `BECAUSE`.
-- Do not leave item-specific details at the wrong level.
-- Do not let requirements collapse into solution choices unless the document
-  explicitly says they are design decisions.
+Check section order, item nesting, stable review IDs, prompt structure and SYNOPSIS coverage. Verify each decision is authorized, evidence supports its immediate parent, justifications attach to the correct assertion and uncertainties state impact and resolution. Preserve the distinction between requirements and selected solutions. Confirm that file operations match the requested mode and placement authority.

@@ -4,6 +4,24 @@ description: Use when the agent is about to implement, modify, refactor, or debu
 metadata:
   category: development-practice
 ---
+<!--
+Copyright (c) 2026 Martin.Bechard@DevConsult.ca
+Artifact-ID: 4b1fdfc9-6640-4edc-ae14-1efc2cf70be1
+Created-UTC: historical-unknown
+Creating-Agent: historical-unknown
+Runtime: historical-unknown
+Dispatched-Model: historical-unknown
+Reasoning-Effort: historical-unknown
+Task-ID: historical-unknown
+Artifact-ID-Evidence: migration-assigned
+Created-UTC-Evidence: historical-unknown
+Creating-Agent-Evidence: historical-unknown
+Runtime-Evidence: historical-unknown
+Dispatched-Model-Evidence: historical-unknown
+Reasoning-Effort-Evidence: historical-unknown
+Task-ID-Evidence: historical-unknown
+-->
+
 
 # Careful Coding
 
@@ -37,6 +55,10 @@ When a material premise is absent or differs from reality:
 - Do not install another implementation, import an adjacent library, create an adapter or helper, or expand scope while confirmation is pending.
 
 Do not manufacture questions for ordinary implementation details. Confirmation is required when the discrepancy changes what the user asked to use, the implementation boundary, or the expected outcome.
+
+When reviewing code, identify and validate every material premise before confirming a finding. Each confirmed finding must state the material premise, applicable authority, contradictory target evidence, and user impact. Security boundaries and attacker capabilities require an applicable threat model, accepted requirement, repository policy, or demonstrated caller/runtime behavior. Keep missing authority, unstated attacker capabilities, and ambiguous security boundaries in one open question per unresolved premise, without duplicate residual risk or speculative infrastructure and delivery demands. Unknown target or verification evidence remains an evidence gap; it cannot manufacture requirement authority.
+
+Inspect the exact candidate and reproduce disputed guards before asserting failure. Path.exists() accepts a regular .git file as well as a directory. An absent regression test is not proof that the guard fails. Confirm a verification defect only against applicable verification authority, and preserve supported security, correctness, compatibility, documentation, and verification findings. Review remains read-only and keeps the candidate and product unmodified; any authorized reproduction uses disposable data outside the candidate. Confirm a material implementation-boundary expansion before implementing it.
 
 ## Simplicity First
 
@@ -76,6 +98,10 @@ Handle errors at the boundary that owns recovery, translation, retry, or user co
 - Do not turn internal arithmetic, rounding, storage, type, or representation choices into stricter public validation. Keep those choices behind the public boundary when the accepted contract permits it.
 - When a material public constraint is ambiguous and the broader behavior cannot be implemented safely, stop and request the contract decision instead of silently selecting a narrower rule.
 - Trace every new rejection condition to accepted authority and cover it without reclassifying supported values as invalid.
+
+## Review Corrections
+
+When correcting review findings, apply the [Correction Task List](../review-code-with-evidence/SKILL.md#correction-task-list) contract. Preserve finding IDs, mark each blocking task TODO, DONE with evidence, or REJECTED with a reason, and, when working under an existing coordinator or delegated caller, return the list for that caller's check before another review. Direct work passes the list and exact candidate to independent review. Do not treat your DONE claim as independent acceptance.
 
 ## Execute Goal-Driven Loop
 

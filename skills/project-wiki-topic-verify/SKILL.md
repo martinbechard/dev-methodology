@@ -4,6 +4,24 @@ description: Verify created or updated repository docs/wiki topic pages against 
 metadata:
   category: wiki-and-knowledge
 ---
+<!--
+Copyright (c) 2026 Martin.Bechard@DevConsult.ca
+Artifact-ID: e75a3d7d-19df-42d5-9ee5-97f3bfa86e39
+Created-UTC: historical-unknown
+Creating-Agent: historical-unknown
+Runtime: historical-unknown
+Dispatched-Model: historical-unknown
+Reasoning-Effort: historical-unknown
+Task-ID: historical-unknown
+Artifact-ID-Evidence: migration-assigned
+Created-UTC-Evidence: historical-unknown
+Creating-Agent-Evidence: historical-unknown
+Runtime-Evidence: historical-unknown
+Dispatched-Model-Evidence: historical-unknown
+Reasoning-Effort-Evidence: historical-unknown
+Task-ID-Evidence: historical-unknown
+-->
+
 
 # Project Wiki Topic Verify
 
@@ -26,7 +44,7 @@ Read the shared checklist before reviewing files:
 
 ../project-wiki/references/topic-page-verification-checklist.md
 
-Use that checklist as the acceptance contract. Also read these project-wiki references if the relevant issue is in scope:
+Use that checklist as the acceptance contract, including Finding Severity. Only blocking findings require corrections; advisory suggestions do not prevent GOOD. Also read these project-wiki references if the relevant issue is in scope:
 
 - ../project-wiki/references/page-schema.md when page structure or section requirements are being judged.
 - ../project-wiki/references/operations.md when raw ingest, digests, or raw/processed moves are being judged.
@@ -53,9 +71,9 @@ Non-reserved Markdown concept documents should have YAML frontmatter with a non-
 4. Check whether the topic pages account for independently changing entities that should have durable leaf pages.
 5. Run the leaf concept audit below on every created or updated topic page.
 6. Check whether created or updated hubs stayed navigational instead of absorbing leaf details.
-7. Check named source references in prose. They must link to the source at the point of use when the prose names or compares source artifacts.
+7. Apply the shared checklist’s Sources And Links rule. Check attribution and navigation rather than requiring duplicate links.
 8. Check multi-source paragraphs for a synthesis, contrast, tension, or source-specific boundary instead of stacked source summaries.
-9. Flag a long paragraph that carries a sequence or enumeration instead of exposing its structure. Treat three or more distinct steps or items in one paragraph as a finding. Require a numbered list for ordered steps and a bulleted list for unordered items, with one coherent step or item in each entry.
+9. Check whether actions, actors and order are clear. Require a list when the prose obscures how to perform ordered actions; a concise description of system behavior does not fail merely because it names three or more actions.
 10. Check evidence that the owning Writer or Ingester ran the leaf-link pass for created or updated durable leaves. Use repository grep read-only to inspect existing wiki mentions of each leaf title. Report missing leaf-link evidence as a finding; do not run link-leaves.
 11. Check source links, digest links, topic-index links, and federation boundaries. Raw and raw/processed source links must be relative to the wiki page, not absolute filesystem paths.
 12. Run python3 "$PROJECT_WIKI_SKILL_ROOT/scripts/wiki_ops.py" lint from the repository root.
@@ -92,11 +110,15 @@ VERDICT: NEEDS_CORRECTION
 For GOOD, list the topic pages reviewed, evidence sources consulted if any, and lint result.
 Include the OKF validation result when the command is available.
 
+Complete the applicable review before returning; report all discovered actionable findings together. On correction review, check prior findings and affected behavior, reusing unchanged accepted evidence after checking its identity. Optional stylistic alternatives do not fail acceptance.
+
+Use the shared [Correction Task List](../review-code-with-evidence/SKILL.md#correction-task-list) for finding IDs, author states, coordinator checks and correction-review receipts. Return proposed state changes without editing producer-owned records.
+
 For NEEDS_CORRECTION, list only actionable findings. Each finding must name the file, describe the problem, and state the correction needed. Focus on durable leaf gaps, oversized hubs, missing page contract sections, stale source links, digest problems, federation duplication, unsupported claims, and lint findings.
 
 ## Acceptance Rules
 
-Return GOOD only when all applicable checklist items pass for the created or updated topic pages and lint has no findings.
+Return GOOD only when applicable blocking requirements pass for the created or updated topic pages and lint has no findings. Assess quality requirements using the shared Finding Severity rules; do not turn advisory suggestions into failed gates.
 
 Return NEEDS_CORRECTION when any independently changing entity remains trapped in a hub, omnibus page, or dated scan page without an entity leaf or justified upstream link.
 
@@ -106,11 +128,11 @@ Return NEEDS_CORRECTION when source links still point to the wrong raw location 
 
 Return NEEDS_CORRECTION when raw or raw/processed source links use absolute filesystem paths, including /Users/raw, /raw, or repository-absolute raw paths. These links must be relative to the topic page.
 
-Return NEEDS_CORRECTION when prose names or compares source artifacts, decks, procedures, pages, or external references without linking those sources at the point of use.
+Return NEEDS_CORRECTION when missing contextual links make evidence attribution or navigation unclear under the shared Sources And Links rule.
 
 Return NEEDS_CORRECTION when a paragraph uses multiple sources but only stacks source summaries instead of stating the shared rule, scope contrast, tension, or source-specific boundary.
 
-Return NEEDS_CORRECTION when a long paragraph carries a sequence or enumeration. Three or more distinct steps or items in one paragraph require a numbered list for ordered steps or a bulleted list for unordered items.
+Return NEEDS_CORRECTION when prose leaves the actor or execution order ambiguous. Do not reject equivalent clear wording or a concise descriptive sequence solely for its presentation.
 
 Return NEEDS_CORRECTION when evidence does not show that the owning Writer or Ingester followed a created or updated durable leaf with link-leaves or equivalent repository grep coverage.
 

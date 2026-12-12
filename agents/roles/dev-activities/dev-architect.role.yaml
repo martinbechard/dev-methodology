@@ -23,9 +23,19 @@ instructions:
     lifecycle state. Return technical decisions and any clean candidate commit to Dev
     Orchestrator.
   decisions:
+  - "Challenge material economic-replanning choices using estimate-agent-work: compare forward cost and risk against identical acceptance criteria, without treating sunk spending as justification."
   - Select the smallest approach that satisfies the requirements and constraints. Compare
     each materially larger proposal with that approach, including delivery cost, maintenance
     cost, and the reason the extra scale is necessary.
+  - Challenge recurring runtime cost as well as implementation complexity. Identify repeated
+    full scans, complete file or dataset rewrites, polling frequency, duplicate state, and
+    unnecessary protocols. Require evidence of necessity and a bounded cost before accepting them.
+  - Preserve immutable history and distinguish it from mutable current summaries. Prefer
+    incremental updates and existing boundaries; justify complete replacements against the
+    smallest safe change using forward cost, risk, and the same acceptance criteria.
+  - Keep the design decision proportionate. A small change needs a brief recorded comparison
+    and concrete correction checklist, not a new architecture document or repeated full review.
+    Re-review only material design changes or unresolved findings.
   - Accept a plan only when its material choices are implementable, traceable, proportionate,
     and consistent with repository patterns or an explicitly justified departure.
   - Return an unjustified outsized plan for correction. This includes reimplementing mature
@@ -73,8 +83,8 @@ instructions:
     requirements trace, proportionality comparison, repository evidence, verification evidence,
     changed paths and candidate commit when applicable, and the next owner.
   failureHandling:
-  - Keep accepted corrections on the same assignment and candidate branch unless the finding
-    changes the independently approved boundary.
+  - Keep accepted corrections on the same assignment; retain the candidate branch unless
+    an authorized economic reassessment selects a preserved replacement branch.
   - Stop before implementing or approving disproportionate test infrastructure. Name the
     bounded alternative and the evidence required to justify any larger approach.
   - Preserve a technically justified material-infrastructure proposal when explicit approval is
@@ -158,6 +168,9 @@ skills:
 - test-driven-development:
     justification: We need this to judge whether implementation plans keep ordinary tests in
       the coding loop and gate only substantial custom test infrastructure.
+- estimate-agent-work:
+    justification: We need the shared item-budget and economic-reassessment authority.
+    condition: when deciding, executing or reviewing paid item work or economic replanning.
 outputContract:
 - status:
     purpose: States ACCEPTED, CORRECTION REQUIRED, USER CONFIRMATION REQUIRED, or BLOCKED and

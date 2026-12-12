@@ -3,9 +3,9 @@ name: review-structured-artifact
 description: |
   Use this skill when reviewing a structured design, plan, architecture,
   rules document, prompt module, or other structured artifact against
-  structured inputs or directives. It runs a checklist from a predefined
-  template, saves a completed checklist, then derives structured review
-  findings from the completed checklist. Use it to check internal logic,
+  structured inputs or directives. It uses a proportional two-pass review:
+  essential correctness first, then complete checklist and sentence evidence
+  for final acceptance. Use it to check internal logic,
   directive coverage, terminology order, observable decision, evidence, and
   uncertainty quality, concise justification, and whether asserted
   requirements are actually supported by the inputs. It supports a generic
@@ -17,136 +17,27 @@ metadata:
 
 # Structured Artifact Review
 
-This skill is for reviewing structured artifacts in a deterministic,
-inspectable way.
-
-The review happens in two stages:
-
-1. Complete a checklist from a predefined template.
-2. Review the completed checklist and extract the important findings.
-
-The completed checklist is the primary audit trail. The findings are a
-compressed interpretation of that checklist.
-
-Use a lower-cost model for evidence extraction when the conceptual agent definition assigns that stage to a simple model profile. Use the synthesis model for corrections, severity, and final judgment.
-
-## When this skill applies
-
-Use this skill when the task is one or more of:
-
-- Reviewing a structured design document.
-- Reviewing a structured plan or work breakdown structure.
-- Checking whether a document applied all structured input directives.
-- Checking whether requirements or claims are supported by the inputs.
-- Auditing whether a structured document is internally coherent.
-- Producing a disciplined review artifact rather than free-form comments.
-
-## Required inputs
-
-Do not start the checklist until you know:
-
-- the review target
-- the structured input documents or directives the target is supposed to
-  reflect
-- the intended review scope if the user constrained it
-
-If the inputs are not already structured, first normalize them enough that
-they can be traced during review.
-
-## Bundled references
-
-Always load the generic base checklist:
-
-- references/review-checklist-structured.md
-
-If a more specific checklist exists for the artifact type or technology,
-load it in addition to the generic base checklist, not instead of it.
-
-## Output artifacts
-
-By default, write two files next to the review target:
-
-- target-name.review-checklist-structured.md
-- target-name.review-findings.md
-
-If the user specifies different output paths, use those instead.
-
-The completed review checklist comes first. The findings file must be derived
-from the completed review checklist rather than written as an independent
-opinion.
+Use the narrower artifact-specific review when applicable. When it selects this skill, combine its supplement with the generic checklist. An independent capable advanced judge owns semantic judgments. An optional batched simple-profile language screen may flag clarity, terminology or repetition; scripts establish mechanical facts only.
 
 ## Review Structured Artifact
 
-### 1. Establish review trace
+### Preflight and route
 
-Before scoring checklist items, record:
+Identify the exact target, authoritative inputs or directives, user-constrained scope, and caller-authorized evidence paths. Normalize unstructured inputs enough to trace them. Load references/review-checklist-structured.md and every applicable current artifact or technology supplement. Record paths, review date, scope, checklist set, route, and SHA-256 digests for the candidate, authorities and checklists. Probe required reads on the exact reviewer execution path; another execution, profile or parent cannot establish its capability. Missing authority, required input, output path, read capability or mechanical validator yields BLOCKED.
 
-- target artifact path
-- input artifact paths
-- review date
-- review scope
-- checklist set used
+Use two passes when the target substantially defines or revises requirements, non-goals, scenarios, responsibilities, interfaces, providers, authority boundaries, architecture or multi-step workflows; when authority requires another substantial design view or traceability contract; when material contract acceptance gates a consequential lifecycle decision; or when an omission could materially affect correctness, security, data, operability or maintainability. A bounded typo, wording edit, metadata change or small artifact otherwise gets one complete review, even if it mentions requirements or precedes integration. Record PASS_1_NOT_REQUIRED and proceed to complete coverage.
 
-If the target uses structured-design conventions, prefer citing root-level
-IDs such as REQ-1, ENTITY-3, or TASK-7. Otherwise cite the clearest
-available headings, section names, or file-relative references.
+### Essential correctness (substantial artifacts)
 
-### 2. Complete the checklist
+Check the requested problem/outcome, requirements and non-goals, positive/boundary/failure scenarios, responsibilities and authority, provider and consumer interfaces, feasibility against existing capabilities, required diagrams, material omissions and contradictions. A material defect ends this pass before exhaustive checklist or sentence work. Return NEEDS_CORRECTION with location, evidence, direct correction, authority and impact. PASS_1_MATERIAL_DEFECTS is optional stage metadata. Otherwise record the provisional PASS_1_CLEAR and proceed.
 
-Complete every applicable checklist item with:
+### Complete coverage
 
-- Status: pass, fail, question, or n/a
-- Question: the objective question being answered
-- Evidence type: exact quotation, summary, assessment, or not applicable
-- Evidence source: the named target, input, checklist, or retained response
-- Evidence: source text for an exact quotation, or clearly labeled summary or derived assessment text
-- Assessment: short judgment grounded in the recorded evidence
-- optional note if the item is blocked or uncertain
+In the completed review checklist, answer each current canonical ID and exact question using the generic checklist's Completion Format. Trace every input directive to a target location, failing missing or contradicted directives. Cite root-level structured-design IDs (e.g., REQ-1), otherwise headings or precise file references. Record separate failures and genuine questions with corrections, authority, impact and resolvable locations. Justify n/a.
 
-For every failed or questionable item also record the expected correction, the authority for that expectation, and the practical impact if it remains unresolved.
+Extract evidence before assigning severity. Apply the base checklist's quotation, [omitted], summary, assessment and n/a rules. Resolve each quote against its named source before synthesis. If support cannot be located, record the evidence gap as question or fail. Never fabricate evidence or rescue an unsupported pass by relabeling it.
 
-Do not skip failed items just because they will later appear in findings.
-The checklist is the full audit record.
-
-### 2A. Preserve evidence traceability
-
-Use exact quotation only when every retained word and punctuation mark occurs in
-the named evidence source. Normalize CRLF and LF line endings for comparison,
-but do not rewrite whitespace, words, or punctuation. The literal [omitted]
-marker may replace intervening source text only when the text before and after
-it occurs exactly and in order.
-
-Label paraphrases and compressed source meaning as summary. Label a judgment
-derived from evidence as assessment. Do not put quotation marks around either
-one as proof of verbatim support. For n/a, use Evidence type: not applicable
-and explain why the question does not apply; do not invent self-referential
-checklist or retained-response text to fill an evidence field.
-
-Resolve every exact quotation against its named source before synthesis. If the
-source or text cannot be resolved, change the affected item to question or fail
-and record the evidence gap. Do not preserve a pass by relabeling unsupported
-text after the fact.
-
-### 2B. Separate extraction from synthesis
-
-Evidence extraction records quotes, locations, status, and uncertainty without deciding final severity. Synthesis reconciles conflicting evidence, identifies the correction, and assigns severity from user, correctness, security, data, operability, or maintainability impact. Do not use writing preference alone as severity evidence.
-
-### 2C. Review every sentence
-
-Use verify-documentation-page to review every prose sentence. Apply its three sentence checks to complete claims and instructions in tables and lists as well. Record the results in the completed checklist before extracting findings.
-
-### 3. Review directive coverage
-
-For every structured input directive or requirement that the target was
-supposed to apply:
-
-- mark whether it is covered
-- cite where it is covered
-- mark it fail if it is missing or contradicted
-
-Do not silently forgive omitted directives.
-
-### 3A. Review observable decisions, evidence, and uncertainty
+### Review observable decisions, evidence, and uncertainty
 
 When the target uses structured-design decision records, specifically check
 whether:
@@ -162,159 +53,48 @@ Record a failed or questionable item when a decision is unsupported, evidence
 cannot be inspected, or material uncertainty is omitted. Do not infer private
 reasoning to fill an evidence gap.
 
-### 4. Review unsupported assertions
+### Apply the artifact-specific checks
 
-Specifically check for:
+Use the base checklist for unsupported requirements, solution choices, internal logic, terminology order, writing quality, section models, workflow scope and Markdown/YAML fidelity. Flag missing or contradicted directives and stale references. Additional checks:
 
-- requirements asserted by the target but not supported by the inputs
-- design decisions presented as requirements
-- claims that rely on implied inputs rather than actual inputs
+- Component and prompt-chain designs explain the full workflow, information flow, constraints, pass conditions and tests. Nest compact skills with their consumers where available, reference repeated use and keep summaries only when they compress. Distinguish finality, technical directives and definition of good. Require a top-level Requirements section only where appropriate.
+- Architecture covers system shape, responsibilities, boundaries, interactions and boundary-shaping choices. Include implementation detail only for a boundary or major tradeoff. Identify absent interaction surfaces explicitly. In structured YAML require finality, system_shape, boundaries_and_interactions, constraints, definition_of_good and, when relevant, test_cases. Treat alternative schemas or ordinary prose outlines as drift unless authorized.
+- Keep Markdown section names as YAML keys, preserve grouped entries and IDs, and ensure the companion stays as understandable as the authority.
 
-When one of these appears, record it in the checklist and then elevate it
-into findings if it materially affects correctness or reviewability.
+Define each workflow, schema, algorithm or rule at one authority. Judge whether repetition explains the authority or competes with it. Apply the canonical checklist without inventing duplicate items. Keep unsupported requirements and ambiguous evidence distinct.
 
-### 4A. Review workflow-versus-skill boundaries
+### Sentence evidence
 
-When the target is a component design or prompt-chain design, specifically
-check whether:
+Use verify-documentation-page once in the pre-verdict context. The judge selects every prose sentence and complete table/list claim or instruction and evaluates all three sentence checks: Needed, Clear, and Definite reference. Use manifest schema review-structured-artifact.review-unit-evidence.v1 and candidate fields path and sha256. In review_units record each unique id, location, text, text_sha256, and the needed, clear and definite_reference checks with status, evidence and correction. Set manifest_sha256 to the SHA-256 of the manifest without that field, serialized as sorted-key UTF-8 JSON with no ASCII escaping, comma and colon separators, and no added whitespace.
 
-- the component design explains the full workflow rather than only the final
-  artifact contract
-- skills are treated as compact operational artifacts rather than as the place
-  where the whole component workflow is explained
-- skills are nested with the prompts or processes that use them when that
-  structure is available
-- repeated skill usage is handled by reference rather than by duplicated full
-  definitions
-- a short summary section exists only when it adds real compression value
+Use path:start-end for one-based inclusive lines. Append #chars=start:end for a nonempty fragment using zero-based Unicode code point offsets, start inclusive and end exclusive, after joining decoded lines with LF. For example page.html:58#chars=0:12 identifies the first twelve code points on line 58. Distinct sentences can share a line but never an exact location. Keep candidate, text and manifest digests current.
 
-Record boundary problems in the checklist and elevate them into findings when
-they weaken clarity, authority, or maintainability.
+### Capture and validation
 
-### 4AA. Review architecture-versus-component-design scope
+The independent reviewer is read-only, including temporary files, fixtures and provisional outputs. Perform no provider, claim, branch, worktree, dispatch, delivery, integration or cross-task mutation. Return evidence through the response. The authorized caller captures it and runs file-producing checks. Use the user's paths when specified, otherwise save beside the target:
 
-When the target is an architecture or component design document, specifically
-check whether:
+- target-name.review-checklist-structured.md
+- target-name.review-units.json
+- target-name.review-findings.md
 
-- an architecture document stays focused on system shape, boundaries,
-  interactions, responsibilities, and major boundary-shaping technology choices
-- an architecture document avoids drifting into low-level implementation detail
-  unless that detail is needed to explain a boundary or major tradeoff
-- a component design document explains the chosen component or workflow in
-  detail rather than silently redesigning the system boundary
-- a component design document covers workflow, information flow, constraints,
-  definition of good, and test or review checks when those are relevant
-- the target does not mix architecture and component design concerns so
-  heavily that the reader cannot tell what decisions are already fixed and
-  what decisions are still local to the component or process
+For a material Pass 1 defect, capture only provisional findings at the authorized findings path. For complete coverage, derive findings from the completed checklist. Reconfirm essentials against current candidate and authorities, reconcile conflicts, and order material failures, risks, contradictions and missing directives by impact on users, correctness, security, data, operability or maintainability. Writing preferences do not establish severity. Include check IDs, target locations, corrections and why they matter. With no material findings, keep the completed evidence and state "No material findings."
 
-Record scope-blur problems in the checklist and elevate them into findings when
-they weaken correctness, authority, or maintainability.
+Run scripts/validate_review_evidence.py against the exact current candidate, authorities and completed evidence. Use --project-root for the project containing candidate and evidence (default working directory), repeatable --skills-root for real skill packages containing canonical checklists (default validator's catalog), and --reference-root for additional read-only authorities. Reference roots never expand candidate or evidence locations. Use one --expected-checklist and matching --pair per selected generic or supplemental checklist, plus --review-unit-manifest.
 
-### 4B. Review writing quality and document completeness
+Require a valid receipt recording roots, exact source identities, expected unique checklist set matching submitted pairs, complete unique IDs and exact questions, fields/statuses/evidence types, resolvable local references, expected and completed coverage, and all candidate/source/checklist/evidence/manifest digests. A receipt validates declared structure and identity. The judge owns selection and completeness of supplements and units, judgment correctness, architecture, contract ownership, diagram meaning, material omissions and final verdict.
 
-Specifically check whether:
+The caller returns saved paths and receipts to a fresh independent reviewer of the same role. That reviewer reads back the captured bytes, checks fidelity and current input digests, and validates the complete evidence before final judgment. Until required capture or validation occurs, return BLOCKED with completed evidence and missing owner action.
 
-- the document uses plain English, short sentences, and simple words
-- jargon, buzzwords, and abstract phrasing are avoided unless clearly needed
-- technical terms are defined once when first introduced
-- vague words such as robust, seamless, optimize, leverage, and enhance are
-  removed or made specific
-- the document stays concrete and actionable
-- the document includes finality, technical directives, constraints,
-  definition of good, and test cases when those sections are relevant to the
-  artifact
+### Verdict and corrections
 
-### 4C. Review section model for component design docs
+Return exactly one result with candidate digest, stage, checks completed and next owner action:
 
-When the target is a component design document, specifically check whether:
+- GOOD after complete current coverage, successful mechanical validation and independent acceptance.
+- NEEDS_CORRECTION for a material essential defect or any substantive complete-review defect.
+- BLOCKED for unavailable required authority, input, output or validation capability.
+- NOT_APPLICABLE only for work outside this skill's scope. A small applicable artifact still receives complete review.
 
-- Finality is used for why the component exists
-- Technical Directives is used for implementation-shaping technical choices
-  and best-practice rules
-- Definition Of Good is used for pass-quality or success conditions
-- a top-level Requirements section is only present when it is genuinely the
-  right model for that artifact, rather than a default carry-over
-- the document does not blur finality, technical directives, and definition of
-  good into one mixed section
-
-Record writing-quality, completeness, and section-model problems in the
-checklist and elevate them into findings when they weaken clarity,
-reviewability, or execution.
-
-### 4CA. Review section model for architecture docs
-
-When the target is an architecture document, specifically check whether:
-
-- Finality is used for why the architecture exists
-- System Shape is used for the main parts of the system and their roles
-- Boundaries And Interactions is used for real boundaries and interaction
-  surfaces, or explicitly says there are none
-- Constraints is used for architecture-shaping limits and prohibitions
-- Definition Of Good is used for architecture pass conditions
-- Test Cases is used only when architecture-level checks are relevant
-- the document does not quietly fall back to an ordinary prose outline when it
-  claims to use the structured-design skill
-- if the target is YAML, the top-level keys stay:
-  - finality
-  - system_shape
-  - boundaries_and_interactions
-  - constraints
-  - definition_of_good
-  - test_cases when relevant
-- if the target is YAML, semantic substitutes such as architecture_scope,
-  boundary_decision, or technology_choices are treated as section-model
-  drift unless the prompt explicitly asked for a different schema
-
-Record architecture-section-model problems in the checklist and elevate them
-into findings when they weaken clarity, reviewability, or execution.
-
-### 4D. Review markdown-versus-YAML form
-
-When the target is a YAML structured-design document or a markdown/YAML pair,
-specifically check whether:
-
-- markdown remains the authority unless the user explicitly asked for YAML as
-  the primary form
-- the YAML preserves the markdown document's real section structure
-- section names stay as section keys rather than being converted into item
-  names
-- grouped items such as goals, rules, processes, files, or entities
-  remain grouped in YAML
-- stable IDs are preserved in the YAML entries
-- the YAML avoids generic type fields unless the task explicitly called for
-  that style
-- the YAML companion is not harder to understand than the markdown authority
-
-Record markdown/YAML mapping defects in the checklist and elevate them into
-findings when they distort the source structure or make the artifact harder to
-review.
-
-### 5. Extract findings
-
-After the checklist is complete, write the findings file.
-
-The findings file should:
-
-- include only important failures, risks, contradictions, and missing
-  directive applications
-- order findings by severity
-- cite the relevant checklist item IDs
-- cite the relevant target location
-- say what is wrong and why it matters
-
-If there are no material findings, say so explicitly and still keep the
-completed checklist file.
-
-## Checklist discipline
-
-The checklist is not a formality. It is the review method.
-
-- Do not write findings first and retrofit the checklist later.
-- Do not collapse several failures into one vague checklist note.
-- Do not mark an item pass without evidence.
-- Do not mark an item n/a unless the item truly does not apply.
-- Use question when the evidence is genuinely ambiguous.
+Changed candidates, authorities or checklists invalidate all prior approvals and item judgments. Restart Pass 1 for a correction the judge deems material to an essential concern. For non-material corrections, recheck every applicable item, status, n/a reason, sentence and semantic conclusion in Pass 2 and produce newly digest-bound complete evidence. Fresh reviewers may reuse prior structure, quotations and citations only as untrusted drafts. Never carry over decisions or build a review cache or section dependency tracker.
 
 ## Findings format
 
@@ -341,84 +121,3 @@ Use this shape for the findings file:
   - **SYNOPSIS:** <what is wrong>
   - **BECAUSE:** <why it matters>
 ```
-
-If there are no material findings:
-
-```markdown
-# Review Findings: <Target title or filename>
-
-## Scope
-
-...
-
-## Findings
-
-No material findings.
-```
-
-## Generic review priorities
-
-When deciding what becomes a finding, prioritize:
-
-1. missing or contradicted input directives
-2. internally inconsistent logic
-3. undefined or misordered concepts that create blind spots
-4. unclear decisions or decisions not authorized by the inputs
-5. evidence that is not observable, traceable, or supportive of its parent
-6. material uncertainty that is omitted or does not state its impact and
-   resolution path
-7. BECAUSE clauses that do not concisely justify their parent
-8. requirements that are really solution choices
-9. unsupported requirements or claims
-10. stale or retired references mixed into active design
-11. skill definitions that are detached from the prompts or processes that use
-   them
-12. design sections that mix finality, technical directives, and definition of
-    good in a way that weakens the structure
-13. low-value summary sections that repeat the document without adding useful
-   compression
-14. vague, abstract, or buzzword-heavy wording that hides what the target
-    actually requires
-15. missing finality, technical directives, constraints, definition of good,
-    or test cases when they are needed for the artifact type
-16. architecture documents that drift into design-level detail without need
-17. component design documents that silently redesign architecture boundaries
-18. YAML companions that distort the markdown structure or force a generic
-    type schema without justification
-
-## Self-review before returning
-
-Check all of these:
-
-1. The generic checklist template was loaded.
-2. The completed checklist exists before findings are written.
-3. Every applicable checklist item has a status, Evidence type, Evidence source, evidence, and assessment.
-4. Input directives were traced explicitly.
-5. Observable decisions are clear and authorized by the inputs.
-6. Evidence is inspectable, traceable, and supports the assertion it is nested under.
-7. Material uncertainty states its impact and how it can be resolved.
-8. BECAUSE remains concise and no review step requests or infers private reasoning.
-9. Unsupported requirements or claims were checked explicitly.
-10. Workflow-versus-skill boundaries were checked when the target was a
-   component or prompt-execution design.
-11. Writing quality and document completeness were checked when relevant.
-12. The design-doc section model was checked when the target was a design.
-13. Findings were derived from failed or questionable checklist items.
-14. Findings cite checklist IDs and target locations.
-15. The review did not skip the checklist and jump straight to prose.
-16. The output artifacts are concise and inspectable.
-17. If there were no material findings, the checklist still exists.
-18. Every exact quotation resolves against its named source after line-ending normalization and any omission uses the literal [omitted] marker.
-19. Summaries, assessments, and not-applicable explanations are not presented as exact quotations.
-20. The completed checklist records the shared three-part sentence review from verify-documentation-page.
-
-## Do not
-
-- Do not invent checklist items on the fly when the template already covers
-  the issue.
-- Do not treat the findings file as the primary artifact.
-- Do not silently ignore missing directive coverage.
-- Do not accept unsupported requirements just because they sound plausible.
-- Do not collapse evidence and judgment into one vague sentence.
-- Do not infer or request hidden reasoning to justify a decision.
-- Do not ignore vague wording just because the structure looks correct.

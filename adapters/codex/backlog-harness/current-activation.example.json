@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "approved": false,
+  "decision_owner": "Dev Backlog Coordinator",
+  "primary_head": "REPLACE_WITH_RECONCILED_PRIMARY_COMMIT",
+  "items": [],
+  "instructions": [
+    "This example is not activation authority.",
+    "A Codex Coordinator chooses actions; validators only enforce the bound scope and provider policy.",
+    "Bind each item_id, provider_path, provider_revision, allowed_paths and test_argv after fresh inventory.",
+    "Bind legacy recovery membership and the original reset source when adopting an existing crisis; never reset that epoch again."
+  ],
+  "automatic_recovery": true
+}

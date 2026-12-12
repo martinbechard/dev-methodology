@@ -48,9 +48,9 @@ profiles:
     - https://platform.claude.com/docs/en/release-notes/overview
     contextBudgetMechanismEvidence: https://junie.jetbrains.com/docs/junie-cli-subagents.html
   documentation:
-    model: gpt-5.6-sol
+    model: gpt-6.2-sol
     effort: high
-    contextCapacityTokens: 1050000
+    contextCapacityTokens: 500000
     contextBudgetMechanism: instruction
     contextCapacityEvidence:
     - https://junie.jetbrains.com/docs/junie-cli-model-selection.html

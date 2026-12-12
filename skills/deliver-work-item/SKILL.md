@@ -39,11 +39,19 @@ Every provider returns exactly one of READY, AWAITING_REVIEW, or BLOCKED, subjec
 
 | Result | Shared meaning |
 | --- | --- |
-| READY | Delivery proof is complete. The result includes the prepared terminal Persistence handoff, or task-local COMPLETED evidence for provider none. |
+| READY | Delivery proof is complete. The result includes the prepared delivery Persistence handoff appropriate to the selected provider's capability, or task-local COMPLETED evidence for provider none. |
 | AWAITING_REVIEW | A valid delivery identity exists, but a required review, check, dependency, merge, or final observation remains pending. The result includes the prepared nonterminal Persistence handoff when a provider is selected. |
 | BLOCKED | A concrete failure, missing authority, ownership conflict, contradictory state, or missing required evidence prevents safe delivery. The result preserves the accepted commit and names one next action. |
 
 A provider may support only the states that its delivery process can truthfully produce. It must preserve the shared meaning of every state that it returns.
+
+For READY, distinguish the selected Persistence capability:
+
+- A provider with delivery acceptance receives a prepared nonterminal Awaiting acceptance handoff with its required delivery binding.
+- A provider without delivery acceptance receives its existing terminal Completed handoff and provider-native terminal evidence. Do not request an unavailable acceptance action.
+- Provider none receives task-local COMPLETED evidence without a Delivery Acceptance binding or human-disposition action.
+
+READY proves delivery, not human acceptance or a successful Persistence mutation. The handoff must not report human acceptance or archive movement.
 
 ## Delivery Evidence
 

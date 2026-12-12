@@ -14,9 +14,9 @@ import json
 import math
 import re
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
-from typing import Sequence
+from typing import Mapping, Sequence
 from urllib.parse import urlsplit, urlunsplit
 
 import yaml
@@ -275,6 +275,13 @@ class AdapterModelProfile:
     context_budget_mechanism_evidence: str
 
 
+@dataclass(frozen=True)
+class CodexAgentDefault:
+    model: str
+    context_capacity_tokens: int
+    context_capacity_evidence: tuple[str, ...]
+
+
 def split_frontmatter(text: str, source_path: Path) -> tuple[dict[str, object], str]:
     lines = text.splitlines()
     if not lines or lines[EMPTY_INDEX] != FRONTMATTER_DELIMITER:
@@ -431,6 +438,51 @@ def load_adapter_model_profiles(
             context_budget_mechanism_evidence,
         )
     return normalized
+
+
+def load_codex_agent_defaults() -> dict[str, CodexAgentDefault]:
+    """Load the native model default shared by the explicitly selected Codex agents."""
+    path = ADAPTERS_ROOT / CODEX_ADAPTER_NAME / "model-profiles.yaml"
+    config = read_yaml_object(path).get("agentDefaultOverride")
+    if config is None:
+        return {}
+    if not isinstance(config, dict) or set(config) != {
+        "model", "contextCapacityTokens", "contextCapacityEvidence", "agents"
+    }:
+        raise ValueError(f"Invalid Codex agentDefaultOverride fields: {path}")
+    model, capacity, evidence, agents = (
+        config["model"], config["contextCapacityTokens"],
+        config["contextCapacityEvidence"], config["agents"],
+    )
+    if (
+        not isinstance(model, str) or not model.strip()
+        or type(capacity) is not int or capacity < 1
+        or not isinstance(evidence, list) or not evidence
+        or any(not isinstance(url, str) or not url.startswith("https://") for url in evidence)
+        or not isinstance(agents, list) or not agents
+        or any(not isinstance(name, str) or not CATEGORY_PATTERN.fullmatch(name) for name in agents)
+        or len(set(agents)) != len(agents)
+    ):
+        raise ValueError(f"Invalid Codex agentDefaultOverride values: {path}")
+    override = CodexAgentDefault(model.strip(), capacity, tuple(evidence))
+    return dict.fromkeys(agents, override)
+
+
+def codex_primary_profile(
+    role: RoleDefinition,
+    model_profiles: dict[str, AdapterModelProfile],
+    overrides: Mapping[str, CodexAgentDefault],
+) -> AdapterModelProfile:
+    profile = model_profiles[role.model_profile]
+    override = overrides.get(role.name)
+    if override is None:
+        return profile
+    return replace(
+        profile,
+        model=override.model,
+        context_capacity_tokens=override.context_capacity_tokens,
+        context_capacity_evidence=override.context_capacity_evidence,
+    )
 
 
 def load_categories() -> list[Category]:
@@ -1450,12 +1502,12 @@ def load_role_definition(
         source_path,
         allow_empty=True,
     )
-    duplicate_shared_skills = sorted(set(role_skills) & set(shared_skills))
+    duplicate_shared_skills = sorted((set(role_skills) & set(shared_skills)) - skill_conditions.keys())
     if duplicate_shared_skills:
         raise ValueError(
             f"Conceptual agent definition repeats shared skills {duplicate_shared_skills}: {source_path}"
         )
-    effective_skills = (*shared_skills, *role_skills)
+    effective_skills = (*shared_skills, *(name for name in role_skills if name not in shared_skills))
     effective_skill_justifications = {
         **(shared_skill_justifications or {}),
         **skill_justifications,
@@ -1939,10 +1991,12 @@ def resolve_context_budget(
     profile_id: str,
     context_budget_percent: int,
     model_profiles: dict[str, AdapterModelProfile],
+    *,
+    primary_profile: AdapterModelProfile | None = None,
 ) -> dict[str, object]:
     """Resolve one semantic model profile to its deterministic context allocation."""
 
-    adapter_profile = model_profiles[profile_id]
+    adapter_profile = primary_profile or model_profiles[profile_id]
     if adapter_profile.context_budget_mechanism not in SUPPORTED_CONTEXT_BUDGET_MECHANISMS:
         raise ValueError(
             "Adapter model profile "
@@ -1986,6 +2040,8 @@ def _context_budget_sentence(
 def context_budget_instruction(
     role: RoleDefinition,
     model_profiles: dict[str, AdapterModelProfile],
+    *,
+    primary_profile: AdapterModelProfile | None = None,
 ) -> str:
     """Render the primary and model-stage allocations as stable runtime instructions."""
 
@@ -1993,6 +2049,7 @@ def context_budget_instruction(
         role.model_profile,
         role.context_budget_percent,
         model_profiles,
+        primary_profile=primary_profile,
     )
     lines = [
         _context_budget_sentence(
@@ -2020,6 +2077,8 @@ def context_budget_instruction(
 def context_allocation_manifest(
     role: RoleDefinition,
     model_profiles: dict[str, AdapterModelProfile],
+    *,
+    primary_profile: AdapterModelProfile | None = None,
 ) -> dict[str, object]:
     """Return reviewable primary and stage context allocations for one adapter agent."""
 
@@ -2032,6 +2091,7 @@ def context_allocation_manifest(
             role.model_profile,
             role.context_budget_percent,
             model_profiles,
+            primary_profile=primary_profile,
         ),
         "modelStages": {
             stage: resolve_context_budget(
@@ -2114,6 +2174,8 @@ def codex_role_instruction_text(
     inline_core_skills: bool = False,
     known_role_names: Sequence[str] = (),
     model_profiles: dict[str, AdapterModelProfile] | None = None,
+    *,
+    primary_profile: AdapterModelProfile | None = None,
 ) -> str:
     """Adapt role-owned instructions to Codex without changing portable sources."""
 
@@ -2121,7 +2183,7 @@ def codex_role_instruction_text(
     identity_instruction = role_identity_instruction(role)
     role_instructions = codex_role_reference_text(role.instructions, role_names)
     context_instruction = (
-        context_budget_instruction(role, model_profiles)
+        context_budget_instruction(role, model_profiles, primary_profile=primary_profile)
         if model_profiles is not None
         else ""
     )
@@ -2282,9 +2344,12 @@ def render_codex_agent(
     model_profiles: dict[str, AdapterModelProfile],
     inline_core_skills: bool = False,
     known_role_names: Sequence[str] = (),
+    *,
+    default_overrides: Mapping[str, CodexAgentDefault] | None = None,
 ) -> str:
-    profile_id = role.model_profile
-    adapter_profile = model_profiles[profile_id]
+    if default_overrides is None:
+        default_overrides = load_codex_agent_defaults()
+    adapter_profile = codex_primary_profile(role, model_profiles, default_overrides)
     fields = [
         f"# {GENERATED_FILE_HEADER}",
         role_adapter_comments(role, "# ", adapter_profile),
@@ -2297,6 +2362,7 @@ def render_codex_agent(
                 inline_core_skills,
                 known_role_names,
                 model_profiles,
+                primary_profile=adapter_profile,
             )
         ),
     ]
@@ -2437,6 +2503,7 @@ def render_agent_generation_manifest(
 ) -> str:
     """Return a deterministic conceptual-definition-to-adapter inventory with expected digests."""
     source_profile_ids = set(load_model_profiles())
+    codex_overrides = load_codex_agent_defaults()
     model_profiles_by_adapter = {
         adapter_name: load_adapter_model_profiles(adapter_name, source_profile_ids)
         for adapter_name in (
@@ -2477,12 +2544,18 @@ def render_agent_generation_manifest(
         for role in roles:
             output_path = output_root / f"{role.filename}{extension}"
             content = outputs[output_path]
+            profiles = model_profiles_by_adapter[adapter_name]
+            primary_profile = (
+                codex_primary_profile(role, profiles, codex_overrides)
+                if adapter_name == CODEX_ADAPTER_NAME else None
+            )
             agents.append(
                 {
                     "name": role.name,
                     "contextAllocation": context_allocation_manifest(
                         role,
-                        model_profiles_by_adapter[adapter_name],
+                        profiles,
+                        primary_profile=primary_profile,
                     ),
                     "output": str(output_path.relative_to(REPOSITORY_ROOT)),
                     "referencedFixedSkills": list(
@@ -2529,17 +2602,22 @@ def expected_role_outputs(
         )
     source_profile_ids = set(load_model_profiles())
     codex_profiles = load_adapter_model_profiles(CODEX_ADAPTER_NAME, source_profile_ids)
+    codex_overrides = load_codex_agent_defaults()
     claude_profiles = load_adapter_model_profiles(CLAUDE_ADAPTER_NAME, source_profile_ids)
     gemini_profiles = load_adapter_model_profiles(GEMINI_ADAPTER_NAME, source_profile_ids)
     junie_profiles = load_adapter_model_profiles(JUNIE_ADAPTER_NAME, source_profile_ids)
     outputs = {ROLE_OUTPUT_PATH: render_role_javascript(roles)}
     known_role_names = tuple(role.name for role in roles)
+    unknown_overrides = set(codex_overrides) - set(known_role_names)
+    if unknown_overrides:
+        raise ValueError(f"Unknown Codex default override agents: {', '.join(sorted(unknown_overrides))}")
     for role in roles:
         outputs[CODEX_AGENT_OUTPUT_ROOT / f"{role.filename}{CODEX_AGENT_EXTENSION}"] = render_codex_agent(
             role,
             codex_profiles,
             inline_core_skills,
             known_role_names,
+            default_overrides=codex_overrides,
         )
         outputs[CLAUDE_AGENT_OUTPUT_ROOT / f"{role.filename}{CLAUDE_AGENT_EXTENSION}"] = render_claude_agent(
             role, claude_profiles, inline_core_skills

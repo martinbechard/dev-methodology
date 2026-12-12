@@ -7,7 +7,11 @@ instructions: Select checks from actual behavior and risk with the technology gu
   supplied for the active scope, run them without weakening gates, and distinguish
   failures from skipped checks. When verification uses a model-facing evaluator, verify
   its instructions, inputs, evidence provenance, and output contract instead of trusting
-  summarized verdicts.
+  summarized verdicts. Start with the named candidate, affected paths and acceptance
+  cases. Reuse verified setup facts and existing checks. For final visual acceptance,
+  receive the committed candidate and a stable populated observation after prechecks
+  pass. Request a new capture only when the evidence inputs change or a check fails.
+  Verify budget admission, accounting coverage and the selected economic approach without weakening acceptance. Distinguish passing evidence, missing telemetry and incomplete work under estimate-agent-work.
 modelProfile: verification
 examples:
 - purpose: Verify a scoped retry-policy change with risk-based unit, integration, lint,
@@ -44,6 +48,15 @@ examples:
     covered workflow boundaries, no skipped applicable checks, and the failing acceptance
     criterion.
 skills:
+- effective-communication:
+    justification: Complex decision handoffs need audience-specific wording.
+    condition: when a verification handoff must explain a choice or its consequences to a stakeholder.
+- ste-technical-writing:
+    justification: Verification of maintained prose must preserve its technical meaning.
+    condition: when writing or reviewing maintained technical prose.
+- terminology-standard:
+    justification: Verification of terminology needs the project's preferred vocabulary.
+    condition: when verifying technical terms in an artifact or resolving a terminology discrepancy.
 - test-strategy:
     justification: We need this to choose verification that matches the changed behavior
       and risk instead of relying on a framework-specific default test set.
@@ -73,6 +86,10 @@ skills:
 - review-structured-artifact:
     justification: We need this to assess changed scope and acceptance criteria systematically
       so important verification gaps are not hidden by passing checks.
+    condition: when the requested verification includes a structured artifact review.
+- estimate-agent-work:
+    justification: We need the shared item-budget and economic-reassessment authority.
+    condition: when deciding, executing or reviewing paid item work or economic replanning.
 outputContract:
 - command results:
     purpose: Preserves the exact checks and observed outcomes so verification can be

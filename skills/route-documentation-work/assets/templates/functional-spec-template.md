@@ -164,6 +164,54 @@ TODO: For simple or non-interactive behavior, use a concrete no-example rational
 
 TODO: One example may cover multiple operations only when each operation is mapped to it with distinct inputs, outcomes, and failures. Otherwise provide separate examples.
 
+## Mockups
+
+> This makes the data-dependent parts of a visual contract as reviewable as its layout and interaction. Product owners, designers, implementers, and reviewers use it whenever a required or voluntarily included mockup could otherwise conceal mode-specific rows, values, units, totals, states, or unavailable-value behavior behind generic placeholders.
+
+TODO: Complete this section for every mockup, wireframe, or visual state included under Interface Examples. This section defines sample-data fidelity; it does not broaden the Interface Examples criteria or require a UI mockup when none of those criteria applies.
+
+TODO: Give every distinct mockup, view state, mode, or materially different table its own representative sample data when its visible fields, rows, units, value semantics, states, or behavior differ. Do not use one concrete sample to stand in for several materially different visual contracts.
+
+TODO: Use fictional values that look realistic for the documented domain and are internally coherent across labels, identifiers, units, totals, timestamps, states, and related views. Keep comparison values coherent with the values they compare. Do not use personal information, secrets, production data, or company-internal information. Label the data **Illustrative sample data** whenever a reader could mistake it for authoritative production evidence or measured results.
+
+TODO: Make each applicable zero, empty, partial, unavailable, error, loading, selected, or comparison state visibly distinct when it changes the documented interface. Define the displayed marker or treatment and its meaning; do not make a blank cell ambiguously represent several states.
+
+TODO: One shared data set is sufficient only when the mockups intentionally use the same entities, fields, units, and value semantics, or when stable entities are being followed across a state transition. Preserve stable identifiers in a state transition and explain every changed value or state. Otherwise provide distinct representative data for each mockup.
+
+TODO: For the focused heatmap case, Wall time, Tokens, and Models are materially different tables; give each mode representative rows, values, units, and applicable state semantics.
+
+### Illustrative Heatmap Regression Example
+
+> **Illustrative sample data:** The fictional runs and model names below demonstrate the minimum distinction among three materially different heatmap modes. They are not production evidence or measured results. In these examples, `0` is an observed zero, `—` is unavailable rather than zero or empty, `Selected` identifies the active row, and signed values compare Run B with Run A.
+
+#### Wall time
+
+| Stage | Run A | Run B | Comparison | State meaning |
+| --- | ---: | ---: | ---: | --- |
+| Resolve inputs | 1.8 s | 2.1 s | +0.3 s | Complete |
+| Execute tools | 12.4 s | 10.9 s | -1.5 s | Complete |
+| Retry delay | 0.0 s | 1.2 s | +1.2 s | Run A is an observed zero |
+| Render response | 3.1 s | 3.5 s | +0.4 s | Complete |
+| **Total** | **17.3 s** | **17.7 s** | **+0.4 s** | Sum of displayed stages |
+
+#### Tokens
+
+| Token class | Run A | Run B | Comparison | State meaning |
+| --- | ---: | ---: | ---: | --- |
+| Uncached input | 6,192 tokens | 4,908 tokens | -1,284 tokens | Complete |
+| Cached input | 2,048 tokens | 3,072 tokens | +1,024 tokens | Complete |
+| Output | 1,360 tokens | 1,522 tokens | +162 tokens | Complete |
+| **Total** | **9,600 tokens** | **9,502 tokens** | **-98 tokens** | Sum of displayed token classes |
+
+#### Models
+
+| Fictional model | Run A | Run B | Comparison | State meaning |
+| --- | ---: | ---: | ---: | --- |
+| Aster-2 | 18 requests | 20 requests | +2 requests | Selected in Run B |
+| Boreal-Mini | 7 requests | 0 requests | -7 requests | Run B is an observed zero |
+| Cinder-Vision | — | 3 requests | Not comparable | Unavailable in Run A; available in Run B |
+| **Available-request total** | **25 requests** | **23 requests** | **-2 requests** | Sums numeric values; `—` is excluded, not treated as zero |
+
 ## Workflow Diagram
 
 > This exposes ordering, branches, permissions, recovery, state changes, and handoffs that are difficult to verify from prose alone. Product owners, designers, implementers, and reviewers use it during workflow design and review whenever objective sequence triggers apply; choose a sequence, state, or flow diagram that matches the relationship.

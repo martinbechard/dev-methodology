@@ -37,6 +37,9 @@ Use one canonical lifecycle vocabulary across providers:
 - READY: The item is authorized, complete enough to dispatch, and has no unmet prerequisite.
 - STARTING: The item has a durable dispatch reservation and awaits accepted execution ownership.
 - RUNNING: The selected Persistence manager stores accepted execution ownership and current execution evidence.
+- WAITING: Valid required Work Item predecessors remain unfinished. The item is not eligible for
+  dispatch and does not consume active capacity or participate in retry accounting.
+  Coordinate Work Items owns provider-neutral dependency resolution.
 - STALLED: Progress has stopped, but the exact cause or unblock condition remains unknown.
 - BLOCKED: A known preventing cause has an owner, evidence, and an observable unblock condition.
 - USER_ACTION_REQUIRED: One genuine user decision, authority grant, value judgment, or user-held
@@ -44,7 +47,14 @@ Use one canonical lifecycle vocabulary across providers:
 - HOLDING: Authorized direction intentionally defers the item without an immediate user question.
 - AWAITING_REVIEW: Verified feature-branch publication exists, but review, checks, merge, or main
   observation remains incomplete.
-- COMPLETED: The selected completion contract and provider terminal update are both observed.
+- AWAITING_ACCEPTANCE: Verified delivery is durably recorded and awaits human disposition through
+  a provider that exposes delivery acceptance. It does not consume active capacity and satisfies ordinary delivery prerequisites. An explicitly required human acceptance needs provider evidence of that decision.
+- COMPLETED: Delivery is terminally successful. For a provider that exposes delivery acceptance,
+  Completed means a human explicitly accepted the verified delivery. For other providers,
+  Completed retains the provider's existing terminal-success meaning.
+- ACCEPTED: A legacy compatibility state that some providers may still read as explicit human
+  acceptance. Do not write Accepted for a new disposition; capable providers write Completed.
+  Preserve historical Accepted and Completed records without inventing or rewriting a decision.
 - FAILED: Delivery ended without satisfying completion and the selected Persistence manager stores terminal failure
   evidence.
 - ABANDONED: Authorized direction ends the work without delivery and preserves terminal evidence.
@@ -63,12 +73,17 @@ Return results with these meanings:
   failed boundary, observed state, preserved evidence, blocker owner, and next authorized action.
 - AWAITING_REVIEW: Completion remains nonterminal for the same feature-branch delivery identity.
   Preserve its accepted commit, publication, review, check, merge, and recovery evidence.
-- COMPLETED, FAILED, and ABANDONED: These are Work-item lifecycle outcomes. Return one only after
-  the selected provider durably records and verifies that terminal state.
+- COMPLETED, FAILED, and ABANDONED: These are terminal Work-item lifecycle outcomes. Return one
+  only after the selected provider durably records and verifies that state.
+- AWAITING_ACCEPTANCE: This is a verified-delivery lifecycle outcome available only from a
+  provider that exposes delivery acceptance. Return it only after the selected provider durably
+  records the delivery binding and verifies the active Awaiting acceptance state.
+- ACCEPTED: This is a read-only legacy compatibility outcome. Do not request it for a new
+  disposition.
 
 Keep procedure success distinct from lifecycle READY. A successful transition can return result
-READY while the Work-item lifecycle is STARTING, RUNNING, BLOCKED, USER_ACTION_REQUIRED, HOLDING,
-or AWAITING_REVIEW.
+READY while the Work-item lifecycle is STARTING, RUNNING, WAITING, STALLED, BLOCKED,
+USER_ACTION_REQUIRED, HOLDING, or AWAITING_REVIEW.
 
 Every result identifies the selected provider, requested procedure, Work Item ID when known,
 observed canonical lifecycle, provider-native state or location evidence when applicable,
@@ -90,11 +105,16 @@ Never combine two lifecycle transitions into one inferred operation.
 
 ## Reconcile Work Item Completion
 
-Keep delivery completion separate from provider completion. Apply a terminal provider update only
-after the selected completion process returns disposition READY with its required review, check,
-delivery, merge when applicable, main-observation, and triggered resource-coordination evidence.
-Read the provider result back before returning lifecycle COMPLETED. If the terminal update fails,
-preserve accepted delivery evidence and reconcile only the pending provider operation.
+Keep Commit delivery separate from human acceptance. After the selected completion process
+returns disposition READY, record its required review, checks, delivery, merge when applicable,
+main observation, and triggered resource-coordination evidence. When the selected provider
+exposes delivery acceptance, record lifecycle Awaiting acceptance with the provider's required
+delivery binding. Otherwise, use the provider's existing terminal Completed behavior and do not
+request an unavailable acceptance action. Read the provider result back before returning the
+observed lifecycle. If this delivery update fails, preserve the Commit evidence and reconcile only
+the pending provider operation. A later explicit acceptance records Completed only through a
+supported provider operation; this interface does not infer or manufacture it. Accepted remains
+readable legacy history, not a new transition target.
 
 ## Recover Work Item
 
@@ -108,6 +128,10 @@ when safe reconciliation cannot continue.
 Return the selected provider, opaque Work Item ID, observed canonical lifecycle, provider-native
 state and diagnostic location when applicable, ownership, dependencies, delivery and recovery
 evidence, verified mutations, next runnable action, and any blocker or reconciliation requirement.
+Report Awaiting acceptance as verified delivery pending disposition only when the provider
+exposes delivery acceptance. Report Completed as terminal success, distinguishing explicit
+acceptance when the selected provider stores it. Report Accepted only as legacy compatibility history,
+and preserve historical provider-native completion without inventing a later decision.
 
 ## Provider Realization Contract
 

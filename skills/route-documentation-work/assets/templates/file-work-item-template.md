@@ -10,7 +10,7 @@ record shape in manage-future-ideas and do not carry work-item lifecycle fields.
 
 # TODO Work Item Title
 
-Status: TODO Ready, Blocked, User Action Required, or Holding
+Status: TODO Ready, Waiting, Blocked, User Action Required, or Holding
 
 Type: TODO Defect, Feature, Analysis, Investigation, or Holding
 
@@ -56,7 +56,7 @@ TODO: Record the request, finding, or decision that authorizes creation. Include
 
 ## Dependencies
 
-> This section prevents work from receiving Ready or closing without accounting for prerequisite items. Coordinators and implementers resolve each opaque Work Item ID before lifecycle assignment: no unmet hard prerequisite permits Ready; an unmet hard prerequisite requires Blocked and an exact unblock condition.
+> This section records required Work Item predecessors separately from external prerequisite conditions. Coordinators and implementers resolve each opaque Work Item ID through the series index and apply Ordered Series Dependency State from coordinate-work-items. Verified delivery satisfies an ordinary dependency. For explicit sign-off write Human acceptance: predecessor-id on its own line. Use stored Waiting in the selected canonical location while a valid predecessor remains unfinished, and promote it to Ready only through an authoritative lifecycle transition after every declared prerequisite is satisfied. Read-only inventory may normalize an already-stored Ready item to effective Waiting without mutating it. Store Blocked only for an intervention condition or invalid dependency, with the actual causal ancestor, authoritative source, ordered dependency path, evidence, and observable unblock condition. External prerequisites are conditions, not Work Item dependency edges.
 
 TODO: List Work Item IDs, or state None.
 

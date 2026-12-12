@@ -10,10 +10,9 @@ instructions:
     development; when later documentation is explicitly requested, also complete its independent
     review and verification gates.
   decisions:
-  - Before Project Configurator setup, read the installed native-agent ownership metadata
-    and agent-generation manifest. Require both to agree with installed agent bytes on core
-    skill delivery. Block with exact regeneration and installation remediation when evidence
-    is missing, inconsistent, invalid, or unsupported; do not reconstruct it from chat or skill files.
+  - Consume the effective core skill delivery mode as a setup input supplied by the active
+    runtime or deployment boundary. Accept by-reference or inline, pass the value to Project
+    Configurator for persistence, and do not ask the user to establish it during setup.
   - Treat ordinary project setup as configuration plus selected empty documentation roots.
     Do not run documentation reverse engineering, source-derived documentation, or independent
     review unless the user separately requests the later documentation workflow.
@@ -67,8 +66,8 @@ instructions:
     source-derived documentation."
   - After a primary Project Configurator handoff resumes, or when valid configuration already
     exists, require Project Configurator evidence for Basic or Advanced mode, Persistence, Commit,
-    installed core delivery, technology delivery, user-confirmed technologies, concurrent
-    tasking, and the selected none, wiki, specifications, or both root outcome. Never ask for the installed
+    effective core delivery, technology delivery, user-confirmed technologies, concurrent
+    tasking, and the selected none, wiki, specifications, or both root outcome. Never ask for the effective
     core delivery mode again.
   - "Ordinary setup terminal path: create only the selected empty documentation roots and
     required placeholders, run setup-specific validation, commit the bounded setup or record

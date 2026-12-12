@@ -129,7 +129,7 @@ Topic pages should include:
 - Run the leaf-link pass after creating or updating a durable leaf page.
 - Use repository grep to find existing wiki mentions of each leaf title before finishing.
 - A page that mentions a durable leaf title should link the first unlinked mention to that leaf unless the mention is inside a heading, code fence, or existing link.
-- If a raw source does not explain a named entity enough for a useful leaf, use focused research and cite the sources.
+- Before synthesis, apply the loaded Project Wiki skill’s Raw Source Ingest context decision. Count adequate target and linked overview context; preserve adequate basics without background research or duplication. Research only a material gap, retain primary evidence in raw, and record unverifiable context in one owning Open Questions entry while ingesting separately verified updates through ordinary gates.
 - Create monthly development digests under docs/wiki/digests. Digest entries may keep the date when information was added or modified, but each entry should summarize the content that changed instead of listing page or file changes. Use one digest entry per independently changing item or closely coupled product family; do not bundle unrelated items into one dated paragraph. For example, do not discuss multiple companies in one digest entry unless they are part of the same joint story, such as a partnership, acquisition, coordinated release, or directly comparative event; appearing in the same source article or collection batch is not enough. Keep monthly digest Current Understanding entries in reverse chronological order by entry date, newest first. Keep each entry to at most three lines and link to the entity leaf that holds the details.
 - When repairing an existing digest, inspect the current month page for bundled dated paragraphs and rewrite the requested date range into item-level synopsis entries instead of only appending new entries. Reorder the affected Current Understanding entries into reverse chronological order by entry date before finishing. Use durable leaf pages as the content anchor for digest prose; keep source files in Authoritative Sources as provenance rather than repeating source-log wording. Do not create separate digest entries for duplicate raw captures or repeated source-window sightings unless they add distinct content; fold them into the existing item or closely coupled product-family entry.
 - Raw-source ingest automation prompts must repeat the digest granularity and ordering rules directly: one digest entry per independently changing item or closely coupled product family; never group digest entries by raw source artifact, collector run, sweep category, or ingestion batch; keep monthly digest Current Understanding entries in reverse chronological order by entry date.
@@ -583,7 +583,15 @@ def normalize_question(text: str) -> str:
 
 
 def is_open_questions_placeholder(question: str) -> bool:
-    return question.startswith(NO_OPEN_QUESTIONS_PREFIX)
+    # Keep the legacy wording while accepting concise, unambiguous empty states.
+    return question.startswith(NO_OPEN_QUESTIONS_PREFIX) or question.casefold().rstrip(".") in {
+        "no open questions", "no unresolved questions", "none"
+    }
+
+
+def is_open_question_reference(question: str) -> bool:
+    """Recognize only a standalone navigation pointer, never a mixed question."""
+    return re.fullmatch(r"See \[[^\]]+\]\([^\s)]+#open-questions\)\.?", question) is not None
 
 
 def extract_open_questions_from_page(path: Path) -> list[OpenQuestion]:
@@ -600,7 +608,7 @@ def extract_open_questions_from_page(path: Path) -> list[OpenQuestion]:
             return
 
         question = normalize_question(" ".join(current_question_parts))
-        if question and not is_open_questions_placeholder(question):
+        if question and not is_open_questions_placeholder(question) and not is_open_question_reference(question):
             questions.append(OpenQuestion(path=path, line=current_question_line, question=question))
 
         current_question_parts = []

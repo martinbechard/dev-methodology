@@ -80,6 +80,21 @@ TODO: Record what future maintainers should recheck when modules, data contracts
 
 TODO: Include the last meaningful source review when known.
 
+## Design Brief
+
+> Establish this compact subsystem brief before specialized HLD detail. Refine its references as detailed sections are written. Keep one authoritative location for each normative contract; use this brief as a summary and index. Six short entries or this table are sufficient. Add richer ledgers only when they improve traceability.
+
+| Concern | Compact content |
+| --- | --- |
+| Requirements and non-goals | TODO: Summarize inherited user or runtime outcomes and subsystem exclusions, with links to Requirements Coverage or their authority. |
+| Scenarios | TODO: Summarize representative interaction and lifecycle success, boundary, and failure behavior. |
+| Scenario-to-operation mapping | TODO: Map each scenario to subsystem operations and constituent components, or to an explicit non-goal. |
+| Responsibility and authority | TODO: Identify subsystem owners, consumers, parent-architecture boundaries, and authority limits. |
+| Existing versus to build | TODO: Separate reusable components and contracts from justified subsystem infrastructure to build. |
+| Assumptions and unresolved decisions | TODO: Record material uncertainty, its owner, evidence need, blocking effect, and owning section. |
+
+TODO: Keep Requirements Coverage as the complete requirement ledger. Point this brief to Parent Architecture, Data Anchors, Constituent Components, Interaction Model, and contract reconciliation. Do not duplicate their normative definitions.
+
 ## Requirements Coverage
 
 > This prevents source requirements and exact operations from disappearing into general subsystem prose. Architects, module designers, implementers, and reviewers use it during design review, module decomposition, and change assessment to map every requirement to its claim mode, satisfying design, status, ownership, and verification.

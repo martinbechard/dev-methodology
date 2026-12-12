@@ -23,6 +23,18 @@ metadata:
 - Keep fixtures readable and restore mutated global state.
 - Distinguish a product failure from an unavailable environment or dependency.
 
+## UI-Fix Acceptance Evidence
+
+For a UI fix, the independent verifier runs Playwright over HTTP or HTTPS against the exact
+committed candidate with populated project data at the required desktop and narrow viewports.
+Derive the visual cases from the accepted requirements before capture. Save each case's
+screenshots in the work-item-associated evidence folder and record the source commit, data,
+command, viewport, interactions, result, file paths and digests in the project's manifest.
+Keep links in the work item relative to its current record. Inspect the saved images and
+record the verifier identity and visual result; a passing browser assertion alone is not
+visual acceptance. Run the project's shared screenshot validator before accepting the UI fix.
+Missing, stale, broken or incomplete evidence leaves the candidate unaccepted.
+
 ## Review Evidence
 
 Read references/review-checklist-test-strategy.md during verification or code review.

@@ -28,7 +28,7 @@ Create or update a Terminology Standard without turning it into an exhaustive sy
 
 ## Scope Decision
 
-Use the project terminology.md by default for a concept specific to one project. Update the shared user standard only when the user explicitly selects shared scope and the preference is intended to apply across projects.
+Use the project terminology.md by default for a concept specific to one project. Resolve its maintained source through project guidance; absent an existing source convention, use .agents/reference/terminology.md. When the published reference is a generated projection, mutate only its maintained source and run the project-owned generator before the post-mutation refresh. Never hand-edit the projection. Update the shared user standard only when the user explicitly selects shared scope and the preference is intended to apply across projects.
 
 A shared user update also requires a caller-supplied authorized target path or provider-owned mutation capability for one configured shared reference root. Do not derive that target from the path-free reference_load result.
 
